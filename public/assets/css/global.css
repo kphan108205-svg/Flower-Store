@@ -1,0 +1,62 @@
+:root {
+    --main-color: #f51962;
+    --dark-main-color: #b4094d;
+    --light-main-color: #edb1d9;
+
+    --text-color: #333;
+    --text-color-muted: #777;
+    --text-color-light: #aaa;
+    --text-color-danger: #bd2026;
+    --text-color-white: #fff;
+
+    --background-color: #ffffff;
+    --background-color-soft: #fafafa;
+    --background-color-dark: #111;
+
+    --border-color: #dbdbdb;
+
+    --shadow-sm: 2px 4px 3px rgba(0,0,0,.06);
+    --shadow-md: 4px 6px 5px rgba(0,0,0,.1);
+
+    --transition-fast: .2s ease;
+    --transition-base: .4s ease;
+}
+
+* {
+    box-sizing: inherit;
+}
+
+html {
+    font-size: 62.5%;
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: "Montserrat", sans-serif;
+    font-size: 1.6rem;
+    line-height: 1.6;
+    color: var(--text-color);
+    background-color: var(--background-color);
+}
+
+a {
+    text-decoration: none;
+}
+
+ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.main {
+    flex: 1;
+}
+

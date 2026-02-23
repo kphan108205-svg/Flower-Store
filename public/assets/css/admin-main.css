@@ -1,0 +1,106 @@
+/* Stat cards */
+.admin-stat {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    height: 100%;
+}
+
+.admin-stat__icon {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    flex: 0 0 auto;
+    width: 46px;
+    height: 46px;
+    border-radius: 16px;
+    font-size: 2rem;
+    color: var(--admin-primary-600);
+    background: var(--admin-primary-50);
+}
+
+.admin-stat__label {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--admin-text-muted);
+}
+
+.admin-stat__value {
+    font-size: 2rem;
+    font-weight: 900;
+}
+
+/* Chart */
+.admin-chart {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 270px;
+    border: 1px dashed rgba(17, 24, 39, .18);
+    background: linear-gradient(180deg, rgba(218, 24, 86, .04), rgba(218, 24, 86, .01));
+}
+
+.admin-chart__inner {
+    text-align: center;
+    padding: 18px;
+}
+
+.admin-chart__title {
+    font-weight: 900;
+}
+
+.admin-chart__desc {
+    font-size: 1.25rem;
+    color: var(--admin-text-muted);
+    margin-top: 6px;
+}
+
+/* KPI */
+.admin-kpi {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.admin-kpi__item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.admin-kpi__label {
+    color: var(--admin-text-muted);
+    font-weight: 800;
+}
+
+/* Comment cell */
+.admin-comment {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.admin-comment__meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.admin-comment__content {
+    font-weight: 600;
+}
+
+.admin-comment__product {
+    font-weight: 900;
+}
+
+/* Actions */
+.admin-page-comments__actions {
+    display: inline-flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+}

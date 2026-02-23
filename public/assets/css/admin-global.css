@@ -1,0 +1,50 @@
+:root {
+    --admin-primary: #da1856;
+    --admin-primary-600: #bf124a;
+    --admin-primary-50: rgba(218, 24, 86, 0.08);
+
+    --admin-bg: #f4f6f8;
+    --admin-surface: #ffffff;
+    --admin-surface-2: #fbfbfc;
+
+    --admin-text: #111827;
+    --admin-text-muted: #6b7280;
+    --admin-border: #e5e7eb;
+
+    --admin-success: #16a34a;
+    --admin-info: #0ea5e9;
+    --admin-warning: #f59e0b;
+    --admin-danger: #ef4444;
+
+    --admin-shadow: 0 8px 3px rgba(15, 23, 42, 0.06);
+    --admin-shadow-sm: 0 6px 5px rgba(15, 23, 42, 0.05);
+
+}
+
+* {
+    box-sizing: inherit;
+}
+
+html {
+    font-size: 62.5%;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Montserrat", sans-serif;
+    font-size: 1.4rem;
+    line-height: 1.5;
+    color: var(--admin-text);
+    background-color: var(--admin-bg);
+}
+
+a {
+    text-decoration: none;
+}
+
+img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}

@@ -1,0 +1,367 @@
+/* Admin btn */
+.admin-btn {
+    font-size: 1.4rem;
+    font-weight: 800;
+    padding: 8px 12px;
+    border-radius: 6px;
+    line-height: 1.2;
+}
+
+.admin-btn--primary {
+    border-color: var(--admin-primary);
+    background-color: var(--admin-primary);
+}
+
+.admin-btn--primary:hover {
+    background-color: var(--admin-primary-600);
+    border-color: var(--admin-primary-600);
+}
+
+.admin-btn--ghost {
+    border-color: var(--admin-border);
+}
+
+.admin-btn--danger {
+    border-color: rgba(239, 68, 68, .40);
+}
+
+/* Card */
+.admin-card {
+    border: 1px solid var(--admin-border);
+    border-radius: 12px;
+    background-color: var(--admin-surface);
+    box-shadow: var(--admin-shadow-sm);
+}
+
+.admin-card__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--admin-border);
+}
+
+.admin-card__title {
+    font-weight: 900;
+}
+
+.admin-card__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.admin-card__body {
+    padding: 16px;
+}
+
+/* Badges / Status */
+.admin-badge {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.2rem;
+    font-weight: 900;
+    padding: 4px 10px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.admin-badge--success {
+    color: var(--admin-success);
+    background-color: rgba(22, 163, 74, .10);
+    border-color: rgba(22, 163, 74, .18);
+}
+
+.admin-badge--info {
+    color: var(--admin-info);
+    background-color: rgba(14, 165, 233, .10);
+    border-color: rgba(14, 165, 233, .18);
+}
+
+.admin-badge--warning {
+    color: #b45309;
+    background-color: rgba(245, 158, 11, .12);
+    border-color: rgba(245, 158, 11, .22);
+}
+
+.admin-badge--danger {
+    color: var(--admin-danger);
+    background-color: rgba(239, 68, 68, .10);
+    border-color: rgba(239, 68, 68, .18);
+}
+
+.admin-badge--muted {
+    color: var(--admin-text-muted);
+    background-color: rgba(107, 114, 128, .10);
+    border-color: rgba(107, 114, 128, .18);
+}
+
+/* Hint text */
+.admin-hint {
+    font-size: 1.25rem;
+    color: var(--admin-text-muted);
+}
+
+/* Table */
+.admin-table thead th {
+    font-size: 1.15rem;
+    font-weight: 900;
+    color: var(--admin-text-muted);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    border-bottom-color: var(--admin-border);
+}
+
+.admin-table tbody td {
+    border-top-color: var(--admin-border);
+    vertical-align: middle;
+}
+
+/* Forms */
+.admin-form {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.admin-form__field {
+    min-width: 240px;
+}
+
+.admin-form__label {
+    display: inline-block;
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: var(--admin-text-muted);
+    margin-bottom: 6px;
+}
+
+.admin-form__control.form-control,
+.admin-form__control.form-select {
+    font-size: 1.35rem;
+    border-radius: 6px;
+    padding: 8px 10px;
+}
+
+.admin-form__help {
+    font-size: 1.1rem;
+    color: var(--admin-text-muted);
+    margin-top: 6px;
+}
+
+.admin-form__actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-field__with-action {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-field__action {
+    border-radius: 6px;
+    white-space: nowrap;
+}
+
+/* Toolbar */
+.admin-toolbar {
+    padding: 14px 16px;
+}
+
+.admin-toolbar__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+/* Pagination */
+.admin-pagination {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 14px;
+}
+
+/* Thumbnail / Product meta */
+.admin-thumb {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--admin-border);
+    border-radius: 12px;
+    background-color: var(--admin-surface-2);
+    overflow: hidden;
+}
+
+.admin-product__name {
+    font-weight: 900;
+}
+
+.admin-product__meta {
+    font-size: 1.2rem;
+    color: var(--admin-text-muted);
+    margin-top: 2px;
+}
+
+/* Divider */
+.admin-divider {
+    border-top: 1px solid var(--admin-border);
+    margin: 16px 0;
+}
+
+/* ===== Toggle (for active/inactive) ===== */
+.admin-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-toggle__input {
+    width: 44px;
+    height: 24px;
+}
+
+.admin-toggle__label {
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: var(--admin-muted);
+}
+
+/* Modal base */
+.admin-modal__content {
+    border: 1px solid var(--admin-border);
+    box-shadow: var(--admin-shadow);
+    overflow: hidden;
+}
+
+.admin-modal__header {
+    border-bottom-color: var(--admin-border);
+}
+
+.admin-modal__footer {
+    border-top-color: var(--admin-border);
+}
+
+.admin-modal__side{ height: 100%; }
+
+/* Order detail */
+.admin-info__title {
+    font-weight: 900;
+    margin-bottom: 10px;
+}
+
+.admin-info__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+}
+
+.admin-info__label {
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: var(--admin-text-muted);
+    width: 120px;
+}
+
+.admin-info__value {
+    font-weight: 600;
+}
+
+.admin-summary__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+}
+
+.admin-summary__label {
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: var(--admin-text-muted);
+}
+
+.admin-summary__value {
+    font-weight: 800;
+}
+
+.admin-summary__total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.admin-summary__total-label {
+    font-size: 1.3rem;
+    font-weight: 900;
+}
+
+.admin-summary__total-value {
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: var(--admin-primary);
+}
+
+.admin-summary__actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+/* Order item*/
+.admin-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-item__thumb {
+    font-size: 1.1rem;
+    font-weight: 900;
+    color: var(--admin-text-muted);
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(-admin-border);
+    border-radius: 6px;
+    background-color: var(--admin-surface-2);
+}
+
+.admin-item__name {
+    font-weight: 900;
+}
+
+.admin-item__sku {
+    font-size: 1.2rem;
+    color: var(--admin-text-muted);
+}
+
+/* Upload preview */
+.admin-upload {
+    margin-top: 14px;
+}
+
+.admin-upload__title {
+    font-size: 1.3rem;
+    font-weight: 900;
+    margin-bottom: 10px;
+}
+
+.admin-upload__grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.admin-upload__item {
+    border: 1px dashed rgba(17, 24, 39, .18);
+    border-radius: 6px;
+    background-color: var(--admin-surface-2);
+    aspect-ratio: 1 / 1;
+}

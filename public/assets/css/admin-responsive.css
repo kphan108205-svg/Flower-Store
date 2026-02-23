@@ -1,0 +1,62 @@
+/* <576px (xs) */
+@media (max-width: 575.98px){
+  .admin__sidebar{
+    width: 92px;
+    flex-basis: 92px;
+  }
+
+  .admin-sidebar__brand-text,
+  .admin-sidebar__brand-badge,
+  .admin-sidebar__item-text,
+  .admin-sidebar__group-title,
+  .admin-sidebar__user-meta{
+    display: none;
+  }
+
+  .admin-topbar{
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-topbar__right{
+    justify-content: space-between;
+  }
+
+  .admin-topbar__search{
+    width: 100%;
+  }
+
+  .admin-topbar__search-input{
+    width: 100%;
+  }
+
+  .admin-form__field{
+    min-width: 100%;
+  }
+}
+
+/* ≥576px (sm) */
+@media (min-width: 576px){
+  .admin-topbar__search-input{ width: 260px; }
+}
+
+/* ≥768px (md) */
+@media (min-width: 768px){
+  .admin__content{ padding: 18px 20px 28px; }
+  .admin-topbar__search-input{ width: 300px; }
+}
+
+/* ≥992px (lg) */
+@media (min-width: 992px){
+  .admin__content{ padding: 18px 22px 30px; }
+}
+
+/* ≥1200px (xl) */
+@media (min-width: 1200px){
+  .admin-topbar__search-input{ width: 340px; }
+}
+
+/* ≥1400px (xxl) */
+@media (min-width: 1400px){
+  .admin-topbar__search-input{ width: 380px; }
+}
