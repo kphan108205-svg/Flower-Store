@@ -10,8 +10,7 @@ use Monolog\Level;
 final class LoggerService {
     private static ?Logger $logger = null;
 
-    public static function instance(): Logger
-    {
+    public static function instance(): Logger {
         if (self::$logger !== null) {
             return self::$logger;
         }

@@ -19,11 +19,11 @@ final class Router {
         'POST' => []
     ];
 
-    public function get(string $path, array $handler):void {
+    public function get(string $path, array $handler): void {
         $this->routes['GET'][$this->normalize($path)] = $handler;
     }
 
-    public function post(string $path, array $handler):void {
+    public function post(string $path, array $handler): void {
         $this->routes['POST'][$this->normalize($path)] = $handler;
     }
 
