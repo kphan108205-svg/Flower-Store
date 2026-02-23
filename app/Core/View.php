@@ -4,18 +4,20 @@ declare(strict_types=1);
 namespace App\Core;
 
 final class View {
-    public static function render(string $view, array $data = []): void {
-        extract($data, EXTR_SKIP);
+    private static string $basePath = __DIR__ . '/../Views/';
 
-        $basePath = dirname(__DIR__) . '/Views/';
-        $viewFile = $basePath . str_replace('.', '/', $view) . '.php';
+    public static function fileOf(string $dotPath): string {
+        $relative = str_replace('.', '/', $dotPath);
+        return self::$basePath . $relative . '.php';
+    }
 
-        if (!is_file($viewFile)) {
-            http_response_code(500);
-            echo "View not found: " . htmlspecialchars($viewFile, ENT_QUOTES, 'UTF-8');
-            return;
+    public static function render(string $view): void {
+        $file = self::fileOf($view);
+        
+        if (!is_file($file)) {
+            throw new \RuntimeException("View not found: {$view} ({$file})");
         }
 
-        require $viewFile;
+        require $file;
     }
 }

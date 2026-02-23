@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Exceptions;
 
 use App\Core\LoggerService;
+use App\Core\View;
 
 final class Handler {
     public static function register(): void {
@@ -12,23 +13,26 @@ final class Handler {
     }
 
     public static function handleException(\Throwable $e): void {
-        LoggerService::instance()->error($e->getMessage(), [
-            'type' => get_class($e),
-            'file' => $e->getFile(),
-            'line' => $e->getLine(),
-            'trace' => $e->getTraceAsString(),
+        $status = ($e instanceof HttpException) ? $e->getStatusCode() : 500;
+        http_response_code($status);
+
+        if ($status >= 500) {
+            LoggerService::instance()->error($e->getMessage(), [
+                'type' => get_class($e),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString(),
+                'status' => $status,
         ]);
+        }
         
-        http_response_code(500);
-
-        $debug = filter_var($_ENV['APP_DEBUG'] ?? false, FILTER_VALIDATE_BOOLEAN);
-
-        if ($debug) {
-            echo "<h1>500 - Exception</h1>";
-            echo "<pre>" . htmlspecialchars((string)$e, ENT_QUOTES, 'UFT-8') . "</pre>";
+        if ($status === 404) {
+            View::render('errors.404');
+            exit;
         }
 
-        echo "Internal Server Error";
+        View::render('errors.500');
+        exit;
     }
 
     public static function handleError(int $severity, string $message, string $file, int $line): bool {

@@ -10,10 +10,13 @@ use App\Exceptions\Handler;
 
 Handler::register();
 
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+
 $router = new Router();
 $request = new Request();
 
 require __DIR__ . '/../routes/web.php';
 
-$app = new Application($router, $request);
-return $app;
+return new Application($router, $request);
