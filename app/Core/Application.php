@@ -5,6 +5,7 @@ namespace App\Core;
 
 use App\Exceptions\HttpException;
 use App\Core\LoggerService;
+use App\Core\View;
 
 final class Application {
     private Router $router;
@@ -36,8 +37,7 @@ final class Application {
 
             LoggerService::instance()->warning($e->getMessage());
 
-            echo "<h1>{$e->getStatusCode()}</h1>";
-            echo "<p>{$e->getMessage()}</p>";
+            View::render('errors.404');
             
         } catch (\Throwable $e) {
             http_response_code(500);
@@ -47,7 +47,7 @@ final class Application {
                 'line' => $e->getLine(),
             ]);
 
-            echo "Internal Server Error";
+            View::render('errors.500');
         }
     }
 }
