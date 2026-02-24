@@ -10,30 +10,46 @@ final class Handler {
         set_error_handler([self::class, 'handleError']);
     }
 
-    public static function handleException(\Throwable $e): void {
-        $status = ($e instanceof HttpException) ? $e->getStatusCode() : 500;
-        http_response_code($status);
+    public static function handleException(\Throwable $ex): void {
+        $status = ($ex instanceof HttpException) ? $ex->getStatusCode() : 500;
 
         if ($status >= 500) {
-            LoggerService::instance()->error($e->getMessage(), [
-                'type' => get_class($e),
-                'file' => $e->getFile(),
-                'line' => $e->getLine(),
-                'trace' => $e->getTraceAsString(),
-                'status' => $status,
-            ]);
+            self::logError($ex, $status);
         }
         
-        if ($status === 404) {
-            View::render('errors.404');
-            exit;
-        }
+        try {
+            http_response_code($status);
 
-        View::render('errors.500');
-        exit;
+            if ($status === 404) {
+                View::render('errors.404');
+                exit;
+            }
+
+            View::render('errors.500');
+            exit;
+            
+        } catch (\Throwable $renderEx) {
+            self::logError($renderEx, 500);
+            self::fallbackk500();
+        }
     }
 
     public static function handleError(int $severity, string $message, string $file, int $line): bool {
         throw new \ErrorException($message, 0, $severity, $file, $line);
     }  
+
+    private static function logError(\Throwable $ex, int $status): void {
+        LoggerService::instance()->error($ex->getMessage(), [
+            'type'   => get_class($ex),
+            'file'   => $ex->getFile(),
+            'line'   => $ex->getLine(),
+            'trace'  => $ex->getTraceAsString(),
+            'status' => $status,
+        ]);
+    }
+
+    public static function fallbackk500(): void {
+        http_response_code(500);
+        require __DIR__ . '/../Views/errors/500.php';
+    }
 }

@@ -1,10 +1,17 @@
 <?php
-declare(strict_types=1);
-
 namespace App\Controllers;
+
+use App\Core\View;
+use Exception;
 
 class HomeController {
     public function index(): void {
-        echo ":))";
+        View::renderLayout(
+            'user.home',
+            'layouts.user.main', 
+            [],
+            [],
+            ['/assets/js/home.js'],
+        );
     }
 }
