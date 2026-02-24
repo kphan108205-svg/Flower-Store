@@ -12,22 +12,22 @@ final class View {
         $viewFile = self::fileOf($view);
         
         if (!is_file($viewFile)) {
-            throw new \RuntimeException("View not found: {$view} ({$viewFile})");
+            throw new \RuntimeException($viewFile . ' not found');
         }
 
         extract($data, EXTR_SKIP);
         require $viewFile;
     }
 
-    public static function renderLayout(string $view, string $layout, array $data = [], array $styles = [], array $scripts = []): void {
+    public static function renderLayout(string $title, string $view, string $layout, array $data = [], array $styles = [], array $scripts = []): void {
         $contentFile = self::fileOf($view);
         $layoutFile = self::fileOf($layout);
 
         if (!is_file($contentFile)) {
-            throw new \RuntimeException("Content view not found: {$view} ({$contentFile})");
+            throw new \RuntimeException($contentFile . ' not found');
         }
         if (!is_file($layoutFile)) {
-            throw new \RuntimeException("Layout not found: {$layout} ({$layoutFile})");
+            throw new \RuntimeException($layoutFile . ' not found');
         }
 
         $pageStyles = array_values($styles);
@@ -41,7 +41,7 @@ final class View {
         $file = self::fileOf($partial);
 
         if (!is_file($file)) {
-            throw new \RuntimeException("Partial not found: {$partial} ({$file})");
+            throw new \RuntimeException($file . ' not found');
         }
 
         extract($data, EXTR_SKIP);
