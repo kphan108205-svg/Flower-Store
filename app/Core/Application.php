@@ -1,18 +1,10 @@
 <?php
-declare(strict_types=1);
-
 namespace App\Core;
 
 use App\Exceptions\HttpException;
 
 final class Application {
-    private Router $router;
-    private Request $request;
-
-    public function __construct(Router $router, Request $request) {
-        $this->router = $router;
-        $this->request = $request;
-    }
+    public function __construct( private Router $router, private Request $request) {}
     
     public function run(): void {
         $method = $this->request->method();

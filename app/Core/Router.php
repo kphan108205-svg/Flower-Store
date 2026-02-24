@@ -1,6 +1,4 @@
 <?php
-declare(strict_types=1);
-
 namespace App\Core;
 
 final class Router {
@@ -27,9 +25,6 @@ final class Router {
         $this->routes['POST'][$this->normalize($path)] = $handler;
     }
 
-    /**
-     * Tim router theo method & path => Tra ve handler neu co, khong co tra ve null
-     */
     public function match(string $method, string $path): ?array {
         $method = strtoupper($method);
         $path = $this->normalize($path);
@@ -37,11 +32,6 @@ final class Router {
         return $this->routes[$method][$path] ?? null;
     }
 
-    /**
-     * Chuan hoa path: 
-     * - Path luon bat dau bang '/'
-     * - Bo dau '/' cuoi (tru root)
-     */
     private function normalize (string $path): string {
         $path = trim($path);
 

@@ -1,23 +1,27 @@
 <?php
-declare(strict_types=1);
-
 namespace App\Core;
+
+use App\Core\LoggerService;
 
 final class View {
     private static string $basePath = __DIR__ . '/../Views/';
 
     public static function fileOf(string $dotPath): string {
-        $relative = str_replace('.', '/', $dotPath);
-        return self::$basePath . $relative . '.php';
+        return self::$basePath . str_replace('.', '/', $dotPath) . '.php';
     }
 
     public static function render(string $view): void {
-        $file = self::fileOf($view);
+        $viewFile = self::fileOf($view);
         
-        if (!is_file($file)) {
-            throw new \RuntimeException("View not found: {$view} ({$file})");
+        if (!is_file($viewFile)) {
+            LoggerService::instance()->error('Errors', [
+                'type' => get_class(),
+                'file' => __FILE__,
+            ]);
+
+            require __DIR__ . '/../Views/errors/500.php';
         }
 
-        require $file;
+        require $viewFile;
     }
 }

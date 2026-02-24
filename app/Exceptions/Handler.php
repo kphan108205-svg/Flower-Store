@@ -1,6 +1,4 @@
 <?php
-declare(strict_types=1);
-
 namespace App\Exceptions;
 
 use App\Core\LoggerService;
@@ -23,7 +21,7 @@ final class Handler {
                 'line' => $e->getLine(),
                 'trace' => $e->getTraceAsString(),
                 'status' => $status,
-        ]);
+            ]);
         }
         
         if ($status === 404) {

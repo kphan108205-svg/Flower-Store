@@ -1,6 +1,4 @@
 <?php
-declare(strict_types=1);
-
 namespace App\Core;
 
 use Monolog\Logger;
@@ -15,7 +13,7 @@ final class LoggerService {
             return self::$logger;
         }
 
-        $logPath = dirname(__DIR__, 2) . '/storage/logs/app.log';
+        $logPath = __DIR__ . '/../../storage/logs/app.log';
 
         $logger = new Logger('Flower-Store');
         $logger->pushHandler(new StreamHandler($logPath, Level::Debug));
