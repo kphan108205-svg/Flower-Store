@@ -16,10 +16,10 @@
                         <span class="d-none d-md-inline">Tài khoản</span>
                     </a>
                     <ul class="topbar__dropdown dropdown-menu">
-                        <!-- <li><a class="topbar__dropdown-item dropdown-item" href="register.html">Đăng ký</a></li> -->
-                        <!-- <li><a class="topbar__dropdown-item dropdown-item" href="login.html">Đăng nhập</a></li> -->
-                        <li><a class="topbar__dropdown-item dropdown-item" href="user-profile.html">Hồ sơ</a></li>
-                        <li><a class="topbar__dropdown-item dropdown-item" href="login.html">Đăng xuất</a></li>
+                        <li><a class="topbar__dropdown-item dropdown-item" href="/register">Đăng ký</a></li>
+                        <li><a class="topbar__dropdown-item dropdown-item" href="/login">Đăng nhập</a></li>
+                        <!-- <li><a class="topbar__dropdown-item dropdown-item" href="user-profile.html">Hồ sơ</a></li> -->
+                        <!-- <li><a class="topbar__dropdown-item dropdown-item" href="login.html">Đăng xuất</a></li> -->
                     </ul>
                 </div>
             </div>

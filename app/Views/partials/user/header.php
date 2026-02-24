@@ -3,7 +3,7 @@
         <div class="site-header row align-items-center py-3 g-3">
             <!-- Logo -->
             <div class="col-7 col-md-4 col-lg-3">
-                <a class="brand" href="home.html" aria-label="FlowerCorner">
+                <a class="brand" href="/" aria-label="FlowerCorner">
                     <img class="brand__logo img-fluid"
                         src="/assets/image/logo/shop-hoa-tuoi-flowercorner-logo.png.webp" alt="FlowerCorner" />
                 </a>

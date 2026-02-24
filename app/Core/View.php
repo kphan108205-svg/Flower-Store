@@ -8,18 +8,18 @@ final class View {
         return self::$basePath . str_replace('.', '/', $dotPath) . '.php';
     }
 
-    public static function render(string $view, array $data = []): void {
+    public static function render(string $view, array $viewData = []): void {
         $viewFile = self::fileOf($view);
         
         if (!is_file($viewFile)) {
             throw new \RuntimeException($viewFile . ' not found');
         }
 
-        extract($data, EXTR_SKIP);
+        extract($viewData, EXTR_SKIP);
         require $viewFile;
     }
 
-    public static function renderLayout(string $title, string $view, string $layout, array $data = [], array $styles = [], array $scripts = []): void {
+    public static function renderLayout(string $title, string $view, string $layout, array $viewData = [], array $styles = [], array $scripts = []): void {
         $contentFile = self::fileOf($view);
         $layoutFile = self::fileOf($layout);
 
@@ -30,21 +30,32 @@ final class View {
             throw new \RuntimeException($layoutFile . ' not found');
         }
 
-        $pageStyles = array_values($styles);
-        $pageScripts = array_values($scripts);
-
-        extract($data, EXTR_SKIP);
+        extract($viewData, EXTR_SKIP);
         require $layoutFile;
     }
 
-    public static function include(string $partial, array $data = []): void {
-        $file = self::fileOf($partial);
+    public static function partial(string $partial, array $viewData = []): void {
+        $partialFile = self::fileOf($partial);
 
-        if (!is_file($file)) {
-            throw new \RuntimeException($file . ' not found');
+        if (!is_file($partialFile)) {
+            throw new \RuntimeException($partialFile . ' not found');
         }
 
-        extract($data, EXTR_SKIP);
-        require $file;
+        extract($viewData, EXTR_SKIP);
+        require $partialFile;
+    }
+
+    public static function renderStyles(array $styles): void {
+        foreach ($styles as $href) {
+            $href = htmlspecialchars($href, ENT_QUOTES, 'UTF-8');
+            echo "<link rel=\"stylesheet\" href=\"{$href}\">" . PHP_EOL;
+        }
+    }
+
+    public static function renderScripts(array $scripts): void {
+        foreach ($scripts as $src) {
+            $src = htmlspecialchars($src, ENT_QUOTES, 'UTF-8');
+            echo "<script src=\"{$src}\"></script>" . PHP_EOL;
+        }
     }
 }
