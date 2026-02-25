@@ -1,7 +1,7 @@
 <?php
 namespace App\Exceptions;
 
-use App\Core\LoggerService;
+use App\Core\AppLogger;
 use App\Core\View;
 
 final class Handler {
@@ -39,7 +39,7 @@ final class Handler {
     }  
 
     private static function logError(\Throwable $ex, int $status): void {
-        LoggerService::instance()->error($ex->getMessage(), [
+        AppLogger::instance()->error($ex->getMessage(), [
             'type'   => get_class($ex),
             'file'   => $ex->getFile(),
             'line'   => $ex->getLine(),

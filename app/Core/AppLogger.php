@@ -5,7 +5,7 @@ use Monolog\Logger;
 use Monolog\Handler\StreamHandler;
 use Monolog\Level;
 
-final class LoggerService {
+final class AppLogger {
     private static ?Logger $logger = null;
 
     public static function instance(): Logger {
