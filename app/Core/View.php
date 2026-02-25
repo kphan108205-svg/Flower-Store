@@ -2,47 +2,61 @@
 namespace App\Core;
 
 final class View {
-    private static string $basePath = __DIR__ . '/../Views/';
+    private static string $basePath;
+
+    public static function init(): void {
+        self::$basePath = __DIR__ . '/../Views/';
+    }
 
     public static function fileOf(string $dotPath): string {
+        if (!isset(self::$basePath)) {
+            self::init();
+        }
+
         return self::$basePath . str_replace('.', '/', $dotPath) . '.php';
     }
 
-    public static function render(string $view, array $viewData = []): void {
-        $viewFile = self::fileOf($view);
-        
-        if (!is_file($viewFile)) {
-            throw new \RuntimeException($viewFile . ' not found');
+    public static function requireFile(string $file): void {
+        if (!is_file($file)) {
+            throw new \RuntimeException($file . ' not found');
         }
-
-        extract($viewData, EXTR_SKIP);
-        require $viewFile;
     }
 
-    public static function renderLayout(string $title, string $view, string $layout, array $viewData = [], array $styles = [], array $scripts = []): void {
-        $contentFile = self::fileOf($view);
+    public static function render(string $view, array $data = []): string {
+        $file = self::fileOf($view);
+        self::requireFile($file);
+
+        ob_start();
+        try {
+            require $file;
+            return (string) ob_get_clean();
+        } catch (\Throwable $e) {
+            ob_end_clean();
+            throw $e;
+        }
+    }
+
+    public static function renderLayout(string $view, array $data = [], string $layout = 'layouts.user.main', array $meta = []): void {
         $layoutFile = self::fileOf($layout);
+        self::requireFile($layoutFile);
 
-        if (!is_file($contentFile)) {
-            throw new \RuntimeException($contentFile . ' not found');
-        }
-        if (!is_file($layoutFile)) {
-            throw new \RuntimeException($layoutFile . ' not found');
-        }
+        $meta = array_merge([
+            'title' => "FlowerCorner",
+            'styles' => [],
+            'scripts' => [],
+            'showChat' => true,
+        ], $meta);
 
-        extract($viewData, EXTR_SKIP);
+        $content = self::render($view, $data);
+        
         require $layoutFile;
     }
 
     public static function partial(string $partial, array $viewData = []): void {
-        $partialFile = self::fileOf($partial);
+        $file = self::fileOf($partial);
+        self::requireFile($file);
 
-        if (!is_file($partialFile)) {
-            throw new \RuntimeException($partialFile . ' not found');
-        }
-
-        extract($viewData, EXTR_SKIP);
-        require $partialFile;
+        require $file;
     }
 
     public static function renderStyles(array $styles): void {

@@ -21,16 +21,16 @@ final class Handler {
             http_response_code($status);
 
             if ($status === 404) {
-                View::render('errors.404');
+                echo View::render('errors.404');
                 exit;
             }
 
-            View::render('errors.500');
+            echo View::render('errors.500');
             exit;
             
         } catch (\Throwable $renderEx) {
             self::logError($renderEx, 500);
-            self::fallbackk500();
+            self::fallback500();
         }
     }
 
@@ -48,7 +48,7 @@ final class Handler {
         ]);
     }
 
-    public static function fallbackk500(): void {
+    public static function fallback500(): void {
         http_response_code(500);
         require __DIR__ . '/../Views/errors/500.php';
     }

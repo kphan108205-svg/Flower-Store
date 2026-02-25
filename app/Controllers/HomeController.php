@@ -6,12 +6,13 @@ use App\Core\View;
 class HomeController {
     public function index(): void {
         View::renderLayout(
-            'Trang chủ',
-            'user.home',
+            'pages.user.home',
+            [],
             'layouts.user.main', 
-            [],
-            [],
-            ['/assets/js/pages/home.js'],
+            [
+                'title' => 'Trang chủ',
+                'scripts' => [ 'assets/js/home.js' ],
+            ],
         );
     }
 }

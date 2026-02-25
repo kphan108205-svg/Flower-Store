@@ -5,7 +5,7 @@
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>
-        <?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?>
+        <?= htmlspecialchars($meta['title'], ENT_QUOTES, 'UTF-8') ?>
     </title>
 
     <link rel="shortcut icon" href="/assets/image/logo/logo-icon.png"/>
@@ -26,7 +26,7 @@
     <link rel="stylesheet" href="/assets/css/layout.css"/>
     <link rel="stylesheet" href="/assets/css/main.css"/>
     <link rel="stylesheet" href="/assets/css/responsive.css"/>
-    <?php View::renderStyles($styles); ?>
+    <?php View::renderStyles($meta['styles']); ?>
 </head>
 
 <body id="body">
@@ -37,7 +37,7 @@
     <?php View::partial('partials.user.header'); ?>
 
     <main>
-        <?php require $contentFile; ?>
+        <?= $content; ?>
     </main>
 
     <!-- Footer -->
@@ -45,6 +45,6 @@
     <?php View::partial('partials.user.chat'); ?>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-    <?php View::renderScripts($scripts); ?>
+    <?php View::renderScripts($meta['scripts']); ?>
 </body>
 </html>
