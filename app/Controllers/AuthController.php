@@ -45,4 +45,27 @@ final class AuthController {
 
         // Login
     }
+
+    public function googleRegisterRedirect(): void {
+        $service = new AuthService();
+        $url = $service->googleRegisterAuthUrl();
+
+        header('Location: ' . $url, true, 302);
+        exit;
+    }
+
+    public function googleRegisterCallback(): void {
+        $service = new \App\Services\AuthService();
+        $result = $service->handleGoogleRegisterCallback($_GET);
+
+        $_SESSION['flash_errors'] = $result['errors'] ?? null;
+
+        if (empty($result['check'])) {
+            header('Location: /register', true, 302);
+            exit;
+        }
+
+        header('Location: /login', true, 302);
+        exit;
+    }
 }

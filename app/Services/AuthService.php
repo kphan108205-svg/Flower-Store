@@ -110,4 +110,193 @@ final class AuthService {
             'user_id' => null,
         ];
     }
+
+    public function googleRegisterAuthUrl(): string {
+        $clientId = (string)($_ENV['GOOGLE_CLIENT_ID'] ?? '');
+        $redirectUrl = (string)($_ENV['GOOGLE_REDIRECT_URI'] ?? '');
+
+        if ($clientId === '' || $redirectUrl === '') 
+            throw new \RuntimeException('Missing GOOGLE_CLIENT_ID or GOOGLE_REDIRECT_URI');
+
+        $state = bin2hex(random_bytes(16));
+        $_SESSION['google_register_state'] = $state;
+
+        $params = [
+            'client_id' => $clientId,
+            'redirect_uri' => $redirectUrl,
+            'response_type' => 'code',
+            'scope' => 'openid email profile',
+            'state' => $state,
+        ];
+
+        return 'https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query($params);
+    }
+
+    private function googleExchangeToken(string $code): ?array {
+        $clientId = (string)($_ENV['GOOGLE_CLIENT_ID'] ?? '');
+        $clientSecret = (string)($_ENV['GOOGLE_CLIENT_SECRET'] ?? '');
+        $redirectUri = (string)($_ENV['GOOGLE_REDIRECT_URI'] ?? '');
+
+        if ($clientId === '' || $clientSecret === '' || $redirectUri === '')
+            return null;
+
+        $post = [
+            'code' => $code,
+            'client_id' => $clientId,
+            'client_secret' => $clientSecret,
+            'redirect_uri' => $redirectUri,
+            'grant_type' => 'authorization_code',
+        ];
+
+        $ch = curl_init('https://oauth2.googleapis.com/token');
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => http_build_query($post),
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPHEADER => ['Content-Type: application/x-www-form-urlencoded'],
+            CURLOPT_TIMEOUT => 15,
+        ]);
+
+        $resp = curl_exec($ch);
+        $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($resp === false || $http < 200 || $http >= 300) {
+            return null;
+        }
+
+        $json = json_decode($resp, true);
+        return is_array($json) ? $json : null;
+    }
+
+    private function googleUserInfo(string $accessToken): ?array {
+        if ($accessToken === '') {
+            return null;
+        }
+
+        $ch = curl_init('https://openidconnect.googleapis.com/v1/userinfo');
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPHEADER => [
+                'Authorization: Bearer ' . $accessToken,
+            ],
+            CURLOPT_TIMEOUT => 15,
+        ]);
+
+        $resp = curl_exec($ch);
+        $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($resp === false || $http < 200 || $http >= 300) {
+            return null;
+        }
+
+        $json = json_decode($resp, true);
+        return is_array($json) ? $json : null;
+    }
+
+    public function handleGoogleRegisterCallback(array $query): array {
+        if (!empty($query['error'])) {
+            return [
+                'check' => false,
+                'errors' => ['type' => 'danger', 'message' => 'Google thất bại: ' . (string)$query['error']],
+                'user_id' => null,
+            ];
+        }
+
+        $state = (string)($query['state'] ?? '');
+        $saved = (string)($_SESSION['google_register_state'] ?? '');
+        unset($_SESSION['google_register_state']);
+
+        if ($state === '' || $saved === '' || !hash_equals($saved, $state)) {
+            return [
+                'check' => false,
+                'errors' => ['type' => 'danger', 'message' => 'Phiên Google không hợp lệ (state).'],
+                'user_id' => null,
+            ];
+        }
+
+        $code = (string)($query['code'] ?? '');
+        if ($code === '') {
+            return [
+                'check' => false,
+                'errors' => ['type' => 'danger', 'message' => 'Thiếu mã code từ Google.'],
+                'user_id' => null,
+            ];
+        }
+
+        $token = $this->googleExchangeToken($code);
+        $accessToken = is_array($token) ? (string)($token['access_token'] ?? '') : '';
+
+        if ($accessToken === '') {
+            return [
+                'check' => false,
+                'errors' => ['type' => 'danger', 'message' => 'Không lấy được access token từ Google.'],
+                'user_id' => null,
+            ];
+        }
+
+        $info = $this->googleUserInfo($accessToken);
+        $email = is_array($info) ? trim((string)($info['email'] ?? '')) : '';
+        $fullName = is_array($info) ? trim((string)($info['name'] ?? '')) : '';
+        $avatar = is_array($info) ? trim((string)($info['picture'] ?? '')) : '';
+
+        if ($email === '') {
+            return [
+                'check' => false,
+                'errors' => ['type' => 'danger', 'message' => 'Không lấy được email từ Google.'],
+                'user_id' => null,
+            ];
+        }
+        if ($fullName === '') {
+            $fullName = $email;
+        }
+
+        try {
+            $this->pdo->beginTransaction();
+
+            if ($this->userModel->findByEmail($email)) {
+                $this->pdo->rollBack();
+                return [
+                    'check' => false,
+                    'errors' => ['type' => 'warning', 'message' => 'Email này đã tồn tại. Vui lòng đăng nhập.'],
+                    'user_id' => null,
+                ];
+            }
+
+            $dummyHash = password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT);
+
+            $userId = $this->userModel->createFromGoogle([
+                'full_name' => $fullName,
+                'email' => $email,
+                'phone' => '',
+                'address' => '',
+                'avatar' => ($avatar !== '' ? $avatar : null),
+                'password_hash' => $dummyHash,
+                'role' => 'customer',
+                'is_active' => 1,
+            ]);
+
+            if ($userId <= 0) {
+                throw new \RuntimeException('Insert google user failed');
+            }
+
+            $this->pdo->commit();
+
+            return [
+                'check' => true,
+                'errors' => ['type' => 'success', 'message' => 'Đăng ký bằng Google thành công. Vui lòng đăng nhập.'],
+                'user_id' => $userId,
+            ];
+        } catch (\Throwable $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            return [
+                'check' => false,
+                'errors' => ['type' => 'danger', 'message' => 'Không thể đăng ký bằng Google lúc này.'],
+                'user_id' => null,
+            ];
+        }
+    }
 }

@@ -1,4 +1,11 @@
-<?php use App\Core\View; ?>
+<?php
+use App\Core\View;
+
+if (!empty($_SESSION['flash_errors'])) {
+    $data['errors'] = $_SESSION['flash_errors'];
+    unset($_SESSION['flash_errors']);
+}
+?>
 <!DOCTYPE html>
 <html lang="vi">
     <meta charset="UTF-8"/>
