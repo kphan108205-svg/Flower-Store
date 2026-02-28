@@ -61,14 +61,14 @@ final class View {
 
     public static function renderStyles(array $styles): void {
         foreach ($styles as $href) {
-            $href = htmlspecialchars($href, ENT_QUOTES, 'UTF-8');
+            $href = htmlspecialchars($href);
             echo "<link rel=\"stylesheet\" href=\"{$href}\">" . PHP_EOL;
         }
     }
 
     public static function renderScripts(array $scripts): void {
         foreach ($scripts as $src) {
-            $src = htmlspecialchars($src, ENT_QUOTES, 'UTF-8');
+            $src = htmlspecialchars($src);
             echo "<script src=\"{$src}\"></script>" . PHP_EOL;
         }
     }

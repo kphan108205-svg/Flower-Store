@@ -1,11 +1,10 @@
 <?php use App\Core\View; ?>
 <!DOCTYPE html>
 <html lang="vi">
-<head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>
-        <?= htmlspecialchars($meta['title'], ENT_QUOTES, 'UTF-8') ?>
+        <?= htmlspecialchars($meta['title']) ?>
     </title>
 
     <link rel="shortcut icon" href="/assets/image/logo/logo-icon.png"/>
@@ -30,8 +29,24 @@
 </head>
 
 <body id="body">
+    <?php if (!empty($data['errors'])): ?>
+        <div class="notification position-fixed top-0 end-0 p-4" style="z-index: 9999">
+            <div class="notification__alert 
+                        notification__alert--<?= htmlspecialchars($data['errors']['type'])  ?> 
+                        alert 
+                        alert-<?= htmlspecialchars($data['errors']['type'])  ?> 
+                        shadow mb-3">
+                <div class="notification__content d-flex align-items-center">
+                    <span class="notification__message">
+                        <?= htmlspecialchars($data['errors']['message']) ?>
+                    </span>
+                </div>
+            </div>
+        </div>
+    <?php endif; ?>
+
     <!-- Topbar -->
-    <?php View::partial('partials.user.topbar'); ?>   
+    <?php View::partial('partials.user.topbar'); ?>
 
     <!-- Header -->
     <?php View::partial('partials.user.header'); ?>
@@ -42,9 +57,12 @@
 
     <!-- Footer -->
     <?php View::partial('partials.user.footer'); ?>
-    <?php View::partial('partials.user.chat'); ?>
+    <?php if ($meta['showChat']): ?>
+        <?php View::partial('partials.user.chat'); ?>
+    <?php endif; ?>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     <?php View::renderScripts($meta['scripts']); ?>
 </body>
+
 </html>
