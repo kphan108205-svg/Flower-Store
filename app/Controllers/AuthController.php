@@ -11,7 +11,7 @@ final class AuthController {
             'pages.user.register',
             [
                 'old' => [],
-                'errors' => [],
+                'notification' => [],
             ],
             'layouts.user.main',
             [
@@ -31,7 +31,7 @@ final class AuthController {
                 'pages.user.register',
                 [
                     'old' => $result['old'],
-                    'errors' => $result['errors'],
+                    'notification' => $result['notification'],
                 ],
                 'layouts.user.main',
                 [
@@ -48,24 +48,34 @@ final class AuthController {
 
     public function googleRegisterRedirect(): void {
         $service = new AuthService();
+
         $url = $service->googleRegisterAuthUrl();
 
-        header('Location: ' . $url, true, 302);
+        header('Location: ' . $url);
         exit;
     }
 
     public function googleRegisterCallback(): void {
-        $service = new \App\Services\AuthService();
-        $result = $service->handleGoogleRegisterCallback($_GET);
+        $service = new AuthService();
 
-        $_SESSION['flash_errors'] = $result['errors'] ?? null;
+        $info = $service->handleGoogleRegisterCallback($_GET);
 
-        if (empty($result['check'])) {
-            header('Location: /register', true, 302);
+        if(!$info['check']) {
+            $_SESSION['flash_notification'] = $info['notification'];
+            header('Location: /register');
             exit;
         }
 
-        header('Location: /login', true, 302);
+        $result = $service->registerFromGoogle($info);
+
+        if (!$result['check']) {
+            $_SESSION['flash_notification'] = $result['notification'];
+            header('Location: /register');
+            exit;
+        }
+
+        $_SESSION['flash_notification'] = $result['notification'];
+        header('Location: /login');
         exit;
     }
 }

@@ -47,8 +47,10 @@ final class View {
             'showChat' => true,
         ], $meta);
 
+
         $content = self::render($view, $data);
-        
+
+        extract($data, EXTR_SKIP);
         require $layoutFile;
     }
 

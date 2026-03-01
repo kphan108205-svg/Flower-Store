@@ -1,10 +1,11 @@
 <?php
 use App\Core\View;
 
-if (!empty($_SESSION['flash_errors'])) {
-    $data['errors'] = $_SESSION['flash_errors'];
-    unset($_SESSION['flash_errors']);
+if (!empty($_SESSION['flash_notification'])) {
+    $notification = $_SESSION['flash_notification'];
+    unset($_SESSION['flash_notification']);
 }
+
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -36,16 +37,16 @@ if (!empty($_SESSION['flash_errors'])) {
 </head>
 
 <body id="body">
-    <?php if (!empty($data['errors'])): ?>
+    <?php if (!empty($notification)): ?>
         <div class="notification position-fixed top-0 end-0 p-4" style="z-index: 9999">
             <div class="notification__alert 
-                        notification__alert--<?= htmlspecialchars($data['errors']['type'])  ?> 
+                        notification__alert--<?= htmlspecialchars($notification['type'])  ?> 
                         alert 
-                        alert-<?= htmlspecialchars($data['errors']['type'])  ?> 
+                        alert-<?= htmlspecialchars($notification['type'])  ?> 
                         shadow mb-3">
                 <div class="notification__content d-flex align-items-center">
                     <span class="notification__message">
-                        <?= htmlspecialchars($data['errors']['message']) ?>
+                        <?= htmlspecialchars($notification['message']) ?>
                     </span>
                 </div>
             </div>

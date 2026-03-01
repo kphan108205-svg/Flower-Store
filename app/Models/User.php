@@ -49,8 +49,8 @@ final class User {
      */
     public function create(array $data): int {
         $stmt = $this->pdo->prepare('
-            INSERT INTO users (full_name, email, phone, address, avatar, password_hash, role, is_active, created_at, updated_at)
-            VALUES (:full_name, :email, :phone, :address, :avatar, :password_hash, :role, :is_active, now(), now())
+            insert into users (full_name, email, phone, address, avatar, password_hash, role, is_active, created_at, updated_at)
+            values (:full_name, :email, :phone, :address, :avatar, :password_hash, :role, :is_active, now(), now())
         ');
 
         $stmt->execute([
@@ -64,26 +64,6 @@ final class User {
             'is_active' => $data['is_active'],
         ]);
 
-        return (int) $this->pdo->lastInsertId();
-    }
-
-    public function createFromGoogle(array $data): int {
-        $stmt = $this->pdo->prepare('
-            INSERT INTO users (full_name, email, phone, address, avatar, password_hash, role, is_active, created_at, updated_at)
-            VALUES (:full_name, :email, :phone, :address, :avatar, :password_hash, :role, :is_active, NOW(), NOW())
-        ');
-
-        $stmt->execute([
-            'full_name' => (string)$data['full_name'],
-            'email' => (string)$data['email'],
-            'phone' => (string)($data['phone'] ?? ''),
-            'address' => (string)($data['address'] ?? ''),
-            'avatar' => $data['avatar'] ?? null,
-            'password_hash' => (string)$data['password_hash'],
-            'role' => (string)($data['role'] ?? 'customer'),
-            'is_active' => (int)($data['is_active'] ?? 1),
-        ]);
-
-        return (int)$this->pdo->lastInsertId();
+        return (int) $this->pdo->lastinsertid();
     }
 }

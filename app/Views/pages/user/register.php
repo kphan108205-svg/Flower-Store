@@ -1,6 +1,4 @@
-<?php
-$old = $data['old'] ?? '';
-?>
+<?php $data = $data['old'] ?>
 <div class="container">
     <div class="auth">
         <div class="row justify-content-center">
@@ -18,21 +16,21 @@ $old = $data['old'] ?? '';
                             <div class="col-12 col-md-6">
                                 <div class="form__group mb-3">
                                     <label class="form__label form-label" for="regName">Họ và tên</label>
-                                    <input class="form__input form-control" type="text" id="regName" name="fullname" value="<?= htmlspecialchars($old['fullname'] ?? '') ?>" required>
+                                    <input class="form__input form-control" type="text" id="regName" name="fullname" value="<?= htmlspecialchars($data['fullname'] ?? '') ?>" required>
                                 </div>
                             </div>
 
                             <div class="col-12 col-md-6">
                                 <div class="form__group mb-3">
                                     <label class="form__label form-label" for="regPhone">Số điện thoại</label>
-                                    <input class="form__input form-control" type="tel" id="regPhone" name="phone" value="<?= htmlspecialchars($old['phone'] ?? '') ?>" required>
+                                    <input class="form__input form-control" type="tel" id="regPhone" name="phone" value="<?= htmlspecialchars($data['phone'] ?? '') ?>" required>
                                 </div>
                             </div>
                         </div>
 
                         <div class="form__group mb-3">
                             <label class="form__label form-label" for="regEmail">Email</label>
-                            <input class="form__input form-control" type="email" id="regEmail" name="email" value="<?= htmlspecialchars($old['email'] ?? '') ?>" required>
+                            <input class="form__input form-control" type="email" id="regEmail" name="email" value="<?= htmlspecialchars($data['email'] ?? '') ?>" required>
                         </div>
 
                         <div class="row">
@@ -58,7 +56,7 @@ $old = $data['old'] ?? '';
 
                         <div class="form__group mb-3">
                             <label class="form__label form-label" for="regAddress">Địa chỉ</label>
-                            <input class="form__input form-control" type="text" id="regAddress" name="address" value="<?= htmlspecialchars($old['address'] ?? '') ?>" required>
+                            <input class="form__input form-control" type="text" id="regAddress" name="address" value="<?= htmlspecialchars($data['address'] ?? '') ?>" required>
                         </div>
 
                         <div class="form__group mb-3">
@@ -75,7 +73,7 @@ $old = $data['old'] ?? '';
                                 Tạo tài khoản
                             </button>
                             <a href="/register/google" class="btn btn-outline-danger form__secondary">
-                                <i class="fa-brands fa-google me-2"></i> Đăng ký bằng Google
+                                <i class="fa-brands fa-google me-2"></i> Google
                             </a>
                         </div>
                     </form>

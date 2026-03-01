@@ -3,7 +3,10 @@ namespace App\Services;
 
 use App\Core\Database;
 use App\Models\User;
+use Google_Service_Oauth2;
+use Google_Client;
 use PDO;
+use phpseclib3\Crypt\DES;
 
 final class AuthService {
     private PDO $pdo;
@@ -15,12 +18,12 @@ final class AuthService {
     }
     
     public function register(array $input): array {
-        $fullName = trim((string)$input['fullname'] ?? '');
-        $email = trim((string)$input['email'] ?? '');
-        $phone = trim((string)$input['phone'] ?? '');
-        $address = trim((string)$input['address'] ?? '');
-        $password = trim((string)$input['password'] ?? '');
-        $password_confirm = trim((string)$input['password_confirm'] ?? '');
+        $fullName = trim((string)($input['fullname'] ?? ''));
+        $email = trim((string)($input['email'] ?? ''));
+        $phone = trim((string)($input['phone'] ?? ''));
+        $address = trim((string)($input['address'] ?? ''));
+        $password = trim((string)($input['password'] ?? ''));
+        $password_confirm = trim((string)($input['password_confirm'] ?? ''));
 
         $old = [
             'fullname' => $fullName,
@@ -32,26 +35,17 @@ final class AuthService {
         if ($fullName === '')
             return $this->fail('warning', 'Vui lòng nhập họ và tên!', $old);
 
-        if ($phone === '' || !is_numeric($phone)) 
-            return $this->fail('warning', 'Vui lòng nhập số điện thoại!', $old);
-
-        if (strlen($phone) !== 10) 
-            return $this->fail('warning', 'Vui lòng nhập 10 chữ số!', $old);
-
-        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL))
+        if (!preg_match('/^\d{10}$/', $phone)) 
+            return $this->fail('warning', 'Số điện thoại sai định dạng!', $old);
+        
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL))
             return $this->fail('warning', 'Vui lòng kiểm tra lại email!', $old);
 
-        if (strlen($password) < 6) {
-            return $this->fail('warning', 'Mật khẩu tối thiểu 6 ký tự!', $old);
-        }
+        if (!preg_match('/^.{6,20}$/', $password))
+            return $this->fail('warning', 'Mật khẩu phải từ 6 đến 20 ký tự!', $old);
 
-        if ($password_confirm === '') {
-            return $this->fail('warning', 'Vui lòng nhập lại mật khẩu!', $old);
-        }
-
-        if ($password_confirm !== $password) {
+        if ($password_confirm !== $password)
             return $this->fail('warning', 'Mật khẩu nhập lại không khớp!', $old);
-        }
 
         if ($address === '') 
             return $this->fail('warning', 'Vui lòng nhập địa chỉ!', $old);
@@ -61,12 +55,12 @@ final class AuthService {
 
             if ($this->userModel->findByEmail($email)) {
                 $this->pdo->rollBack();
-                return $this->fail('danger', 'Email đã được sử dụng!', $old);
+                return $this->fail('warning', 'Email đã được sử dụng!', $old);
             }
             
             if ($this->userModel->findByPhone($phone)) {
                 $this->pdo->rollBack();
-                return $this->fail('danger', 'Số điện thoại đã được sử dụng!', $old);
+                return $this->fail('warning', 'Số điện thoại đã được sử dụng!', $old);
             }
 
             $passwordHash = password_hash($password, PASSWORD_DEFAULT);
@@ -76,7 +70,7 @@ final class AuthService {
                 'email' => $email,
                 'phone' => $phone,
                 'address' => $address,
-                'avatar' => null,
+                'avatar' => '',
                 'password_hash' => $passwordHash,
                 'role' => 'customer',
                 'is_active' => 1,
@@ -86,217 +80,146 @@ final class AuthService {
 
             return [
                 'check' => true,
-                'old' => [],
-                'errors' => null,
+                'notification' => [
+                    'type' => 'success',
+                    'message' => 'Đăng ký tài khoản thành công!',
+                ],
                 'user_id' => $userId,
             ];
         } catch (\Throwable $e) {
-            if ($this->pdo->inTransaction()) {
+            if ($this->pdo->inTransaction())
                 $this->pdo->rollBack();
-            }
 
             return $this->fail('danger', 'Không thể tạo tài khoản lúc này. Vui lòng thử lại!', $old);
         }
     }
 
-    private function fail(string $type, string $message, array $old): array {
+    private function fail(string $type, string $message, array $old = []): array {
         return [
             'check' => false,
             'old' => $old,
-            'errors' => [
+            'notification' => [
                 'type' => $type,
                 'message' => $message,
             ],
-            'user_id' => null,
         ];
     }
-
-    public function googleRegisterAuthUrl(): string {
-        $clientId = (string)($_ENV['GOOGLE_CLIENT_ID'] ?? '');
-        $redirectUrl = (string)($_ENV['GOOGLE_REDIRECT_URI'] ?? '');
-
-        if ($clientId === '' || $redirectUrl === '') 
-            throw new \RuntimeException('Missing GOOGLE_CLIENT_ID or GOOGLE_REDIRECT_URI');
-
-        $state = bin2hex(random_bytes(16));
-        $_SESSION['google_register_state'] = $state;
-
-        $params = [
-            'client_id' => $clientId,
-            'redirect_uri' => $redirectUrl,
-            'response_type' => 'code',
-            'scope' => 'openid email profile',
-            'state' => $state,
-        ];
-
-        return 'https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query($params);
-    }
-
-    private function googleExchangeToken(string $code): ?array {
+   
+    private function googleClient(): Google_Client {
         $clientId = (string)($_ENV['GOOGLE_CLIENT_ID'] ?? '');
         $clientSecret = (string)($_ENV['GOOGLE_CLIENT_SECRET'] ?? '');
         $redirectUri = (string)($_ENV['GOOGLE_REDIRECT_URI'] ?? '');
 
         if ($clientId === '' || $clientSecret === '' || $redirectUri === '')
-            return null;
+            throw new \RuntimeException("Missing GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET/GOOGLE_REDIRECT_URI");
 
-        $post = [
-            'code' => $code,
-            'client_id' => $clientId,
-            'client_secret' => $clientSecret,
-            'redirect_uri' => $redirectUri,
-            'grant_type' => 'authorization_code',
-        ];
+        $client = new Google_Client();
+        $client->setClientId($clientId);
+        $client->setClientSecret($clientSecret);
+        $client->setRedirectUri($redirectUri);
 
-        $ch = curl_init('https://oauth2.googleapis.com/token');
-        curl_setopt_array($ch, [
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => http_build_query($post),
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_HTTPHEADER => ['Content-Type: application/x-www-form-urlencoded'],
-            CURLOPT_TIMEOUT => 15,
-        ]);
+        $client->addScope('openid');
+        $client->addScope('email');
+        $client->addScope('profile');
 
-        $resp = curl_exec($ch);
-        $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
+        $client->setPrompt('consent');
 
-        if ($resp === false || $http < 200 || $http >= 300) {
-            return null;
-        }
-
-        $json = json_decode($resp, true);
-        return is_array($json) ? $json : null;
+        return $client;
     }
 
-    private function googleUserInfo(string $accessToken): ?array {
-        if ($accessToken === '') {
-            return null;
-        }
+    public function googleRegisterAuthUrl(): string {
+        $client = $this->googleClient();
 
-        $ch = curl_init('https://openidconnect.googleapis.com/v1/userinfo');
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_HTTPHEADER => [
-                'Authorization: Bearer ' . $accessToken,
-            ],
-            CURLOPT_TIMEOUT => 15,
-        ]);
+        $state = bin2hex(random_bytes(16));
 
-        $resp = curl_exec($ch);
-        $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
+        $_SESSION['google_register_state'] = $state;
 
-        if ($resp === false || $http < 200 || $http >= 300) {
-            return null;
-        }
+        $client->setState($state);
 
-        $json = json_decode($resp, true);
-        return is_array($json) ? $json : null;
+        return $client->createAuthUrl();
     }
 
-    public function handleGoogleRegisterCallback(array $query): array {
-        if (!empty($query['error'])) {
-            return [
-                'check' => false,
-                'errors' => ['type' => 'danger', 'message' => 'Google thất bại: ' . (string)$query['error']],
-                'user_id' => null,
-            ];
-        }
-
-        $state = (string)($query['state'] ?? '');
-        $saved = (string)($_SESSION['google_register_state'] ?? '');
+    public function handleGoogleRegisterCallback(array $info): array {
+        $error = (string)($info['error'] ?? '');
+        $state = (string)($info['state'] ?? '');
+        $savedState = (string)($_SESSION['google_register_state'] ?? '');
         unset($_SESSION['google_register_state']);
+        $code = (string)($info['code'] ?? '');
 
-        if ($state === '' || $saved === '' || !hash_equals($saved, $state)) {
-            return [
-                'check' => false,
-                'errors' => ['type' => 'danger', 'message' => 'Phiên Google không hợp lệ (state).'],
-                'user_id' => null,
-            ];
-        }
+        if ($error !== '' || $state === '' || $savedState === '' || !hash_equals($savedState, $state) || $code === '')
+            return $this->failGoogle('danger', 'Đăng ký thất bại, vui lòng thử lại sau!');
 
-        $code = (string)($query['code'] ?? '');
-        if ($code === '') {
-            return [
-                'check' => false,
-                'errors' => ['type' => 'danger', 'message' => 'Thiếu mã code từ Google.'],
-                'user_id' => null,
-            ];
-        }
+        $client = $this->googleClient();
+        $token = $client->fetchAccessTokenWithAuthCode($code);
 
-        $token = $this->googleExchangeToken($code);
-        $accessToken = is_array($token) ? (string)($token['access_token'] ?? '') : '';
+        if (!is_array($token) || isset($token['error']))
+            return $this->failGoogle('danger', 'Đã có lỗi ra, vui lòng thử lại sau!');
 
-        if ($accessToken === '') {
-            return [
-                'check' => false,
-                'errors' => ['type' => 'danger', 'message' => 'Không lấy được access token từ Google.'],
-                'user_id' => null,
-            ];
-        }
+        $client->setAccessToken($token);
+        $oauth2 = new Google_Service_Oauth2($client);
+        $userInfo = $oauth2->userinfo->get();
 
-        $info = $this->googleUserInfo($accessToken);
-        $email = is_array($info) ? trim((string)($info['email'] ?? '')) : '';
-        $fullName = is_array($info) ? trim((string)($info['name'] ?? '')) : '';
-        $avatar = is_array($info) ? trim((string)($info['picture'] ?? '')) : '';
+        return [
+            'check' => true,
+            'name' => (string)($userInfo->getName() ?? ''),
+            'email' => (string)($userInfo->getEmail() ?? ''),
+            'avatar' => (string)($userInfo->getPicture() ?? ''),
+        ];
+    }
 
-        if ($email === '') {
-            return [
-                'check' => false,
-                'errors' => ['type' => 'danger', 'message' => 'Không lấy được email từ Google.'],
-                'user_id' => null,
-            ];
-        }
-        if ($fullName === '') {
-            $fullName = $email;
-        }
+    public function registerFromGoogle(array $userInfo): array {
+        $name = trim((string)($userInfo['name'] ?? ''));
+        $email = trim((string)($userInfo['email'] ?? ''));
+        $avatar = trim((string)($userInfo['avatar'] ?? ''));
+        $dummyHash = password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT);
+
+        if ($email === '')
+            return $this->failGoogle('danger', 'Email không tồn tại. Vui lòng sử dụng email khác!');
 
         try {
             $this->pdo->beginTransaction();
 
             if ($this->userModel->findByEmail($email)) {
                 $this->pdo->rollBack();
-                return [
-                    'check' => false,
-                    'errors' => ['type' => 'warning', 'message' => 'Email này đã tồn tại. Vui lòng đăng nhập.'],
-                    'user_id' => null,
-                ];
+                return $this->failGoogle('warning', 'Email này đã được sử dụng, vui lòng đăng nhập!');
             }
 
-            $dummyHash = password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT);
-
-            $userId = $this->userModel->createFromGoogle([
-                'full_name' => $fullName,
+            $userId = $this->userModel->create([
+                'fullname' => $name,
                 'email' => $email,
                 'phone' => '',
                 'address' => '',
-                'avatar' => ($avatar !== '' ? $avatar : null),
+                'avatar' => $avatar,
                 'password_hash' => $dummyHash,
                 'role' => 'customer',
                 'is_active' => 1,
             ]);
 
-            if ($userId <= 0) {
-                throw new \RuntimeException('Insert google user failed');
-            }
-
             $this->pdo->commit();
 
             return [
                 'check' => true,
-                'errors' => ['type' => 'success', 'message' => 'Đăng ký bằng Google thành công. Vui lòng đăng nhập.'],
+                'notification' => [
+                    'type' => 'success',
+                    'message' => 'Đăng ký thành công, vui lòng đăng nhập!',
+                ],
                 'user_id' => $userId,
             ];
         } catch (\Throwable $e) {
-            if ($this->pdo->inTransaction()) {
+            if ($this->pdo->inTransaction())
                 $this->pdo->rollBack();
-            }
-            return [
-                'check' => false,
-                'errors' => ['type' => 'danger', 'message' => 'Không thể đăng ký bằng Google lúc này.'],
-                'user_id' => null,
-            ];
+
+            return $this->failGoogle('danger', 'Đăng ký tài khoản thất bại!');
         }
+    }
+
+    public function failGoogle(string $type, string $message): array {
+        return [
+            'check' => false,
+            'notification' => [
+                'type' => $type,
+                'message' => $message,
+            ],
+        ];
     }
 }
