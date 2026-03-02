@@ -11,5 +11,5 @@ document.addEventListener('DOMContentLoaded', function () {
             notification.remove();
         }, 300);
 
-    }, 5000);
+    }, 3000);
 });

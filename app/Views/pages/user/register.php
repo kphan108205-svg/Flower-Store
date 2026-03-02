@@ -17,21 +17,21 @@
                             <div class="col-12 col-md-6">
                                 <div class="form__group mb-3">
                                     <label class="form__label form-label" for="regName">Họ và tên</label>
-                                    <input class="form__input form-control" type="text" id="regName" name="fullname" value="<?= htmlspecialchars($oldData['fullname'] ?? '') ?>" required>
+                                    <input class="form__input form-control" type="text" id="regName" name="fullname" value="<?= htmlspecialchars($oldData['fullname'] ?? '') ?>" placeholder="Nhập họ và tên" required>
                                 </div>
                             </div>
 
                             <div class="col-12 col-md-6">
                                 <div class="form__group mb-3">
                                     <label class="form__label form-label" for="regPhone">Số điện thoại</label>
-                                    <input class="form__input form-control" type="tel" id="regPhone" name="phone" value="<?= htmlspecialchars($oldData['phone'] ?? '') ?>" required>
+                                    <input class="form__input form-control" type="tel" id="regPhone" name="phone" value="<?= htmlspecialchars($oldData['phone'] ?? '') ?>" placeholder="Ví dụ: 0912345678" required>
                                 </div>
                             </div>
                         </div>
 
                         <div class="form__group mb-3">
                             <label class="form__label form-label" for="regEmail">Email</label>
-                            <input class="form__input form-control" type="email" id="regEmail" name="email" value="<?= htmlspecialchars($oldData['email'] ?? '') ?>" required>
+                            <input class="form__input form-control" type="email" id="regEmail" name="email" value="<?= htmlspecialchars($oldData['email'] ?? '') ?>" placeholder="Ví dụ: name@example.com" required>
                         </div>
 
                         <div class="row">
@@ -39,7 +39,7 @@
                                 <div class="form__group mb-3">
                                     <label class="form__label form-label" for="regPass">Mật khẩu</label>
                                     <div class="form__password input-group">
-                                        <input class="form__input form-control" type="password" id="regPass" name="password" required>
+                                        <input class="form__input form-control" type="password" id="regPass" name="password" placeholder="Ít nhất 6 ký tự và tối đa 20 ký tự" required>
                                         <button class="form__toggle btn" type="button">
                                             <i class="fa-solid fa-eye-slash"></i>
                                         </button>
@@ -57,7 +57,7 @@
 
                         <div class="form__group mb-3">
                             <label class="form__label form-label" for="regAddress">Địa chỉ</label>
-                            <input class="form__input form-control" type="text" id="regAddress" name="address" value="<?= htmlspecialchars($oldData['address'] ?? '') ?>" required>
+                            <input class="form__input form-control" type="text" id="regAddress" name="address" value="<?= htmlspecialchars($oldData['address'] ?? '') ?>" placeholder="Số nhà, tên đường, phường/xã..." required>
                         </div>
 
                         <div class="form__group mb-3">
@@ -81,11 +81,10 @@
 
                     <div class="auth-card__footer">
                         <p class="auth-card__hint mb-0">
-                            Đã có tài khoản? <a href="login.html" class="auth-card__link">Đăng nhập</a>
+                            Đã có tài khoản? <a href="/login" class="auth-card__link">Đăng nhập</a>
                         </p>
                     </div>
                 </div>
-
             </div>
         </div>
     </div>

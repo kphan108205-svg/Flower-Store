@@ -16,10 +16,16 @@
                         <span class="d-none d-md-inline">Tài khoản</span>
                     </a>
                     <ul class="topbar__dropdown dropdown-menu">
-                        <li><a class="topbar__dropdown-item dropdown-item" href="/register">Đăng ký</a></li>
-                        <li><a class="topbar__dropdown-item dropdown-item" href="/login">Đăng nhập</a></li>
-                        <!-- <li><a class="topbar__dropdown-item dropdown-item" href="user-profile.html">Hồ sơ</a></li> -->
-                        <!-- <li><a class="topbar__dropdown-item dropdown-item" href="login.html">Đăng xuất</a></li> -->
+                        <?php if (!isset($_SESSION['auth'])): ?>
+                            <li><a class="topbar__dropdown-item dropdown-item" href="/register">Đăng ký</a></li>
+                            <li><a class="topbar__dropdown-item dropdown-item" href="/login">Đăng nhập</a></li>
+                        <?php elseif (isset($_SESSION['auth'])): ?>
+                            <li><a class="topbar__dropdown-item dropdown-item" href="/profile">Hồ sơ</a></li>
+                            <li><a id="logoutLink" class="topbar__dropdown-item dropdown-item" href="#">Đăng xuất</a></li>
+                            <form id="logoutForm" action="/logout" method="POST">
+                                <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('logout')); ?>">
+                            </form>
+                        <?php endif; ?>
                     </ul>
                 </div>
             </div>

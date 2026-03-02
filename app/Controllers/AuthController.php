@@ -5,7 +5,6 @@ use App\Core\View;
 use App\Services\AuthService;
 
 final class AuthController {
-
     public function showRegister(array $old = [], array $notification = [], array $new = []): void {
         View::renderLayout(
             'pages.user.register',
@@ -68,6 +67,49 @@ final class AuthController {
 
         $_SESSION['flash_notification'] = $result['notification'];
         header('Location: /login');
+        exit;
+    }
+
+    public function showLogin(array $old = [], array $notification = []): void {
+        View::renderLayout(
+            'pages.user.login',
+            [
+                'old' => $old,
+                'notification' => $notification,
+            ],
+            'layouts.user.main',
+            [
+                'title' => 'Đăng nhập tài khoản',
+                'scripts' => ['assets/js/showPass.js'],
+                'showChat' => false,
+            ]
+        );
+    }
+
+    public function login(): void {
+        \App\Core\Csrf::verify('login', $_POST['_csrf'] ?? '');
+
+        $service = new AuthService();
+        $result = $service->login($_POST);
+
+        if (!$result['check']) {
+            $this->showLogin($result['old'], $result['notification']);
+            return;
+        }
+
+        $_SESSION['flash_notification'] = $result['notification'];
+        header('Location: /');
+        exit;
+    }
+
+    public function logout(): void {
+        \App\Core\Csrf::verify('logout', $_POST['_csrf'] ?? '');
+        
+        $service = new AuthService();
+        $result = $service->logout();
+
+        $_SESSION['flash_notification'] = $result['notification'];
+        header('Location: /');
         exit;
     }
 }

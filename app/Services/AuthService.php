@@ -95,6 +95,52 @@ final class AuthService {
         }
     }
 
+    public function login(array $input): array {
+        $email = trim((string)($input['email'] ?? ''));
+        $password = trim((string)($input['password'] ?? ''));
+
+        $old = [ 'email' => $email, ];
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL))
+            return $this->fail('warning', 'Vui lòng kiểm tra lại email!', $old);
+
+        if (!preg_match('/^.{6,20}$/', $password))
+            return $this->fail('warning', 'Mật khẩu phải từ 6 đến 20 ký tự!', $old);
+
+        $user = $this->userModel->findByEmail($email); 
+        $hash = $user['password_hash'] ?? '';
+
+        if (!$user || !password_verify($password, $hash))
+            return $this->fail('warning', 'Email hoặc mật khẩu không chính xác!', $old);
+
+        session_regenerate_id(true);
+        $_SESSION['auth'] = [
+            'id' => $user['id'],
+            'full_name' => $user['full_name'],
+            'email' => $user['email'],
+            'role' => $user['role'],
+        ];
+
+        return [
+            'check' => true,
+            'notification' => [
+                'type' => 'success',
+                'message' => 'Đăng nhập thành công!',
+            ],
+            'user_id' => $user['id'],
+        ];
+    }
+    
+    public function logout(): array {
+        unset($_SESSION['auth']);
+        return [
+            'notification' => [
+                'type' => 'success',
+                'message' => 'Đăng xuất thành công!',
+            ],
+        ];
+    }
+
     private function fail(string $type, string $message, array $old = []): array {
         return [
             'check' => false,
