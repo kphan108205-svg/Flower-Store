@@ -23,7 +23,7 @@ final class AuthController {
     }
 
     public function register(): void {
-        \App\Core\Csrf::verify('register', $_POST['_csrf']);
+        \App\Core\Csrf::verify('register', $_POST['_csrf'] ?? '');
 
         $service = new AuthService();
         $result = $service->register($_POST);
@@ -49,7 +49,7 @@ final class AuthController {
 
     public function googleRegisterCallback(): void {
         $service = new AuthService();
-        
+
         $info = $service->handleGoogleRegisterCallback($_GET);
 
         if(!$info['check']) {
