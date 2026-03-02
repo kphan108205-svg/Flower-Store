@@ -1,5 +1,6 @@
 <?php
 use App\Core\View;
+$notification = $data['notification'] ?? '';
 
 if (!empty($_SESSION['flash_notification'])) {
     $notification = $_SESSION['flash_notification'];

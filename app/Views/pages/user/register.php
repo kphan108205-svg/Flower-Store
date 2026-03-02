@@ -1,4 +1,4 @@
-<?php $data = $data['old'] ?>
+<?php $oldData = $data['old'] ?? '' ?>
 <div class="container">
     <div class="auth">
         <div class="row justify-content-center">
@@ -17,21 +17,21 @@
                             <div class="col-12 col-md-6">
                                 <div class="form__group mb-3">
                                     <label class="form__label form-label" for="regName">Họ và tên</label>
-                                    <input class="form__input form-control" type="text" id="regName" name="fullname" value="<?= htmlspecialchars($data['fullname'] ?? '') ?>" required>
+                                    <input class="form__input form-control" type="text" id="regName" name="fullname" value="<?= htmlspecialchars($oldData['fullname'] ?? '') ?>" required>
                                 </div>
                             </div>
 
                             <div class="col-12 col-md-6">
                                 <div class="form__group mb-3">
                                     <label class="form__label form-label" for="regPhone">Số điện thoại</label>
-                                    <input class="form__input form-control" type="tel" id="regPhone" name="phone" value="<?= htmlspecialchars($data['phone'] ?? '') ?>" required>
+                                    <input class="form__input form-control" type="tel" id="regPhone" name="phone" value="<?= htmlspecialchars($oldData['phone'] ?? '') ?>" required>
                                 </div>
                             </div>
                         </div>
 
                         <div class="form__group mb-3">
                             <label class="form__label form-label" for="regEmail">Email</label>
-                            <input class="form__input form-control" type="email" id="regEmail" name="email" value="<?= htmlspecialchars($data['email'] ?? '') ?>" required>
+                            <input class="form__input form-control" type="email" id="regEmail" name="email" value="<?= htmlspecialchars($oldData['email'] ?? '') ?>" required>
                         </div>
 
                         <div class="row">
@@ -57,7 +57,7 @@
 
                         <div class="form__group mb-3">
                             <label class="form__label form-label" for="regAddress">Địa chỉ</label>
-                            <input class="form__input form-control" type="text" id="regAddress" name="address" value="<?= htmlspecialchars($data['address'] ?? '') ?>" required>
+                            <input class="form__input form-control" type="text" id="regAddress" name="address" value="<?= htmlspecialchars($oldData['address'] ?? '') ?>" required>
                         </div>
 
                         <div class="form__group mb-3">

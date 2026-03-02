@@ -90,6 +90,7 @@ final class AuthService {
             if ($this->pdo->inTransaction())
                 $this->pdo->rollBack();
 
+            \App\Core\AppLogger::instance()->error($e);
             return $this->fail('danger', 'Không thể tạo tài khoản lúc này. Vui lòng thử lại!', $old);
         }
     }
@@ -108,7 +109,7 @@ final class AuthService {
     private function googleClient(): Google_Client {
         $clientId = (string)($_ENV['GOOGLE_CLIENT_ID'] ?? '');
         $clientSecret = (string)($_ENV['GOOGLE_CLIENT_SECRET'] ?? '');
-        $redirectUri = (string)($_ENV['GOOGLE_REDIRECT_URI'] ?? '');
+        $redirectUri = (string)($_ENV['GOOGLE_REDIRECT_UR'] ?? '');
 
         if ($clientId === '' || $clientSecret === '' || $redirectUri === '')
             throw new \RuntimeException("Missing GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET/GOOGLE_REDIRECT_URI");
@@ -164,6 +165,7 @@ final class AuthService {
             'name' => (string)($userInfo->getName() ?? ''),
             'email' => (string)($userInfo->getEmail() ?? ''),
             'avatar' => (string)($userInfo->getPicture() ?? ''),
+            'phone' => (string)($userInfo->get ?? ''),
         ];
     }
 
@@ -209,6 +211,7 @@ final class AuthService {
             if ($this->pdo->inTransaction())
                 $this->pdo->rollBack();
 
+            \App\Core\AppLogger::instance()->error($e);
             return $this->failGoogle('danger', 'Đăng ký tài khoản thất bại!');
         }
     }

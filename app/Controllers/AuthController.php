@@ -6,12 +6,12 @@ use App\Services\AuthService;
 
 final class AuthController {
 
-    public function showRegister(): void {
+    public function showRegister(array $old = [], array $notification = [], array $new = []): void {
         View::renderLayout(
             'pages.user.register',
             [
-                'old' => [],
-                'notification' => [],
+                'old' => $old,
+                'notification' => $notification,
             ],
             'layouts.user.main',
             [
@@ -29,19 +29,7 @@ final class AuthController {
         $result = $service->register($_POST);
 
         if (!$result['check']) {
-            View::renderLayout(
-                'pages.user.register',
-                [
-                    'old' => $result['old'],
-                    'notification' => $result['notification'],
-                ],
-                'layouts.user.main',
-                [
-                    'title' => 'Đăng ký tài khoản',
-                    'scripts' => ['assets/js/showPass.js'],
-                    'showChat' => false,
-                ],
-            );
+            $this->showRegister($result['old'], $result['notification']);
             return;
         }
 
@@ -61,7 +49,7 @@ final class AuthController {
 
     public function googleRegisterCallback(): void {
         $service = new AuthService();
-
+        
         $info = $service->handleGoogleRegisterCallback($_GET);
 
         if(!$info['check']) {
