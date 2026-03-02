@@ -23,6 +23,8 @@ final class AuthController {
     }
 
     public function register(): void {
+        \App\Core\Csrf::verify('register', $_POST['_csrf']);
+
         $service = new AuthService();
         $result = $service->register($_POST);
 
@@ -43,7 +45,9 @@ final class AuthController {
             return;
         }
 
-        // Login
+        $_SESSION['flash_notification'] = $result['notification'];
+        header('Location: /login');
+        exit;
     }
 
     public function googleRegisterRedirect(): void {

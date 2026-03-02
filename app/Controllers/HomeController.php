@@ -3,7 +3,7 @@ namespace App\Controllers;
 
 use App\Core\View;
 
-class HomeController {
+final class HomeController {
     public function index(): void {
         View::renderLayout(
             'pages.user.home',

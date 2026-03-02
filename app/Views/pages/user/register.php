@@ -12,6 +12,7 @@
                     </div>
 
                     <form class="form" action="/register" method="POST">
+                        <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('register')); ?>">
                         <div class="row">
                             <div class="col-12 col-md-6">
                                 <div class="form__group mb-3">
