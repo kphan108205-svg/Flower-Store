@@ -152,10 +152,10 @@ final class AuthService {
         ];
     }
    
-    private function googleClient(): Google_Client {
+    private function googleClient(string $redirect): Google_Client {
         $clientId = (string)($_ENV['GOOGLE_CLIENT_ID'] ?? '');
         $clientSecret = (string)($_ENV['GOOGLE_CLIENT_SECRET'] ?? '');
-        $redirectUri = (string)($_ENV['GOOGLE_REDIRECT_UR'] ?? '');
+        $redirectUri = (string)($redirect);
 
         if ($clientId === '' || $clientSecret === '' || $redirectUri === '')
             throw new \RuntimeException("Missing GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET/GOOGLE_REDIRECT_URI");
@@ -175,7 +175,7 @@ final class AuthService {
     }
 
     public function googleRegisterAuthUrl(): string {
-        $client = $this->googleClient();
+        $client = $this->googleClient($_ENV['GOOGLE_REDIRECT_REGISTER_URI'] ?? '');
 
         $state = bin2hex(random_bytes(16));
 
@@ -196,7 +196,7 @@ final class AuthService {
         if ($error !== '' || $state === '' || $savedState === '' || !hash_equals($savedState, $state) || $code === '')
             return $this->failGoogle('danger', 'Đăng ký thất bại, vui lòng thử lại sau!');
 
-        $client = $this->googleClient();
+        $client = $this->googleClient($_ENV['GOOGLE_REDIRECT_REGISTER_URI'] ?? '');
         $token = $client->fetchAccessTokenWithAuthCode($code);
 
         if (!is_array($token) || isset($token['error']))
@@ -211,7 +211,6 @@ final class AuthService {
             'name' => (string)($userInfo->getName() ?? ''),
             'email' => (string)($userInfo->getEmail() ?? ''),
             'avatar' => (string)($userInfo->getPicture() ?? ''),
-            'phone' => (string)($userInfo->get ?? ''),
         ];
     }
 
@@ -227,10 +226,8 @@ final class AuthService {
         try {
             $this->pdo->beginTransaction();
 
-            if ($this->userModel->findByEmail($email)) {
-                $this->pdo->rollBack();
+            if ($this->userModel->findByEmail($email))
                 return $this->failGoogle('warning', 'Email này đã được sử dụng, vui lòng đăng nhập!');
-            }
 
             $userId = $this->userModel->create([
                 'fullname' => $name,
@@ -262,7 +259,86 @@ final class AuthService {
         }
     }
 
-    public function failGoogle(string $type, string $message): array {
+    public function googleLoginAuthUrl(): string {
+        $client = $this->googleClient($_ENV['GOOGLE_REDIRECT_LOGIN_URI']);
+
+        $state = bin2hex(random_bytes(16));
+
+        $_SESSION['google_login_state'] = $state;
+
+        $client->setState($state);
+
+        return $client->createAuthUrl();
+    }
+
+    public function handleGoogleLoginCallback(array $info): array {
+        $error = (string)($info['error'] ?? '');
+        $state = (string)($info['state'] ?? '');
+        $savedState = (string)($_SESSION['google_login_state'] ?? '');
+        unset($_SESSION['google_login_state']);
+        $code = (string)($info['code'] ?? '');
+
+        if ($error !== '' || $state === '' || $savedState === '' || !hash_equals($savedState, $state) || $code === '') {
+            return $this->failGoogle('danger', 'Đăng nhập thất bại, vui lòng thử lại sau!');
+        }
+
+        $client = $this->googleClient($_ENV['GOOGLE_REDIRECT_LOGIN_URI']);
+        $token = $client->fetchAccessTokenWithAuthCode($code);
+
+        if (!is_array($token) || isset($token['error'])) {
+            return $this->failGoogle('danger', 'Đã có lỗi xảy ra, vui lòng thử lại sau!');
+        }
+
+        $client->setAccessToken($token);
+        $oauth2 = new Google_Service_Oauth2($client);
+        $userInfo = $oauth2->userinfo->get();
+
+        $email = (string)($userInfo->getEmail() ?? '');
+        if ($email === '') {
+            return $this->failGoogle('danger', 'Đăng nhập thất bại, vui lòng thử lại sau!');
+        }
+
+        return [
+            'check' => true,
+            'name' => (string)($userInfo->getName() ?? ''),
+            'email' => $email,
+            'avatar' => (string)($userInfo->getPicture() ?? ''),
+        ];
+    }
+
+    public function loginFromGoogle(array $userInfo): array {
+        $name = trim((string)($userInfo['name'] ?? ''));
+        $email = trim((string)($userInfo['email'] ?? ''));
+        $avatar = trim((string)($userInfo['avatar'] ?? ''));
+
+        if ($email === '') {
+            return $this->failGoogle('danger', 'Đăng nhập thất bại, vui lòng thử lại sau!');
+        }
+
+        $user = $this->userModel->findByEmail($email);
+
+        if (!$user) 
+            return $this->failGoogle('warning', 'Email này chưa được đăng ký, vui lòng đăng ký!');
+        
+        session_regenerate_id(true);
+        $_SESSION['auth'] = [
+            'id' => $user['id'],
+            'full_name' => $user['full_name'],
+            'email' => $user['email'],
+            'role' => $user['role'],
+        ];
+
+        return [
+            'check' => true,
+            'notification' => [
+                'type' => 'success',
+                'message' => 'Đăng nhập thành công!',
+            ],
+            'user_id' => $user['id'],
+        ];
+    }
+
+    private function failGoogle(string $type, string $message): array {
         return [
             'check' => false,
             'notification' => [

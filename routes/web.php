@@ -10,3 +10,5 @@ $router->post('/login', [AuthController::class, 'login']);
 $router->post('/logout', [AuthController::class, 'logout']);
 $router->get('/register/google', [AuthController::class, 'googleRegisterRedirect']);
 $router->get('/register/google/callback', [AuthController::class, 'googleRegisterCallback']);
+$router->get('/login/google', [AuthController::class, 'googleLoginRedirect']);
+$router->get('/login/google/callback', [AuthController::class, 'googleLoginCallback']);
