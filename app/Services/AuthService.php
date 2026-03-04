@@ -278,42 +278,29 @@ final class AuthService {
         unset($_SESSION['google_login_state']);
         $code = (string)($info['code'] ?? '');
 
-        if ($error !== '' || $state === '' || $savedState === '' || !hash_equals($savedState, $state) || $code === '') {
+        if ($error !== '' || $state === '' || $savedState === '' || !hash_equals($savedState, $state) || $code === '')
             return $this->failGoogle('danger', 'Đăng nhập thất bại, vui lòng thử lại sau!');
-        }
 
         $client = $this->googleClient($_ENV['GOOGLE_REDIRECT_LOGIN_URI']);
         $token = $client->fetchAccessTokenWithAuthCode($code);
 
-        if (!is_array($token) || isset($token['error'])) {
+        if (!is_array($token) || isset($token['error']))
             return $this->failGoogle('danger', 'Đã có lỗi xảy ra, vui lòng thử lại sau!');
-        }
 
         $client->setAccessToken($token);
         $oauth2 = new Google_Service_Oauth2($client);
         $userInfo = $oauth2->userinfo->get();
 
-        $email = (string)($userInfo->getEmail() ?? '');
-        if ($email === '') {
-            return $this->failGoogle('danger', 'Đăng nhập thất bại, vui lòng thử lại sau!');
-        }
-
         return [
             'check' => true,
             'name' => (string)($userInfo->getName() ?? ''),
-            'email' => $email,
+            'email' => (string)($userInfo->getEmail() ?? ''),
             'avatar' => (string)($userInfo->getPicture() ?? ''),
         ];
     }
 
     public function loginFromGoogle(array $userInfo): array {
-        $name = trim((string)($userInfo['name'] ?? ''));
         $email = trim((string)($userInfo['email'] ?? ''));
-        $avatar = trim((string)($userInfo['avatar'] ?? ''));
-
-        if ($email === '') {
-            return $this->failGoogle('danger', 'Đăng nhập thất bại, vui lòng thử lại sau!');
-        }
 
         $user = $this->userModel->findByEmail($email);
 

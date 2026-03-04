@@ -59,13 +59,13 @@ final class AuthController {
 
         $result = $service->registerFromGoogle($info);
 
+        $_SESSION['flash_notification'] = $result['notification'];
+
         if (!$result['check']) {
-            $_SESSION['flash_notification'] = $result['notification'];
             header('Location: /register');
             exit;
         }
 
-        $_SESSION['flash_notification'] = $result['notification'];
         header('Location: /login');
         exit;
     }
