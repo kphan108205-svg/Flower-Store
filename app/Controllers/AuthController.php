@@ -3,6 +3,7 @@ namespace App\Controllers;
 
 use App\Core\View;
 use App\Core\Csrf;
+use App\Core\Guard;
 use App\Services\AuthService;
 
 final class AuthController {
@@ -15,6 +16,12 @@ final class AuthController {
     }
     
     public function showRegister(array $old = [], array $notification = [], array $new = []): void {
+        $guest = Guard::guestOnly();
+        if (!$guest['check']) {
+            header('Location: /');
+            exit;
+        }
+
         View::renderLayout(
             'pages.user.register',
             [
@@ -31,11 +38,13 @@ final class AuthController {
     }
 
     public function register(): void {
-        if (!($this->csrf->verify('register', $_POST['_csrf'] ?? ''))) {
+        $verifyResult = $this->csrf->verify('register', $_POST['_csrf'] ?? '');
+        if (!$verifyResult['check']) {
             $_SESSION['flash_notification'] = [
-                'type' => 'danger',
-                'message' => 'Phiên làm việc không hợp lệ, vui lòng thử lại!',
+                'type' => $verifyResult['type'], 
+                'message' => $verifyResult['message'],
             ];
+
             header('Location: /register');
             exit;
         }
@@ -82,6 +91,12 @@ final class AuthController {
     }
 
     public function showLogin(array $old = [], array $notification = []): void {
+        $guest = Guard::guestOnly();
+        if (!$guest['check']) {
+            header('Location: /');
+            exit;
+        }
+
         View::renderLayout(
             'pages.user.login',
             [
@@ -98,11 +113,13 @@ final class AuthController {
     }
 
     public function login(): void {
-        if (!($this->csrf->verify('login', $_POST['_csrf'] ?? ''))) {
+        $verifyResult = $this->csrf->verify('login', $_POST['_csrf'] ?? '');
+        if (!$verifyResult['check']) {
             $_SESSION['flash_notification'] = [
-                'type' => 'danger',
-                'message' => 'Phiên làm việc không hợp lệ, vui lòng thử lại!',
+                'type' => $verifyResult['type'], 
+                'message' => $verifyResult['message'],
             ];
+
             header('Location: /login');
             exit;
         }
@@ -149,11 +166,13 @@ final class AuthController {
     }
 
     public function logout(): void {
-        if (!($this->csrf->verify('logout', $_POST['_csrf'] ?? ''))) {
+        $verifyResult = $this->csrf->verify('logout', $_POST['_csrf'] ?? '');
+        if (!$verifyResult['check']) {
             $_SESSION['flash_notification'] = [
-                'type' => 'danger',
-                'message' => 'Phiên làm việc không hợp lệ, vui lòng thử lại!',
+                'type' => $verifyResult['type'], 
+                'message' => $verifyResult['message'],
             ];
+
             header('Location: /');
             exit;
         }
