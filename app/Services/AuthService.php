@@ -6,7 +6,6 @@ use App\Models\User;
 use Google_Service_Oauth2;
 use Google_Client;
 use PDO;
-use phpseclib3\Crypt\DES;
 
 final class AuthService {
     private PDO $pdo;

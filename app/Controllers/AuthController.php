@@ -2,9 +2,18 @@
 namespace App\Controllers;
 
 use App\Core\View;
+use App\Core\Csrf;
 use App\Services\AuthService;
 
 final class AuthController {
+    private AuthService $authService;
+    private Csrf $csrf;
+
+    public function __construct() {
+        $this->authService = new AuthService();
+        $this->csrf = new Csrf();
+    }
+    
     public function showRegister(array $old = [], array $notification = [], array $new = []): void {
         View::renderLayout(
             'pages.user.register',
@@ -22,10 +31,16 @@ final class AuthController {
     }
 
     public function register(): void {
-        \App\Core\Csrf::verify('register', $_POST['_csrf'] ?? '');
+        if (!($this->csrf->verify('register', $_POST['_csrf'] ?? ''))) {
+            $_SESSION['flash_notification'] = [
+                'type' => 'danger',
+                'message' => 'Phiên làm việc không hợp lệ, vui lòng thử lại!',
+            ];
+            header('Location: /register');
+            exit;
+        }
 
-        $service = new AuthService();
-        $result = $service->register($_POST);
+        $result = $this->authService->register($_POST);
 
         if (!$result['check']) {
             $this->showRegister($result['old'], $result['notification']);
@@ -38,18 +53,14 @@ final class AuthController {
     }
 
     public function googleRegisterRedirect(): void {
-        $service = new AuthService();
-
-        $url = $service->googleRegisterAuthUrl();
+        $url = $this->authService->googleRegisterAuthUrl();
 
         header('Location: ' . $url);
         exit;
     }
 
     public function googleRegisterCallback(): void {
-        $service = new AuthService();
-
-        $info = $service->handleGoogleRegisterCallback($_GET);
+        $info = $this->authService->handleGoogleRegisterCallback($_GET);
 
         if(!$info['check']) {
             $_SESSION['flash_notification'] = $info['notification'];
@@ -57,7 +68,7 @@ final class AuthController {
             exit;
         }
 
-        $result = $service->registerFromGoogle($info);
+        $result = $this->authService->registerFromGoogle($info);
 
         $_SESSION['flash_notification'] = $result['notification'];
 
@@ -87,10 +98,16 @@ final class AuthController {
     }
 
     public function login(): void {
-        \App\Core\Csrf::verify('login', $_POST['_csrf'] ?? '');
+        if (!($this->csrf->verify('login', $_POST['_csrf'] ?? ''))) {
+            $_SESSION['flash_notification'] = [
+                'type' => 'danger',
+                'message' => 'Phiên làm việc không hợp lệ, vui lòng thử lại!',
+            ];
+            header('Location: /login');
+            exit;
+        }
 
-        $service = new AuthService();
-        $result = $service->login($_POST);
+        $result = $this->authService->login($_POST);
 
         if (!$result['check']) {
             $this->showLogin($result['old'], $result['notification']);
@@ -103,18 +120,14 @@ final class AuthController {
     }
 
     public function googleLoginRedirect(): void {
-        $service = new AuthService();
-
-        $url = $service->googleLoginAuthUrl();
+        $url = $this->authService->googleLoginAuthUrl();
 
         header('Location: ' . $url);
         exit;
     }
 
     public function googleLoginCallback(): void {
-        $service = new AuthService();
-
-        $info = $service->handleGoogleLoginCallback($_GET);
+        $info = $this->authService->handleGoogleLoginCallback($_GET);
 
         if (!$info['check']) {
             $_SESSION['flash_notification'] = $info['notification'];
@@ -122,7 +135,7 @@ final class AuthController {
             exit;
         }
 
-        $result = $service->loginFromGoogle($info);
+        $result = $this->authService->loginFromGoogle($info);
 
         $_SESSION['flash_notification'] = $result['notification'];
 
@@ -136,10 +149,16 @@ final class AuthController {
     }
 
     public function logout(): void {
-        \App\Core\Csrf::verify('logout', $_POST['_csrf'] ?? '');
+        if (!($this->csrf->verify('logout', $_POST['_csrf'] ?? ''))) {
+            $_SESSION['flash_notification'] = [
+                'type' => 'danger',
+                'message' => 'Phiên làm việc không hợp lệ, vui lòng thử lại!',
+            ];
+            header('Location: /');
+            exit;
+        }
         
-        $service = new AuthService();
-        $result = $service->logout();
+        $result = $this->authService->logout();
 
         $_SESSION['flash_notification'] = $result['notification'];
         header('Location: /');

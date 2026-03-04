@@ -11,17 +11,13 @@ final class Csrf {
         return $_SESSION['_csrf'][$key];
     }
 
-    public static function verify(string $key, ?string $token): void {
+    public static function verify(string $key, ?string $token): bool {
         if (!hash_equals($_SESSION['_csrf'][$key], (string)$token)) {
             unset($_SESSION['_csrf'][$key]);
-            $_SESSION['flash_notification'] = [
-                'type' => 'danger',
-                'message' => 'Phiên làm việc không hợp lệ, vui lòng thử lại!',
-            ];
-            header('Location: /');
-            exit;
+            return false;
         }
-        
+
         unset($_SESSION['_csrf'][$key]);
+        return true;
     }
 }
