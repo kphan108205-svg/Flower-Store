@@ -2,6 +2,7 @@
 namespace App\Services;
 
 use App\Core\Database;
+use App\Core\Validator;
 use App\Models\User;
 use Google_Service_Oauth2;
 use Google_Client;
@@ -9,63 +10,52 @@ use PDO;
 
 final class AuthService {
     private PDO $pdo;
+    private Validator $validator;
     private User $userModel;
 
     public function __construct() {
         $this->pdo = Database::pdo();
         $this->userModel = new User($this->pdo);
+        $this->validator = new Validator();
     }
     
     public function register(array $input): array {
-        $fullName = trim((string)($input['fullname'] ?? ''));
-        $email = trim((string)($input['email'] ?? ''));
-        $phone = trim((string)($input['phone'] ?? ''));
-        $address = trim((string)($input['address'] ?? ''));
-        $password = trim((string)($input['password'] ?? ''));
-        $password_confirm = trim((string)($input['password_confirm'] ?? ''));
-
-        $old = [
-            'fullname' => $fullName,
-            'email' => $email,
-            'phone' => $phone,
-            'address' => $address,
+        $rules = [
+            'fullname' => 'required',
+            'phone' => 'required|phone',
+            'email' => 'required|email',
+            'password' => 'required|min:6|max:20',
+            'password_confirm' => 'required|matches:password',
+            'address' => 'required',
         ];
 
-        if ($fullName === '')
-            return $this->fail('warning', 'Vui lòng nhập họ và tên!', $old);
+        if (!$this->validator->validate($input, $rules))
+            return $this->fail('warning', $this->validator->getFirstError(), $this->validator->getData());
 
-        if (!preg_match('/^\d{10}$/', $phone)) 
-            return $this->fail('warning', 'Số điện thoại sai định dạng!', $old);
-        
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL))
-            return $this->fail('warning', 'Vui lòng kiểm tra lại email!', $old);
-
-        if (!preg_match('/^.{6,20}$/', $password))
-            return $this->fail('warning', 'Mật khẩu phải từ 6 đến 20 ký tự!', $old);
-
-        if ($password_confirm !== $password)
-            return $this->fail('warning', 'Mật khẩu nhập lại không khớp!', $old);
-
-        if ($address === '') 
-            return $this->fail('warning', 'Vui lòng nhập địa chỉ!', $old);
+        $data = $this->validator->getData();
+        $fullname = $data['fullname']; 
+        $email    = $data['email'];
+        $phone    = $data['phone'];
+        $password = $data['password'];
+        $address  = $data['address'];
 
         try {
             $this->pdo->beginTransaction();
 
-            if ($this->userModel->findByEmail($email)) {
-                $this->pdo->rollBack();
-                return $this->fail('warning', 'Email đã được sử dụng!', $old);
-            }
-            
             if ($this->userModel->findByPhone($phone)) {
                 $this->pdo->rollBack();
-                return $this->fail('warning', 'Số điện thoại đã được sử dụng!', $old);
+                return $this->fail('warning', 'Số điện thoại đã được sử dụng!', $this->validator->getData());
+            }
+
+            if ($this->userModel->findByEmail($email)) {
+                $this->pdo->rollBack();
+                return $this->fail('warning', 'Email đã được sử dụng!', $this->validator->getData());
             }
 
             $passwordHash = password_hash($password, PASSWORD_DEFAULT);
 
             $userId = $this->userModel->create([
-                'fullname' => $fullName,
+                'fullname' => $fullname,
                 'email' => $email,
                 'phone' => $phone,
                 'address' => $address,
@@ -90,27 +80,28 @@ final class AuthService {
                 $this->pdo->rollBack();
 
             \App\Core\AppLogger::instance()->error($e);
-            return $this->fail('danger', 'Không thể tạo tài khoản lúc này. Vui lòng thử lại!', $old);
+            return $this->fail('danger', 'Không thể tạo tài khoản lúc này. Vui lòng thử lại!', $this->validator->getData());
         }
     }
 
     public function login(array $input): array {
-        $email = trim((string)($input['email'] ?? ''));
-        $password = trim((string)($input['password'] ?? ''));
+        $rules = [
+            'email' => 'required|email',
+            'password' => 'required|min:6|max:20',
+        ];
 
-        $old = [ 'email' => $email, ];
+        if (!$this->validator->validate($input, $rules))
+            return $this->fail('warning', $this->validator->getFirstError(), $this->validator->getData());
 
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL))
-            return $this->fail('warning', 'Vui lòng kiểm tra lại email!', $old);
-
-        if (!preg_match('/^.{6,20}$/', $password))
-            return $this->fail('warning', 'Mật khẩu phải từ 6 đến 20 ký tự!', $old);
+        $data = $this->validator->getData();
+        $email = $data['email'];
+        $password = $data['password'];
 
         $user = $this->userModel->findByEmail($email); 
         $hash = $user['password_hash'] ?? '';
 
         if (!$user || !password_verify($password, $hash))
-            return $this->fail('warning', 'Email hoặc mật khẩu không chính xác!', $old);
+            return $this->fail('warning', 'Email hoặc mật khẩu không chính xác!', $this->validator->getData());
 
         session_regenerate_id(true);
         $_SESSION['auth'] = [

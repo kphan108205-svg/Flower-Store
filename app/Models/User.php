@@ -45,12 +45,29 @@ final class User {
     }
 
     /**
+     * ! - Tim user theo id
+     */
+    public function findById (int $id): ?array {
+        $stmt = $this->pdo->prepare('
+            SELECT *
+            FROM users
+            WHERE id = :id
+            LIMIT 1
+        ');
+
+        $stmt->execute(['id' => $id]);
+
+        $user = $stmt->fetch();
+        return $user ?: null;
+    }
+
+    /**
      * ! - Tao user moi
      */
     public function create(array $data): int {
         $stmt = $this->pdo->prepare('
-            insert into users (full_name, email, phone, address, avatar, password_hash, role, is_active, created_at, updated_at)
-            values (:full_name, :email, :phone, :address, :avatar, :password_hash, :role, :is_active, now(), now())
+            INSERT INTO users (full_name, email, phone, address, avatar, password_hash, role, is_active, created_at, updated_at)
+            VALUES (:full_name, :email, :phone, :address, :avatar, :password_hash, :role, :is_active, now(), now())
         ');
 
         $stmt->execute([
@@ -65,5 +82,27 @@ final class User {
         ]);
 
         return (int) $this->pdo->lastinsertid();
+    }
+
+    /**
+     * ! - Cap nhat thong tin user (profile) 
+     */
+    public function update(int $id, array $data): bool {
+        $stmt = $this->pdo->prepare('
+            UPDATE users
+            SET full_name = :full_name,
+                phone = :phone,
+                address = :address,
+                update_at = now()
+            WHERE id = :id
+            LIMIT 1
+        ');
+
+        return $stmt->execute([
+            'id' => $data['id'],
+            'full_name' => $data['fullname'],
+            'phone' => $data['phone'],
+            'address' => $data['address'],
+        ]);
     }
 }

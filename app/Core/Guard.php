@@ -11,11 +11,7 @@ final class Guard {
 
     public static function authOnly(): array {
         if (!Auth::check()) {
-            return [
-                'check' => false,
-                'type' => 'warning',
-                'message' => 'Vui lòng đăng nhập để tiếp tục!',
-            ];
+            return ['check' => false];
         }
 
         return ['check' => true];
