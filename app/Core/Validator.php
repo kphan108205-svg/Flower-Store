@@ -44,12 +44,12 @@ final class Validator {
 
             case 'min':
                 if ($value !== '' && strlen($value) < (int)$param)
-                    $this->addError($field, 'Yêu cầu tối thiểu ' . $param . ' ký tự!');
+                    $this->addError($field, 'Mật khẩu yêu cầu tối thiểu ' . $param . ' ký tự!');
                 break;
 
             case 'max':
                 if ($value !== '' && strlen($value) > (int)$param)
-                    $this->addError($field, 'Yêu cầu tối đa ' . $param . ' ký tự!');
+                    $this->addError($field, 'Mật khẩu yêu cầu tối đa ' . $param . ' ký tự!');
                 break;
             
             case 'matches':

@@ -3,6 +3,7 @@ namespace App\Services;
 
 use App\Core\Database;
 use App\Core\Validator;
+use App\Core\Response;
 use App\Models\User;
 use Google_Service_Oauth2;
 use Google_Client;
@@ -30,7 +31,7 @@ final class AuthService {
         ];
 
         if (!$this->validator->validate($input, $rules))
-            return $this->fail('warning', $this->validator->getFirstError(), $this->validator->getData());
+            return Response::fail('warning', $this->validator->getFirstError(), $this->validator->getData());
 
         $data = $this->validator->getData();
         $fullname = $data['fullname']; 
@@ -44,12 +45,12 @@ final class AuthService {
 
             if ($this->userModel->findByPhone($phone)) {
                 $this->pdo->rollBack();
-                return $this->fail('warning', 'Số điện thoại đã được sử dụng!', $this->validator->getData());
+                return Response::fail('warning', 'Số điện thoại đã được sử dụng!', $this->validator->getData());
             }
 
             if ($this->userModel->findByEmail($email)) {
                 $this->pdo->rollBack();
-                return $this->fail('warning', 'Email đã được sử dụng!', $this->validator->getData());
+                return Response::fail('warning', 'Email đã được sử dụng!', $this->validator->getData());
             }
 
             $passwordHash = password_hash($password, PASSWORD_DEFAULT);
@@ -67,20 +68,14 @@ final class AuthService {
 
             $this->pdo->commit();
 
-            return [
-                'check' => true,
-                'notification' => [
-                    'type' => 'success',
-                    'message' => 'Đăng ký tài khoản thành công!',
-                ],
-                'user_id' => $userId,
-            ];
+            return Response::success('Đăng ký tài khoản thành công!', ['user_id' => $userId]);
+
         } catch (\Throwable $e) {
             if ($this->pdo->inTransaction())
                 $this->pdo->rollBack();
 
             \App\Core\AppLogger::instance()->error($e);
-            return $this->fail('danger', 'Không thể tạo tài khoản lúc này. Vui lòng thử lại!', $this->validator->getData());
+            return Response::fail('danger', 'Không thể tạo tài khoản lúc này. Vui lòng thử lại!', $this->validator->getData());
         }
     }
 
@@ -91,7 +86,7 @@ final class AuthService {
         ];
 
         if (!$this->validator->validate($input, $rules))
-            return $this->fail('warning', $this->validator->getFirstError(), $this->validator->getData());
+            return Response::fail('warning', $this->validator->getFirstError(), $this->validator->getData());
 
         $data = $this->validator->getData();
         $email = $data['email'];
@@ -101,7 +96,7 @@ final class AuthService {
         $hash = $user['password_hash'] ?? '';
 
         if (!$user || !password_verify($password, $hash))
-            return $this->fail('warning', 'Email hoặc mật khẩu không chính xác!', $this->validator->getData());
+            return Response::fail('warning', 'Email hoặc mật khẩu không chính xác!', $this->validator->getData());
 
         session_regenerate_id(true);
         $_SESSION['auth'] = [
@@ -111,37 +106,14 @@ final class AuthService {
             'role' => $user['role'],
         ];
 
-        return [
-            'check' => true,
-            'notification' => [
-                'type' => 'success',
-                'message' => 'Đăng nhập thành công!',
-            ],
-            'user_id' => $user['id'],
-        ];
+        return Response::success('Đăng nhập thành công!', ['user_id' => $user['id']]);
     }
     
     public function logout(): array {
         unset($_SESSION['auth']);
-        return [
-            'notification' => [
-                'type' => 'success',
-                'message' => 'Đăng xuất thành công!',
-            ],
-        ];
+        return Response::success('Đăng xuất thành công!');
     }
 
-    private function fail(string $type, string $message, array $old = []): array {
-        return [
-            'check' => false,
-            'old' => $old,
-            'notification' => [
-                'type' => $type,
-                'message' => $message,
-            ],
-        ];
-    }
-   
     private function googleClient(string $redirect): Google_Client {
         $clientId = (string)($_ENV['GOOGLE_CLIENT_ID'] ?? '');
         $clientSecret = (string)($_ENV['GOOGLE_CLIENT_SECRET'] ?? '');
