@@ -3,6 +3,7 @@ namespace App\Core;
 
 use Monolog\Logger;
 use Monolog\Handler\StreamHandler;
+use Monolog\Formatter\LineFormatter;
 use Monolog\Level;
 
 final class AppLogger {
@@ -14,9 +15,17 @@ final class AppLogger {
         }
 
         $logPath = __DIR__ . '/../../storage/logs/app.log';
-
         $logger = new Logger('Flower-Store');
-        $logger->pushHandler(new StreamHandler($logPath, Level::Debug));
+
+        $handler = new StreamHandler($logPath, Level::Debug);
+
+        $output = "[%datetime%] %channel%.%level_name%: %message%\n%context%\n%extra%\n" . str_repeat('-', 50) . "\n";
+
+        $formatter = new LineFormatter($output, 'Y-m-d H:i:s', true, true);
+        $formatter->includeStacktraces(true);
+
+        $handler->setFormatter($formatter);
+        $logger->pushHandler($handler);
 
         self::$logger = $logger;
 
