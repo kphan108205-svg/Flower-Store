@@ -2,6 +2,7 @@
 use App\Controllers\HomeController;
 use App\Controllers\AuthController;
 use App\Controllers\ProfileController;
+use Google\Service\Blogger\Post;
 
 $router->get('/', [HomeController::class, 'index']);
 $router->get('/register', [AuthController::class, 'showRegister']);
@@ -15,4 +16,5 @@ $router->get('/login/google', [AuthController::class, 'googleLoginRedirect']);
 $router->get('/login/google/callback', [AuthController::class, 'googleLoginCallback']);
 $router->get('/profile', [ProfileController::class, 'showProfile']);
 $router->post('/profile', [ProfileController::class, 'updateProfile']);
+$router->post('/profile/update-avatar', [ProfileController::class, 'updateAvatar']);
 $router->post('/profile/change-password', [ProfileController::class, 'updatePassword']);

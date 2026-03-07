@@ -1,5 +1,7 @@
 <?php
 $profileData = $data['profile'] ?? '';
+$defaultAvatar = "https://ui-avatars.com/api/?name=" . urlencode($profileData['full_name'] ?? 'U') . "&background=random&color=fff";
+$displayAvatar = !empty($profileData['avatar']) ? $profileData['avatar'] : $defaultAvatar;
 ?>
 <div class="profile">
     <div class="row justify-content-center">
@@ -9,13 +11,15 @@ $profileData = $data['profile'] ?? '';
                     <div class="col-lg-4">
                         <div class="profile-sidebar">
                             <div class="profile-sidebar__avatar">
-                                <img class="profile-sidebar__avatar-img" src="<?= htmlspecialchars($profileData['avatar'] ?? '') ?>" alt="Avatar">
+                                <form id="avatarForm" action="/profile/update-avatar" method="POST" enctype="multipart/form-data" style="display: none;">
+                                    <input type="file" id="avatarInput" name="avatar" accept="image/*" hidden>
+                                    <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('profile')); ?>">
+                                </form>
+                                <img class="profile-sidebar__avatar-img" src="<?= htmlspecialchars($displayAvatar) ?>" alt="Avatar">
 
                                 <label for="avatarInput" class="profile-sidebar__avatar-edit">
                                     <i class="bi bi-camera"></i>
                                 </label>
-
-                                <input type="file" id="avatarInput" name="avatar" hidden>
                             </div>
 
                             <div class="profile-sidebar__nav nav flex-column nav-pills me-3" id="v-pills-tab" role="tablist" aria-orientation="vertical">
@@ -98,3 +102,16 @@ $profileData = $data['profile'] ?? '';
         </div>
     </div>
 </div>
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const fileInput = document.querySelector("#avatarInput");
+        const fileForm = document.querySelector("#avatarForm");
+
+        if (!fileInput) return;
+
+        fileInput.addEventListener("change", (e) => {
+            e.preventDefault();
+            fileForm.submit();
+        })
+    });
+</script>

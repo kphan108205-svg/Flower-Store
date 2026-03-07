@@ -64,6 +64,7 @@ final class AuthService {
                 'password_hash' => $passwordHash,
                 'role' => 'customer',
                 'is_active' => 1,
+                'is_password_set' => 1,
             ]);
 
             $this->pdo->commit();

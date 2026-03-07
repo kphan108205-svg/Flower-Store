@@ -48,6 +48,19 @@ final class ProfileController {
         $this->showProfile($result['notification']);
     }
 
+    public function updateAvatar(): void {
+        $verifyResult = $this->csrf->verify('profile', $_POST['_csrf'] ?? '');
+        if (!$verifyResult['check']) {
+            $this->showProfile($verifyResult);
+            return;
+        }
+
+        $result = $this->profileService->updateAvatar($_FILES['avatar']);
+
+        $this->showProfile($result['notification']);
+        exit;
+    }
+
     public function updatePassword(): void {
         $verifyResult = $this->csrf->verify('profile', $_POST['_csrf'] ?? '');
         if (!$verifyResult['check']) {

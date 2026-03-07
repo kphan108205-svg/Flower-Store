@@ -3,6 +3,7 @@ namespace App\Services;
 
 use App\Core\Auth;
 use App\Core\Database;
+use App\Core\FileUploader;
 use App\Core\Validator;
 use App\Core\Response;
 use App\Models\User;
@@ -83,6 +84,33 @@ final class ProfileService {
 
             \App\Core\AppLogger::instance()->error($e);
             return Response::fail('danger', 'Cập nhật hồ sơ không thành công!');
+        }
+    }
+
+    public function updateAvatar(array $file): array {
+        $profile = $this->getProfile();
+
+        $upload = FileUploader::upload($file, 'avatars');
+
+        if (!$upload['check'])
+            return Response::fail('warning', $upload['message']);
+
+        try {
+            $this->pdo->beginTransaction();
+            $this->userModel->update($profile['id'], ['avatar' => $upload['path']]);
+            $this->pdo->commit();
+
+            FileUploader::remove($profile['avatar'] ?? '');
+            return Response::success('Cập nhật ảnh thành công!', ['avatar' => $upload['path']]);
+
+        } catch (\Throwable $e) {
+            if ($this->pdo->inTransaction())
+                $this->pdo->rollBack();
+
+            FileUploader::remove($upload['path']);
+
+            \App\Core\AppLogger::instance()->error($e);
+            return Response::fail('warning', 'Cập nhật ảnh thất bại!');
         }
     }
 
