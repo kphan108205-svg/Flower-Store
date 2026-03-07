@@ -31,6 +31,7 @@ final class ProfileController {
             'layouts.user.main',
             [
                 'title' => 'Thông tin tài khoản',
+                'scripts' => ['assets/js/updateAvatar.js'],
                 'showChat' => false,
             ]
         );

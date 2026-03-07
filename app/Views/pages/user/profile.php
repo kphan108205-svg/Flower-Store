@@ -102,16 +102,3 @@ $displayAvatar = !empty($profileData['avatar']) ? $profileData['avatar'] : $defa
         </div>
     </div>
 </div>
-<script>
-    document.addEventListener("DOMContentLoaded", () => {
-        const fileInput = document.querySelector("#avatarInput");
-        const fileForm = document.querySelector("#avatarForm");
-
-        if (!fileInput) return;
-
-        fileInput.addEventListener("change", (e) => {
-            e.preventDefault();
-            fileForm.submit();
-        })
-    });
-</script>
