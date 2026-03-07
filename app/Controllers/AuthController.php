@@ -155,7 +155,7 @@ final class AuthController {
         $result = $this->authService->loginFromGoogle($info);
 
         $_SESSION['flash_notification'] = $result['notification'];
-
+        
         if (!$result['check']) {
             header('Location: /login');
             exit;

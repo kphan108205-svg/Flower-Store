@@ -200,6 +200,7 @@ final class AuthService {
                 'password_hash' => $dummyHash,
                 'role' => 'customer',
                 'is_active' => 1,
+                'is_password_set' => 0,
             ]);
 
             $this->pdo->commit();
@@ -275,6 +276,7 @@ final class AuthService {
             'full_name' => $user['full_name'],
             'email' => $user['email'],
             'role' => $user['role'],
+            'user_login_type' => 'google',
         ];
 
         return [

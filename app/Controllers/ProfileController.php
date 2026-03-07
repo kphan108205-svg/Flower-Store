@@ -15,25 +15,48 @@ final class ProfileController {
         $this->csrf = new Csrf();
     }
 
-    public function showProfile(): void {
+    public function showProfile(array $notification = []): void {
         $customer = Guard::authOnly();
         if (!$customer['check']) {
             header('Location: /');
             exit;
         }
 
-        $result = $this->profileService->getProfile();
-
         View::renderLayout(
             'pages.user.profile',
             [
-                'profile' => $result,
+                'profile' => $this->profileService->getProfile(),
+                'notification' => $notification,
             ],
             'layouts.user.main',
             [
-                'title' => 'Hồ sơ',
+                'title' => 'Thông tin tài khoản',
                 'showChat' => false,
             ]
         );
+    }
+
+    public function updateProfile(): void {
+        $verifyResult = $this->csrf->verify('profile', $_POST['_csrf'] ?? '');
+        if (!$verifyResult['check']) {
+            $this->showProfile($verifyResult);
+            return;
+        }
+
+        $result = $this->profileService->updateProfile($_POST);
+
+        $this->showProfile($result['notification']);
+    }
+
+    public function updatePassword(): void {
+        $verifyResult = $this->csrf->verify('profile', $_POST['_csrf'] ?? '');
+        if (!$verifyResult['check']) {
+            $this->showProfile($verifyResult);
+            return;
+        }
+
+        $result = $this->profileService->changePassword($_POST);
+
+        $this->showProfile($result['notification']);
     }
 }

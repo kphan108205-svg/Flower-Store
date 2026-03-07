@@ -66,8 +66,8 @@ final class User {
      */
     public function create(array $data): int {
         $stmt = $this->pdo->prepare('
-            INSERT INTO users (full_name, email, phone, address, avatar, password_hash, role, is_active, created_at, updated_at)
-            VALUES (:full_name, :email, :phone, :address, :avatar, :password_hash, :role, :is_active, now(), now())
+            INSERT INTO users (full_name, email, phone, address, avatar, password_hash, role, is_active, is_password_set, created_at, updated_at)
+            VALUES (:full_name, :email, :phone, :address, :avatar, :password_hash, :role, :is_active, :is_password_set, now(), now())
         ');
 
         $stmt->execute([
@@ -79,6 +79,7 @@ final class User {
             'password_hash' => $data['password_hash'],
             'role' => $data['role'],
             'is_active' => $data['is_active'],
+            'is_password_set' => $data['is_password_set'],
         ]);
 
         return (int) $this->pdo->lastinsertid();
@@ -88,21 +89,17 @@ final class User {
      * ! - Cap nhat thong tin user (profile) 
      */
     public function update(int $id, array $data): bool {
-        $stmt = $this->pdo->prepare('
-            UPDATE users
-            SET full_name = :full_name,
-                phone = :phone,
-                address = :address,
-                update_at = now()
-            WHERE id = :id
-            LIMIT 1
-        ');
+        $fields = [];
+        foreach ($data as $key => $value)
+            $fields[] = "$key = :$key";
 
-        return $stmt->execute([
-            'id' => $data['id'],
-            'full_name' => $data['fullname'],
-            'phone' => $data['phone'],
-            'address' => $data['address'],
-        ]);
+        $stmt = $this->pdo->prepare("
+            UPDATE users 
+            SET " . implode(', ', $fields) .  ", updated_at = now() 
+            WHERE id = :id 
+        ");
+
+        $data['id'] = $id;
+        return $stmt->execute($data);
     }
 }

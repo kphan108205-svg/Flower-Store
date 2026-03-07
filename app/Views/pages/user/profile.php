@@ -1,4 +1,4 @@
-<?php 
+<?php
 $profileData = $data['profile'] ?? '';
 ?>
 <div class="profile">
@@ -15,7 +15,7 @@ $profileData = $data['profile'] ?? '';
                                     <i class="bi bi-camera"></i>
                                 </label>
 
-                                <input type="file" id="avatarInput" hidden>
+                                <input type="file" id="avatarInput" name="avatar" hidden>
                             </div>
 
                             <div class="profile-sidebar__nav nav flex-column nav-pills me-3" id="v-pills-tab" role="tablist" aria-orientation="vertical">
@@ -29,25 +29,26 @@ $profileData = $data['profile'] ?? '';
                         <div class="profile-content">
                             <div class="tab-content" id="v-pills-tabContent">
                                 <div class="tab-pane fade show active" id="v-pills-home" role="tabpanel" aria-labelledby="v-pills-home-tab" tabindex="0">
-                                    <form class="form">
+                                    <form action="/profile" method="POST" class="form">
+                                        <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('profile')); ?>">
                                         <div class="form__group mb-3">
                                             <label for="fullname" class="form-label form__label">Họ và tên</label>
-                                            <input type="text" id="fullname" class="form-control form__input" value="<?= htmlspecialchars($profileData['full_name'] ?? '') ?>">
+                                            <input type="text" id="fullname" name="full_name" class="form-control form__input" value="<?= htmlspecialchars($profileData['full_name'] ?? '') ?>">
                                         </div>
 
                                         <div class="form__group mb-3">
                                             <label for="phone" class="form-label form__label">Số điện thoại</label>
-                                            <input type="text" id="phone" class="form-control form__input" value="<?= htmlspecialchars($profileData['phone'] ?? '') ?>">
+                                            <input type="text" id="phone" name="phone" class="form-control form__input" value="<?= htmlspecialchars($profileData['phone'] ?? '') ?>">
                                         </div>
 
                                         <div class="form__group mb-3">
                                             <label for="email" class="form-label form__label">Email</label>
-                                            <input type="email" id="email" class="form-control form__input" value="<?= htmlspecialchars($profileData['email'] ?? '') ?>" disabled>
+                                            <input type="email" id="email" name="email" class="form-control form__input" value="<?= htmlspecialchars($profileData['email'] ?? '') ?>" disabled>
                                         </div>
 
                                         <div class="form__group mb-3">
                                             <label for="address" class="form-label form__label">Địa chỉ</label>
-                                            <textarea id="address" class="form-control form__input" rows="1"><?= htmlspecialchars($profileData['address'] ?? '') ?></textarea>
+                                            <textarea id="address" name="address" class="form-control form__input" rows="1"><?= htmlspecialchars($profileData['address'] ?? '') ?></textarea>
                                         </div>
 
                                         <div class="form__actions mb-3 text-end">
@@ -59,20 +60,27 @@ $profileData = $data['profile'] ?? '';
                                 </div>
 
                                 <div class="tab-pane fade" id="v-pills-profile" role="tabpanel" aria-labelledby="v-pills-profile-tab" tabindex="0">
-                                    <form class="form">
-                                        <div class="form__group mb-3">
-                                            <label for="currentPassword" class="form-label form__label">Mật khẩu cũ</label>
-                                            <input type="password" id="currentPassword" class="form-control form__input" placeholder="Nhập mật khẩu hiện tại">
-                                        </div>
+                                    <form action="/profile/change-password" method="POST" class="form">
+                                        <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('profile')); ?>">
+                                        <?php if (!$profileData['is_password_set']): ?>
+                                            <div class="alert alert-danger">
+                                                Bạn đang đăng nhập bằng Google. Vui lòng thiết lập mật khẩu mới để có thể đăng nhập bằng tài khoản trực tiếp.
+                                            </div>
+                                        <?php else: ?>
+                                            <div class="form__group mb-3">
+                                                <label for="currentPassword" class="form-label form__label">Mật khẩu cũ</label>
+                                                <input type="password" name="current_pass" id="currentPassword" class="form-control form__input" placeholder="Nhập mật khẩu hiện tại" required>
+                                            </div>
+                                        <?php endif; ?>
 
                                         <div class="form__group mb-3">
                                             <label for="newPassword" class="form-label form__label">Mật khẩu mới</label>
-                                            <input type="password" id="newPassword" class="form-control form__input" placeholder="Nhập mật khẩu mới">
+                                            <input type="password" name="new_pass" id="newPassword" class="form-control form__input" placeholder="Nhập mật khẩu mới" required>
                                         </div>
 
                                         <div class="form__group mb-3">
                                             <label for="confirmPassword" class="form-label form__label">Xác nhận</label>
-                                            <input type="password" id="confirmPassword" class="form-control form__input" placeholder="Nhập lại mật khẩu">
+                                            <input type="password" name="password_confirm" id="confirmPassword" class="form-control form__input" placeholder="Nhập lại mật khẩu" required>
                                         </div>
 
                                         <div class="form__actions mb-3 text-end">
