@@ -28,6 +28,12 @@
                         <?php endif; ?>
                     </ul>
                 </div>
+                <?php if (\App\Core\Auth::isAdmin()): ?>
+                    <a class="topbar__link" href="/admin/dashboard">
+                        <i class="bi bi-speedometer"></i>
+                        <span class="d-none d-md-inline">Trang quản trị</span>
+                    </a>
+                <?php endif; ?>
             </div>
         </div>
     </div>

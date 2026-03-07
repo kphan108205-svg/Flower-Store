@@ -277,7 +277,6 @@ final class AuthService {
             'full_name' => $user['full_name'],
             'email' => $user['email'],
             'role' => $user['role'],
-            'user_login_type' => 'google',
         ];
 
         return [
