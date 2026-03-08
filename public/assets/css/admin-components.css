@@ -137,7 +137,6 @@
     font-size: 1.2rem;
     font-weight: 900;
     color: var(--admin-text-muted);
-    margin-bottom: 6px;
 }
 
 .admin-form__control.form-control,
