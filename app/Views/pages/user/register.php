@@ -1,4 +1,4 @@
-<?php $oldData = $data['old'] ?? '' ?>
+<?php $oldData = $data['old'] ?? [] ?>
 <div class="container">
     <div class="auth">
         <div class="row justify-content-center">

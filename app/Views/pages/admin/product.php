@@ -1,0 +1,426 @@
+<?php
+$products = $data['products'] ?? [];
+$oldData = $data['old'] ?? [];
+$parentCategories = $data['parentCategories'] ?? [];
+$childCategories = $data['childCategories'] ?? [];
+
+?>
+<div class="container-fluid">
+    <section class="admin-section">
+        <div class="admin-card admin-toolbar">
+            <div class="admin-toolbar__row">
+                <div class="admin-toolbar__left">
+                    <form class="admin-form">
+                        <div class="admin-form__field">
+                            <label class="admin-form__label" for="pSearch">Tìm kiếm</label>
+                            <input id="pSearch" class="form-control admin-form__control" type="search" placeholder="Tên sản phẩm..." />
+                        </div>
+
+                        <div class="admin-form__field">
+                            <label class="admin-form__label" for="pCategory">Danh mục</label>
+                            <select id="pCategory" class="form-select admin-form__control">
+                                <option value="">Tất cả</option>
+                                <option>Hoa sinh nhật</option>
+                                <option>Hoa cưới</option>
+                                <option>Hoa khai trương</option>
+                                <option>Giỏ hoa</option>
+                            </select>
+                        </div>
+
+                        <div class="admin-form__field">
+                            <label class="admin-form__label" for="pStatus">Trạng thái</label>
+                            <select id="pStatus" class="form-select admin-form__control">
+                                <option value="">Tất cả</option>
+                                <option>Đang bán</option>
+                                <option>Ẩn</option>
+                                <option>Hết hàng</option>
+                            </select>
+                        </div>
+
+                        <div class="admin-form__actions">
+                            <button class="btn btn-primary admin-btn admin-btn--primary" type="button">Lọc</button>
+                            <button class="btn btn-outline-secondary admin-btn admin-btn--ghost" type="button">Reset</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="admin-toolbar__right">
+                    <button class="btn btn-primary admin-btn admin-btn--primary" type="button" data-bs-toggle="modal" data-bs-target="#productModal">
+                        + Thêm sản phẩm
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="admin-section">
+        <div class="admin-card">
+            <div class="admin-card__header">
+                <div class="admin-card__title">Danh sách sản phẩm</div>
+                <div class="admin-card__actions">
+                    <div class="admin-hint">Hiển thị 1–10 / 128</div>
+                </div>
+            </div>
+
+            <div class="admin-card__body">
+                <div class="table-responsive admin-table">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Ảnh</th>
+                                <th>Tên</th>
+                                <th>Danh mục</th>
+                                <th>Giá gốc</th>
+                                <th>Giá giảm</th>
+                                <th>Số lượng</th>
+                                <th>Trạng thái</th>
+                                <th class="text-end">Hành động</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <?php if (empty($products)): ?>
+                                <tr>
+                                    <td colspan="8" class="text-center text-muted">Chưa có sản phẩm nào.</td>
+                                </tr>
+                            <?php else: ?>
+                                <?php foreach ($products as $product): ?>
+                                    <tr>
+                                        <td>
+                                            <div class="admin-thumb">
+                                                <img src="<?= htmlspecialchars($product['thumbnail'] ?? '') ?>" alt="Image">
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="admin-product">
+                                                <div class="admin-product__name"><?= htmlspecialchars($product['name'] ?? '') ?></div>
+                                                <div class="admin-product__meta">SKU</div>
+                                            </div>
+                                        </td>
+                                        <td><?= htmlspecialchars($product['category_name'] ?? '') ?></td>
+                                        <td><?= number_format((float)$product['price_original'], 0, ',', '.') ?>đ</td>
+                                        <td><?= number_format((float)$product['price_sale'], 0, ',', '.') ?>đ</td>
+                                        <td>
+                                            <span class="admin-badge admin-badge--info">
+                                                <?= htmlspecialchars((int)$product['stock_qty'] ?? '') ?>
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <?php
+                                                $statusText = match ($product['status']) {
+                                                    'selling' => 'Đang bán',
+                                                    'hidden' => 'Ẩn',
+                                                    'out_of_stock' => 'Hết hàng',
+                                                    default => $product['status'],
+                                                };
+
+                                                $statusClass = match ($product['status']) {
+                                                    'selling' => 'success',
+                                                    'hidden' => 'muted',
+                                                    'out_of_stock' => 'warning',
+                                                    default => 'secondary',
+                                                }
+                                            ?>
+                                            <span class="admin-badge admin-badge--<?= $statusClass ?>">
+                                                <?= htmlspecialchars($statusText) ?>
+                                            </span>
+                                        </td>
+                                        <td class="text-end">
+                                            <button class="btn btn-sm btn-outline-warning admin-btn admin-btn--warning" type="button" data-bs-toggle="modal" data-bs-target="#productModal">
+                                                <i class="fa-solid fa-pencil"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger admin-btn admin-btn--danger" type="button">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+
+                <?php if (!empty($products)): ?>
+                    <div class="admin-pagination">
+                        <nav class="admin-pagination__nav">
+                            <ul class="pagination mb-0">
+                                <li class="page-item disabled"><a class="page-link" href="#">Trước</a></li>
+                                <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                                <li class="page-item"><a class="page-link" href="#">2</a></li>
+                                <li class="page-item"><a class="page-link" href="#">3</a></li>
+                                <li class="page-item"><a class="page-link" href="#">Sau</a></li>
+                            </ul>
+                        </nav>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Product modal -->
+<div class="modal fade admin-modal" id="productModal" tabindex="-1" aria-labelledby="productModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content admin-modal__content">
+            <div class="modal-header admin-modal__header">
+                <h5 class="modal-title admin-modal__title" id="productModalLabel">Thêm / Sửa sản phẩm</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body admin-modal__body">
+                <form class="admin-form" action="/admin/product/create" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('admin_product_create')) ?>">
+                    <div class="row g-3">
+                        <!-- Left -->
+                        <div class="col-12 col-lg-8">
+                            <div class="row g-3">
+                                <!-- Name  -->
+                                <div class="col-12 col-md-8">
+                                    <div class="admin-form__field">
+                                        <label class="admin-form__label" for="mName">Tên sản phẩm</label>
+                                        <input name="name" id="mName" class="form-control admin-form__control" type="text" placeholder="VD: Bó hồng đỏ premium" value="<?= htmlspecialchars($oldData['name'] ?? '') ?>" required />
+                                    </div>
+                                </div>
+
+                                <!-- Category 2 level -->
+                                <div class="col-12 col-md-6">
+                                    <div class="admin-form__field">
+                                        <label class="admin-form__label" for="mParentCategory">Danh mục (Cấp 1)</label>
+                                        <div class="admin-field__with-action">
+                                            <select name="parent_category" id="mParentCategory" class="form-select admin-form__control" required>
+                                                <option value="">-- Chọn danh mục (Cấp 1) --</option>
+                                                <?php foreach ($parentCategories as $parent): ?>
+                                                    <option value="<?= (int)$parent['id'] ?>">
+                                                        <?= htmlspecialchars($parent['name']) ?>
+                                                    </option>
+                                                <?php endforeach; ?>
+                                            </select>
+
+                                            <button class="btn btn-outline-secondary admin-btn admin-btn--ghost admin-field__action" type="button" data-bs-toggle="modal" data-bs-target="#categoryModal">
+                                                + Danh mục
+                                            </button>
+                                        </div>
+                                        <div class="admin-form__help">
+                                            Chọn danh mục <span style="color: var(--admin-danger)">Cấp 1</span>
+                                            trước, sau đó chọn danh mục <span style="color: var(--admin-danger)">Cấp 2</span>.
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <div class="admin-form__field">
+                                        <label class="admin-form__label" for="mSubCategory">Danh mục (Cấp 2)</label>
+                                        <select name="category_id" id="mSubCategory" class="form-select admin-form__control" required>
+                                            <option value="">-- Chọn danh mục (Cấp 2) --</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Prices -->
+                                <div class="col-12 col-md-4">
+                                    <div class="admin-form__field">
+                                        <label class="admin-form__label" for="mPriceOld">Giá gốc</label>
+                                        <div class="input-group">
+                                            <input name="price_original" id="mPriceOld" class="form-control admin-form__control" type="number" inputmode="numeric" placeholder="50000" min="50000" value="<?= htmlspecialchars($oldData['price_original'] ?? '') ?>" required />
+                                            <span class="input-group-text">đ</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-md-4">
+                                    <div class="admin-form__field">
+                                        <label class="admin-form__label" for="mPriceSale">Giá bán</label>
+                                        <div class="input-group">
+                                            <input name="price_sale" id="mPriceSale" class="form-control admin-form__control" type="number" inputmode="numeric" placeholder="50000" min="50000" value="<?= htmlspecialchars($oldData['price_sale'] ?? '') ?>" required />
+                                            <span class="input-group-text">đ</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-md-4">
+                                    <div class="admin-form__field">
+                                        <label class="admin-form__label" for="mStatus">Trạng thái</label>
+                                        <select name="status" id="mStatus" class="form-select admin-form__control" required>
+                                            <option value="selling">Đang bán</option>
+                                            <option value="hidden">Ẩn</option>
+                                            <option value="out_of_stock">Hết hàng</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="row g-5 align-items-center">
+                                        <!-- Quantity -->
+                                        <div class="col-12 col-md-6">
+                                            <div class="admin-form__field">
+                                                <label class="admin-form__label" for="mQtyAdd">Thêm số lượng</label>
+                                                <input name="stock_qty" id="mQtyAdd" class="form-control admin-form__control" type="number" inputmode="numeric" placeholder="VD: 10" min="1" value="<?= htmlspecialchars($oldData['stock_qty'] ?? '') ?>" required />
+                                                <!-- <div class="admin-form__help">Tồn kho: 10</div> -->
+                                            </div>
+                                        </div>
+
+                                        <!-- Featured -->
+                                        <div class="col-12 col-md-6">
+                                            <div class="admin-form__field form-check">
+                                                <label class="form-check-label admin-form__label" for="mIsFeatured">Sản phẩm nổi bật</label>
+                                                <input type="checkbox" name="is_featured" id="mIsFeatured" class="form-check-input admin-form__control" <?= $oldData['is_featured'] ?? '' ? 'checked' : '' ?>>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Desc -->
+                                <div class="col-12">
+                                    <div class="admin-form__field">
+                                        <label class="admin-form__label" for="mDesc">Mô tả ngắn</label>
+                                        <textarea name="description" id="mDesc" class="form-control admin-form__control" rows="4" placeholder="Mô tả..." required><?= htmlspecialchars($oldData['description'] ?? '') ?></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right -->
+                        <div class="col-12 col-lg-4">
+                            <div class="admin-card admin-modal__side">
+                                <div class="admin-card__header">
+                                    <div class="admin-card__title">Ảnh sản phẩm</div>
+                                </div>
+
+                                <div class="admin-card__body">
+                                    <div class="admin-form__field">
+                                        <label class="admin-form__label" for="mThumbFile">Ảnh thumb (1 ảnh)</label>
+                                        <input name="thumbnail" id="mThumbFile" class="form-control admin-form__control" type="file" accept="image/*" required />
+                                        <div class="admin-form__help">Ảnh đại diện trong bảng sản phẩm.</div>
+                                    </div>
+
+                                    <hr class="admin-divider" />
+
+                                    <div class="admin-form__field">
+                                        <label class="admin-form__label" for="mGalleryFiles">Gallery (nhiều ảnh)</label>
+                                        <input name="album[]" id="mGalleryFiles" class="form-control admin-form__control" type="file" accept="image/*" multiple required />
+                                        <div class="admin-form__help">Backend lưu product_images (sort_order + is_primary).</div>
+                                    </div>
+
+                                    <div class="admin-upload">
+                                        <div class="admin-upload__title">Preview (UI placeholder)</div>
+                                        <div class="admin-upload__grid">
+                                            <div class="admin-upload__item">
+                                                <img class="admin-upload__img" src="./assets/img/6034_garden-style-06.jpg" alt="Image">
+                                            </div>
+                                            <div class="admin-upload__item">
+                                                <img class="admin-upload__img" src="./assets/img/6034_garden-style-06.jpg" alt="Image">
+                                            </div>
+                                            <div class="admin-upload__item">
+                                                <img class="admin-upload__img" src="./assets/img/6034_garden-style-06.jpg" alt="Image">
+                                            </div>
+                                            <div class="admin-upload__item">
+                                                <img class="admin-upload__img" src="./assets/img/6034_garden-style-06.jpg" alt="Image">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer admin-modal__footer">
+                        <button type="button" class="btn btn-outline-secondary admin-btn admin-btn--ghost" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-primary admin-btn admin-btn--primary">Lưu</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- <div class="modal-footer admin-modal__footer">
+                <button type="button" class="btn btn-outline-secondary admin-btn admin-btn--ghost" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-primary admin-btn admin-btn--primary">Lưu</button>
+            </div> -->
+        </div>
+    </div>
+</div>
+
+<!-- Category modal -->
+<div class="modal fade admin-modal" id="categoryModal" tabindex="-1" aria-labelledby="categoryModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content admin-modal__content">
+            <div class="modal-header admin-modal__header">
+                <h5 class="modal-title admin-modal__title" id="categoryModalLabel">Thêm danh mục</h5>
+                <button type="button" class="btn-close admin-modal__close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body admin-modal__body">
+                <form class="admin-form admin-category">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="admin-form__field">
+                                <label class="admin-form__label">Loại danh mục</label>
+                                <div class="admin-category__type">
+                                    <div class="form-check admin-category__type-item">
+                                        <input class="form-check-input" type="radio" name="catType" id="catParent" checked>
+                                        <label class="form-check-label" for="catParent">Danh mục cấp 1</label>
+                                    </div>
+                                    <div class="form-check admin-category__type-item">
+                                        <input class="form-check-input" type="radio" name="catType" id="catChild">
+                                        <label class="form-check-label" for="catChild">Danh mục cấp 2</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <div class="admin-form__field">
+                                <label class="admin-form__label" for="catName">Tên danh mục</label>
+                                <input id="catName" class="form-control admin-form__control" type="text" placeholder="VD: Hoa sinh nhật" />
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <div class="admin-form__field">
+                                <label class="admin-form__label" for="catParentPick">Thuộc danh mục</label>
+                                <select id="catParentPick" class="form-select admin-form__control">
+                                    <option value="">(Chỉ chọn khi là danh mục cấp 2)</option>
+                                    <option>Hoa sinh nhật</option>
+                                    <option>Hoa khai trương</option>
+                                    <option>Hoa cưới</option>
+                                    <option>Giỏ hoa</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="modal-footer admin-modal__footer">
+                <button type="button" class="btn btn-outline-secondary admin-btn admin-btn--ghost" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary admin-btn admin-btn--primary">Lưu danh mục</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const parentSelect = document.getElementById('mParentCategory');
+        const childSelect = document.getElementById('mSubCategory');
+
+        const childCategories = <?= json_encode($childCategories, JSON_UNESCAPED_UNICODE) ?>;
+
+        if (!parentSelect || !childSelect) return;
+
+        function renderChildCategories(parentId) {
+            childSelect.innerHTML = '<option value="">-- Chọn danh mục (Cấp 2) --</option>';
+
+            if (!parentId || !childCategories[parentId]) {
+                return;
+            }
+
+            childCategories[parentId].forEach(function(child) {
+                const option = document.createElement('option');
+                option.value = child.id;
+                option.textContent = child.name;
+                childSelect.appendChild(option);
+            });
+        }
+
+        parentSelect.addEventListener('change', function() {
+            renderChildCategories(this.value);
+        });
+    });
+</script>

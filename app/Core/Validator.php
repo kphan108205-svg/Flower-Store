@@ -44,14 +44,29 @@ final class Validator {
 
             case 'min':
                 if ($value !== '' && strlen($value) < (int)$param)
-                    $this->addError($field, 'Mật khẩu yêu cầu tối thiểu ' . $param . ' ký tự!');
+                    $this->addError($field, 'Yêu cầu tối thiểu ' . $param . ' ký tự!');
                 break;
 
             case 'max':
                 if ($value !== '' && strlen($value) > (int)$param)
-                    $this->addError($field, 'Mật khẩu yêu cầu tối đa ' . $param . ' ký tự!');
+                    $this->addError($field, 'Yêu cầu tối đa ' . $param . ' ký tự!');
+                break;
+
+            case 'numeric':
+                if ($value !== '' && !is_numeric($value)) 
+                    $this->addError($field, 'Giá trị yêu cầu là số!');
                 break;
             
+            case 'compare':
+                if ($value !== '' && $allData[$param] < $value)
+                    $this->addError($field, 'Giá trị không hợp lệ!');
+                break;
+            
+            case 'larger':
+                if ($value !== '' && $value <= $param)
+                    $this->addError($field, 'Giá trị phải lớn hơn ' . $param . '!');
+                break;
+
             case 'matches':
                 if ($value !== $allData[$param])
                     $this->addError($field, 'Mật khẩu nhập lại không khớp!');

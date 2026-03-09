@@ -23,8 +23,7 @@ final class User {
 
         $stmt->execute(['email' => $email]);
 
-        $user = $stmt->fetch();
-        return $user ?: null;
+        return $stmt->fetch() ?: null;
     }
 
     /**
@@ -40,8 +39,7 @@ final class User {
 
         $stmt->execute(['phone' => $phone]);
 
-        $user = $stmt->fetch();
-        return $user ?: null;
+        return $stmt->fetch() ?: null;
     }
 
     /**
@@ -57,8 +55,7 @@ final class User {
 
         $stmt->execute(['id' => $id]);
 
-        $user = $stmt->fetch();
-        return $user ?: null;
+        return $stmt->fetch() ?: null;
     }
 
     /**

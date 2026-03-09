@@ -1,7 +1,7 @@
 <?php
 use App\Core\View;
 
-$notification = $data['notification'] ?? '';
+$notification = $data['notification'] ?? [];
 
 if (!empty($_SESSION['flash_notification'])) {
     $notification = $_SESSION['flash_notification'];
@@ -72,8 +72,9 @@ if (!empty($_SESSION['flash_notification'])) {
     <?php endif; ?>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="/assets/js/autoHideNotification.js"></script>
-    <script src="/assets/js/logout.js"></script>
+    <script src="/assets/js/notification-helper.js"></script>
+    <script src="/assets/js/auth-logout.js"></script>
+    <script src="/assets/js/user-chat.js"></script>
     <?php View::renderScripts($meta['scripts']); ?>
 </body>
 

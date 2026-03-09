@@ -1,5 +1,5 @@
 <?php
-$profileData = $data['profile'] ?? '';
+$profileData = $data['profile'] ?? [];
 $defaultAvatar = "https://ui-avatars.com/api/?name=" . urlencode($profileData['full_name'] ?? 'U') . "&background=random&color=fff";
 $displayAvatar = !empty($profileData['avatar']) ? $profileData['avatar'] : $defaultAvatar;
 ?>

@@ -11,7 +11,6 @@ final class HomeController {
             'layouts.user.main', 
             [
                 'title' => 'Trang chủ',
-                'scripts' => ['assets/js/showChat.js'],
             ],
         );
     }

@@ -2,11 +2,9 @@
 namespace App\Controllers;
 
 use App\Core\View;
-use App\Core\Csrf;
 use App\Core\Guard;
-use App\CoreGuard;
 
-final class DashboardController {
+final class AdDashboardController {
     public function index(): void {
         if (!Guard::adminOnly()['check']) {
             header('Location: /');
@@ -19,6 +17,8 @@ final class DashboardController {
             'layouts.admin.main',
             [
                 'title' => 'Admin - Dashboard',
+                'topbar-title' => 'Dashboard',
+                'topbar-subtitle' => 'Tổng quan hệ thống',
             ],
         );
     }

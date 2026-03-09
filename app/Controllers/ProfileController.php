@@ -31,7 +31,7 @@ final class ProfileController {
             'layouts.user.main',
             [
                 'title' => 'Thông tin tài khoản',
-                'scripts' => ['assets/js/updateAvatar.js'],
+                'scripts' => ['assets/js/user-profile.js'],
                 'showChat' => false,
             ]
         );
@@ -47,6 +47,7 @@ final class ProfileController {
         $result = $this->profileService->updateProfile($_POST);
 
         $this->showProfile($result['notification']);
+        return;
     }
 
     public function updateAvatar(): void {
@@ -59,7 +60,7 @@ final class ProfileController {
         $result = $this->profileService->updateAvatar($_FILES['avatar']);
 
         $this->showProfile($result['notification']);
-        exit;
+        return;
     }
 
     public function updatePassword(): void {
@@ -72,5 +73,6 @@ final class ProfileController {
         $result = $this->profileService->changePassword($_POST);
 
         $this->showProfile($result['notification']);
+        return;
     }
 }

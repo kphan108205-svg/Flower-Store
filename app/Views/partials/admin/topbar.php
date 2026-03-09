@@ -7,8 +7,8 @@
                 </span>
             </button>
             <div class="admin-topbar__title-wrap">
-                <h1 class="admin-topbar__title">Sản phẩm</h1>
-                <div class="admin-topbar__subtitle">Quản lý danh sách, giá và tồn kho</div>
+                <h1 class="admin-topbar__title"><?= htmlspecialchars($meta['topbar-title'] ?? '') ?></h1>
+                <div class="admin-topbar__subtitle"><?=  htmlspecialchars($meta['topbar-subtitle'] ?? '') ?></div>
             </div>
         </div>
     </div>

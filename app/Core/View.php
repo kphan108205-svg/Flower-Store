@@ -52,10 +52,10 @@ final class View {
         require $layoutFile;
     }
 
-    public static function partial(string $partial, array $viewData = []): void {
+    public static function partial(string $partial, array $meta = [], array $data = []): void {
         $file = self::fileOf($partial);
         self::requireFile($file);
-
+        
         require $file;
     }
 

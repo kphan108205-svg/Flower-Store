@@ -184,7 +184,7 @@ final class AuthService {
         $dummyHash = password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT);
 
         if ($email === '')
-            return $this->failGoogle('danger', 'Email không tồn tại. Vui lòng sử dụng email khác!');
+            return $this->failGoogle('warning', 'Email không tồn tại. Vui lòng sử dụng email khác!');
 
         try {
             $this->pdo->beginTransaction();

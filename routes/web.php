@@ -3,7 +3,8 @@ use App\Controllers\HomeController;
 use App\Controllers\AuthController;
 use App\Controllers\ProfileController;
 
-use App\Controllers\DashboardController;
+use App\Controllers\AdDashboardController;
+use App\Controllers\AdProductController;
 
 $router->get('/', [HomeController::class, 'index']);
 $router->get('/register', [AuthController::class, 'showRegister']);
@@ -20,4 +21,6 @@ $router->post('/profile', [ProfileController::class, 'updateProfile']);
 $router->post('/profile/update-avatar', [ProfileController::class, 'updateAvatar']);
 $router->post('/profile/change-password', [ProfileController::class, 'updatePassword']);
 
-$router->get('/admin/dashboard', [DashboardController::class, 'index']);
+$router->get('/admin/dashboard', [AdDashboardController::class, 'index']);
+$router->get('/admin/product', [AdProductController::class, 'showProducts']);
+$router->post('/admin/product/create', [AdProductController::class, 'create']);

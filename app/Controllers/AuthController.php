@@ -31,7 +31,7 @@ final class AuthController {
             'layouts.user.main',
             [
                 'title' => 'Đăng ký tài khoản',
-                'scripts' => ['assets/js/showPass.js'],
+                'scripts' => ['assets/js/auth-password.js'],
                 'showChat' => false,
             ]
         );
@@ -106,7 +106,7 @@ final class AuthController {
             'layouts.user.main',
             [
                 'title' => 'Đăng nhập tài khoản',
-                'scripts' => ['assets/js/showPass.js'],
+                'scripts' => ['assets/js/auth-password.js'],
                 'showChat' => false,
             ]
         );

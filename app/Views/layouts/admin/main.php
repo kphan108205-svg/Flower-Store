@@ -1,9 +1,17 @@
 <?php
 use App\Core\View;
+
+$notification = $data['notification'] ?? [];
+
+if (!empty($_SESSION['flash_notification'])) {
+    $notification = $_SESSION['flash_notification'];
+    unset($_SESSION['flash_notification']);
+}
 ?>
 
 <!Doctype html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -33,13 +41,29 @@ use App\Core\View;
 </head>
 
 <body class="admin">
+    <?php if (!empty($notification)): ?>
+        <div class="notification position-fixed top-0 end-0 p-4" style="z-index: 9999">
+            <div class="notification__alert 
+                        notification__alert--<?= htmlspecialchars($notification['type'])  ?> 
+                        alert 
+                        alert-<?= htmlspecialchars($notification['type'])  ?> 
+                        shadow mb-3">
+                <div class="notification__content d-flex align-items-center">
+                    <span class="notification__message">
+                        <?= htmlspecialchars($notification['message']) ?>
+                    </span>
+                </div>
+            </div>
+        </div>
+    <?php endif; ?>
+
     <div class="admin__app">
         <!-- Sidebar -->
         <?php View::partial('partials.admin.sidebar') ?>
 
         <div class="admin__main">
             <!-- Topbar -->
-            <?php View::partial('partials.admin.topbar') ?>
+            <?php View::partial('partials.admin.topbar', ['topbar-title' => $meta['topbar-title'], 'topbar-subtitle' => $meta['topbar-subtitle']]) ?>
 
             <main class="admin__content">
                 <?= $content; ?>
@@ -50,8 +74,10 @@ use App\Core\View;
 
         </div>
     </div>
+    scip
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/assets/js/admin-sidebar.js"></script>
+    <script src="/assets/js/notification-helper.js"></script>
     <?php View::renderScripts($meta['scripts']); ?>
 </body>
 

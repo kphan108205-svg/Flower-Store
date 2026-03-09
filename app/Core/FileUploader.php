@@ -7,7 +7,7 @@ final class FileUploader {
         $allowedTypes = $options['allowedTypes'] ?? ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
 
         if ($file['error'] !== UPLOAD_ERR_OK) 
-            return ['check' => false, 'message' => 'Đã có lỗi xảy ra, vui lòng thử lại sau!'];
+            return ['check' => false, 'message' => 'Đã có lỗi xảy ra, vui lòng kiểm tra file và thử lại sau!'];
 
         if (!in_array($file['type'], $allowedTypes))
             return ['check' => false, 'message' => 'Định dạng file không được hỗ trợ!'];
@@ -21,8 +21,10 @@ final class FileUploader {
         if (!is_dir($uploadBaseDir))
             mkdir($uploadBaseDir, 0755, true);
 
-        $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
-        $fileName = uniqid($folder . '_', true) . '_' . time() . '.' . $ext;
+        $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+        $prefix = basename($folder);
+        $fileName = uniqid($prefix . '_', true) . '_' . time() . '.' . $ext;
+
         $targetPath = $uploadBaseDir . $fileName;
         $dbPath = '/uploads/' . $folder . '/' . $fileName;
 

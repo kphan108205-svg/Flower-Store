@@ -17,7 +17,7 @@ final class ProfileService {
     public function __construct() {
         $this->pdo = Database::pdo();
         $this->userModel = new User($this->pdo);
-        $this->validator = new Validator;
+        $this->validator = new Validator();
     }
 
     public function getProfile(): array {
@@ -110,7 +110,7 @@ final class ProfileService {
             FileUploader::remove($upload['path']);
 
             \App\Core\AppLogger::instance()->error($e);
-            return Response::fail('warning', 'Cập nhật ảnh thất bại!');
+            return Response::fail('danger', 'Cập nhật ảnh thất bại!');
         }
     }
 

@@ -13,7 +13,7 @@
         <nav class="admin-sidebar__nav">
             <div class="admin-sidebar__group">
                 <div class="admin-sidebar__group-title">Tổng quan</div>
-                <a class="admin-sidebar__item" href="admin-dashboard.html">
+                <a class="admin-sidebar__item" href="/admin/dashboard">
                     <span class="admin-sidebar__item-icon">
                         <i class="fa-solid fa-chart-area"></i>
                     </span>
@@ -23,7 +23,7 @@
 
             <div class="admin-sidebar__group">
                 <div class="admin-sidebar__group-title">Quản lý</div>
-                <a class="admin-sidebar__item" href="admin-products.html">
+                <a class="admin-sidebar__item" href="/admin/product">
                     <span class="admin-sidebar__item-icon">
                         <i class="bi bi-box-seam-fill"></i>
                     </span>
