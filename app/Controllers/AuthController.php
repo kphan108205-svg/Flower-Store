@@ -15,7 +15,7 @@ final class AuthController {
         $this->csrf = new Csrf();
     }
     
-    public function showRegister(array $old = [], array $notification = [], array $new = []): void {
+    public function showRegister(array $old = [], array $notification = []): void {
         if (!Guard::guestOnly()['check']) {
             header('Location: /');
             exit;
@@ -30,7 +30,7 @@ final class AuthController {
             'layouts.user.main',
             [
                 'title' => 'Đăng ký tài khoản',
-                'scripts' => ['assets/js/auth-password.js'],
+                'scripts' => ['/assets/js/auth-password.js'],
                 'showChat' => false,
             ]
         );
@@ -100,7 +100,7 @@ final class AuthController {
             'layouts.user.main',
             [
                 'title' => 'Đăng nhập tài khoản',
-                'scripts' => ['assets/js/auth-password.js'],
+                'scripts' => ['/assets/js/auth-password.js'],
                 'showChat' => false,
             ]
         );

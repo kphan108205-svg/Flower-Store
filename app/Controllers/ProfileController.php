@@ -30,7 +30,7 @@ final class ProfileController {
             'layouts.user.main',
             [
                 'title' => 'Thông tin tài khoản',
-                'scripts' => ['assets/js/user-profile.js'],
+                'scripts' => ['/assets/js/user-profile.js'],
                 'showChat' => false,
             ]
         );
