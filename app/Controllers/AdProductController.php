@@ -45,10 +45,7 @@ final class AdProductController {
     public function create(): void {
         $verifyResult = $this->csrf->verify('admin_product_create', $_POST['_csrf'] ?? '');
         if (!$verifyResult['check']) {
-            $this->showProducts([
-                'type' => $verifyResult['type'],
-                'message' => $verifyResult['message'],
-            ]);
+            $this->showProducts([ 'type' => $verifyResult['type'], 'message' => $verifyResult['message']]);
             return;
         }
 

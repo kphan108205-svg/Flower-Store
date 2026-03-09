@@ -16,8 +16,7 @@ final class AuthController {
     }
     
     public function showRegister(array $old = [], array $notification = [], array $new = []): void {
-        $guest = Guard::guestOnly();
-        if (!$guest['check']) {
+        if (!Guard::guestOnly()['check']) {
             header('Location: /');
             exit;
         }
@@ -40,13 +39,8 @@ final class AuthController {
     public function register(): void {
         $verifyResult = $this->csrf->verify('register', $_POST['_csrf'] ?? '');
         if (!$verifyResult['check']) {
-            $_SESSION['flash_notification'] = [
-                'type' => $verifyResult['type'], 
-                'message' => $verifyResult['message'],
-            ];
-
-            header('Location: /register');
-            exit;
+            $this->showRegister($_POST, ['type' => $verifyResult['type'], 'message' => $verifyResult['message']]);
+            return;
         }
 
         $result = $this->authService->register($_POST);
@@ -115,13 +109,8 @@ final class AuthController {
     public function login(): void {
         $verifyResult = $this->csrf->verify('login', $_POST['_csrf'] ?? '');
         if (!$verifyResult['check']) {
-            $_SESSION['flash_notification'] = [
-                'type' => $verifyResult['type'], 
-                'message' => $verifyResult['message'],
-            ];
-
-            header('Location: /login');
-            exit;
+            $this->showLogin($_POST, ['type' => $verifyResult['type'], 'message' => $verifyResult['message']]);
+            return;
         }
 
         $result = $this->authService->login($_POST);

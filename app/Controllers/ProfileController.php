@@ -13,15 +13,14 @@ final class ProfileController {
     public function __construct() {
         $this->profileService = new ProfileService();
         $this->csrf = new Csrf();
-    }
-
-    public function showProfile(array $notification = []): void {
-        $customer = Guard::authOnly();
-        if (!$customer['check']) {
+        
+        if (!Guard::authOnly()['check']) {
             header('Location: /');
             exit;
         }
+    }
 
+    public function showProfile(array $notification = []): void {
         View::renderLayout(
             'pages.user.profile',
             [
@@ -40,7 +39,7 @@ final class ProfileController {
     public function updateProfile(): void {
         $verifyResult = $this->csrf->verify('profile', $_POST['_csrf'] ?? '');
         if (!$verifyResult['check']) {
-            $this->showProfile($verifyResult);
+            $this->showProfile(['type' => $verifyResult['type'], 'message' => $verifyResult['message']]);
             return;
         }
 
@@ -53,7 +52,7 @@ final class ProfileController {
     public function updateAvatar(): void {
         $verifyResult = $this->csrf->verify('profile', $_POST['_csrf'] ?? '');
         if (!$verifyResult['check']) {
-            $this->showProfile($verifyResult);
+            $this->showProfile(['type' => $verifyResult['type'], 'message' => $verifyResult['message']]);
             return;
         }
 
@@ -66,7 +65,7 @@ final class ProfileController {
     public function updatePassword(): void {
         $verifyResult = $this->csrf->verify('profile', $_POST['_csrf'] ?? '');
         if (!$verifyResult['check']) {
-            $this->showProfile($verifyResult);
+            $this->showProfile(['type' => $verifyResult['type'], 'message' => $verifyResult['message']]);
             return;
         }
 

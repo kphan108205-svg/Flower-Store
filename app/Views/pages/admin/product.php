@@ -94,7 +94,7 @@ $childCategories = $data['childCategories'] ?? [];
                                         <td>
                                             <div class="admin-product">
                                                 <div class="admin-product__name"><?= htmlspecialchars($product['name'] ?? '') ?></div>
-                                                <div class="admin-product__meta">SKU</div>
+                                                <div class="admin-product__meta"><?= htmlspecialchars($product['sku'] ?? '') ?></div>
                                             </div>
                                         </td>
                                         <td><?= htmlspecialchars($product['category_name'] ?? '') ?></td>
@@ -248,18 +248,16 @@ $childCategories = $data['childCategories'] ?? [];
                                     </div>
                                 </div>
 
+                                <!-- Quantity + Featured -->
                                 <div class="col-12">
-                                    <div class="row g-5 align-items-center">
-                                        <!-- Quantity -->
+                                    <div class="row g-5">
                                         <div class="col-12 col-md-6">
                                             <div class="admin-form__field">
                                                 <label class="admin-form__label" for="mQtyAdd">Thêm số lượng</label>
-                                                <input name="stock_qty" id="mQtyAdd" class="form-control admin-form__control" type="number" inputmode="numeric" placeholder="VD: 10" min="1" value="<?= htmlspecialchars($oldData['stock_qty'] ?? '') ?>" required />
-                                                <!-- <div class="admin-form__help">Tồn kho: 10</div> -->
+                                                <input name="stock_qty" id="mQtyAdd" class="form-control admin-form__control" type="number" inputmode="numeric" placeholder="VD: 10" min="1" value="<?= htmlspecialchars($oldData['stock_qty'] ?? '') ?>" required/>
                                             </div>
                                         </div>
 
-                                        <!-- Featured -->
                                         <div class="col-12 col-md-6">
                                             <div class="admin-form__field form-check">
                                                 <label class="form-check-label admin-form__label" for="mIsFeatured">Sản phẩm nổi bật</label>
@@ -328,11 +326,6 @@ $childCategories = $data['childCategories'] ?? [];
                     </div>
                 </form>
             </div>
-
-            <!-- <div class="modal-footer admin-modal__footer">
-                <button type="button" class="btn btn-outline-secondary admin-btn admin-btn--ghost" data-bs-dismiss="modal">Hủy</button>
-                <button type="submit" class="btn btn-primary admin-btn admin-btn--primary">Lưu</button>
-            </div> -->
         </div>
     </div>
 </div>
