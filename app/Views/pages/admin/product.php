@@ -107,19 +107,19 @@ $childCategories = $data['childCategories'] ?? [];
                                         </td>
                                         <td>
                                             <?php
-                                                $statusText = match ($product['status']) {
-                                                    'selling' => 'Đang bán',
-                                                    'hidden' => 'Ẩn',
-                                                    'out_of_stock' => 'Hết hàng',
-                                                    default => $product['status'],
-                                                };
+                                            $statusText = match ($product['status']) {
+                                                'selling' => 'Đang bán',
+                                                'hidden' => 'Ẩn',
+                                                'out_of_stock' => 'Hết hàng',
+                                                default => $product['status'],
+                                            };
 
-                                                $statusClass = match ($product['status']) {
-                                                    'selling' => 'success',
-                                                    'hidden' => 'muted',
-                                                    'out_of_stock' => 'warning',
-                                                    default => 'secondary',
-                                                }
+                                            $statusClass = match ($product['status']) {
+                                                'selling' => 'success',
+                                                'hidden' => 'muted',
+                                                'out_of_stock' => 'warning',
+                                                default => 'secondary',
+                                            }
                                             ?>
                                             <span class="admin-badge admin-badge--<?= $statusClass ?>">
                                                 <?= htmlspecialchars($statusText) ?>
@@ -168,8 +168,8 @@ $childCategories = $data['childCategories'] ?? [];
             </div>
 
             <div class="modal-body admin-modal__body">
-                <form class="admin-form" action="/admin/product/create" method="POST" enctype="multipart/form-data">
-                    <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('admin_product_create')) ?>">
+                <form id="productForm" class="admin-form" action="/admin/products/create" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('admin_products_create')) ?>">
                     <div class="row g-3">
                         <!-- Left -->
                         <div class="col-12 col-lg-8">
@@ -254,7 +254,7 @@ $childCategories = $data['childCategories'] ?? [];
                                         <div class="col-12 col-md-6">
                                             <div class="admin-form__field">
                                                 <label class="admin-form__label" for="mQtyAdd">Thêm số lượng</label>
-                                                <input name="stock_qty" id="mQtyAdd" class="form-control admin-form__control" type="number" inputmode="numeric" placeholder="VD: 10" min="1" value="<?= htmlspecialchars($oldData['stock_qty'] ?? '') ?>" required/>
+                                                <input name="stock_qty" id="mQtyAdd" class="form-control admin-form__control" type="number" inputmode="numeric" placeholder="VD: 10" min="1" value="<?= htmlspecialchars($oldData['stock_qty'] ?? '') ?>" required />
                                             </div>
                                         </div>
 
@@ -320,11 +320,11 @@ $childCategories = $data['childCategories'] ?? [];
                             </div>
                         </div>
                     </div>
-                    <div class="modal-footer admin-modal__footer">
-                        <button type="button" class="btn btn-outline-secondary admin-btn admin-btn--ghost" data-bs-dismiss="modal">Hủy</button>
-                        <button type="submit" class="btn btn-primary admin-btn admin-btn--primary">Lưu</button>
-                    </div>
                 </form>
+            </div>
+            <div class="modal-footer admin-modal__footer">
+                <button type="button" class="btn btn-outline-secondary admin-btn admin-btn--ghost" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" form="productForm" class="btn btn-primary admin-btn admin-btn--primary">Lưu</button>
             </div>
         </div>
     </div>
@@ -340,18 +340,19 @@ $childCategories = $data['childCategories'] ?? [];
             </div>
 
             <div class="modal-body admin-modal__body">
-                <form class="admin-form admin-category">
+                <form id="categoryForm" class="admin-form admin-category" action="/admin/categories/create" method="POST">
+                    <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('admin_categories_create')) ?>">
                     <div class="row g-3">
                         <div class="col-12">
                             <div class="admin-form__field">
                                 <label class="admin-form__label">Loại danh mục</label>
                                 <div class="admin-category__type">
                                     <div class="form-check admin-category__type-item">
-                                        <input class="form-check-input" type="radio" name="catType" id="catParent" checked>
+                                        <input class="form-check-input" type="radio" name="category_type" id="catParent" value="parent" checked>
                                         <label class="form-check-label" for="catParent">Danh mục cấp 1</label>
                                     </div>
                                     <div class="form-check admin-category__type-item">
-                                        <input class="form-check-input" type="radio" name="catType" id="catChild">
+                                        <input class="form-check-input" type="radio" name="category_type" id="catChild" value="child">
                                         <label class="form-check-label" for="catChild">Danh mục cấp 2</label>
                                     </div>
                                 </div>
@@ -361,29 +362,29 @@ $childCategories = $data['childCategories'] ?? [];
                         <div class="col-12 col-md-6">
                             <div class="admin-form__field">
                                 <label class="admin-form__label" for="catName">Tên danh mục</label>
-                                <input id="catName" class="form-control admin-form__control" type="text" placeholder="VD: Hoa sinh nhật" />
+                                <input id="catName" name="name" class="form-control admin-form__control" type="text" placeholder="VD: Hoa sinh nhật" />
                             </div>
                         </div>
 
                         <div class="col-12 col-md-6">
                             <div class="admin-form__field">
                                 <label class="admin-form__label" for="catParentPick">Thuộc danh mục</label>
-                                <select id="catParentPick" class="form-select admin-form__control">
+                                <select id="catParentPick" name="parent_id" class="form-select admin-form__control">
                                     <option value="">(Chỉ chọn khi là danh mục cấp 2)</option>
-                                    <option>Hoa sinh nhật</option>
-                                    <option>Hoa khai trương</option>
-                                    <option>Hoa cưới</option>
-                                    <option>Giỏ hoa</option>
+                                    <?php foreach ($parentCategories as $parent): ?>
+                                        <option value="<?= (int)$parent['id'] ?>">
+                                            <?= htmlspecialchars($parent['name']) ?>
+                                        </option>
+                                    <?php endforeach; ?>
                                 </select>
                             </div>
                         </div>
                     </div>
                 </form>
             </div>
-
             <div class="modal-footer admin-modal__footer">
                 <button type="button" class="btn btn-outline-secondary admin-btn admin-btn--ghost" data-bs-dismiss="modal">Đóng</button>
-                <button type="button" class="btn btn-primary admin-btn admin-btn--primary">Lưu danh mục</button>
+                <button type="submit" form="categoryForm" class="btn btn-primary admin-btn admin-btn--primary">Lưu danh mục</button>
             </div>
         </div>
     </div>

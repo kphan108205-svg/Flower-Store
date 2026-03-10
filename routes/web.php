@@ -5,6 +5,7 @@ use App\Controllers\ProfileController;
 
 use App\Controllers\AdDashboardController;
 use App\Controllers\AdProductController;
+use App\Controllers\AdCategoryController;
 
 $router->get('/', [HomeController::class, 'index']);
 $router->get('/register', [AuthController::class, 'showRegister']);
@@ -22,5 +23,6 @@ $router->post('/profile/update-avatar', [ProfileController::class, 'updateAvatar
 $router->post('/profile/change-password', [ProfileController::class, 'updatePassword']);
 
 $router->get('/admin/dashboard', [AdDashboardController::class, 'index']);
-$router->get('/admin/product', [AdProductController::class, 'showProducts']);
-$router->post('/admin/product/create', [AdProductController::class, 'create']);
+$router->get('/admin/products', [AdProductController::class, 'showProducts']);
+$router->post('/admin/products/create', [AdProductController::class, 'create']);
+$router->post('/admin/categories/create', [AdCategoryController::class, 'create']);

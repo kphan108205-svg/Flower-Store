@@ -5,12 +5,14 @@ use App\Core\View;
 use App\Core\Guard;
 
 final class AdDashboardController {
-    public function index(): void {
+    public function __construct() {
         if (!Guard::adminOnly()['check']) {
             header('Location: /');
             exit;
         }
+    }
 
+    public function index(): void {
         View::renderLayout(
             'pages.admin.dashboard',
             [],

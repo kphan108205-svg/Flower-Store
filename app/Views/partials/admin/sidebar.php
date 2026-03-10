@@ -23,7 +23,7 @@
 
             <div class="admin-sidebar__group">
                 <div class="admin-sidebar__group-title">Quản lý</div>
-                <a class="admin-sidebar__item" href="/admin/product">
+                <a class="admin-sidebar__item" href="/admin/products">
                     <span class="admin-sidebar__item-icon">
                         <i class="bi bi-box-seam-fill"></i>
                     </span>

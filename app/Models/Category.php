@@ -57,4 +57,18 @@ final class Category {
 
         return $stmt->fetchAll();
     }
+
+    public function create(array $data): bool {
+        $stmt = $this->pdo->prepare('
+            INSERT INTO categories ( parent_id, name, slug, is_active, created_at, updated_at) 
+            VALUES ( :parent_id, :name, :slug, :is_active, now(), now())
+        ');
+
+        return $stmt->execute([
+            'parent_id' => $data['parent_id'],
+            'name'      => $data['name'],
+            'slug'      => $data['slug'],
+            'is_active' => $data['is_active'],
+        ]);
+    }
 }

@@ -37,8 +37,8 @@ final class ProfileService {
 
         $rules = [
             'full_name' => 'required',
-            'phone' => 'required|phone',
-            'address' => 'required',
+            'phone'     => 'required|phone',
+            'address'   => 'required',
         ];
 
         $updateData = [];
