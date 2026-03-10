@@ -126,7 +126,12 @@ $childCategories = $data['childCategories'] ?? [];
                                             </span>
                                         </td>
                                         <td class="text-end">
-                                            <button class="btn btn-sm btn-outline-warning admin-btn admin-btn--warning" type="button" data-bs-toggle="modal" data-bs-target="#productModal">
+                                            <button 
+                                                class="btn btn-sm btn-outline-warning admin-btn admin-btn--warning btn-edit-product" 
+                                                type="button" 
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#productModal"
+                                                data-id=<?= (int)$product['id'] ?>>
                                                 <i class="fa-solid fa-pencil"></i>
                                             </button>
                                             <button class="btn btn-sm btn-outline-danger admin-btn admin-btn--danger" type="button">
@@ -170,6 +175,7 @@ $childCategories = $data['childCategories'] ?? [];
             <div class="modal-body admin-modal__body">
                 <form id="productForm" class="admin-form" action="/admin/products/create" method="POST" enctype="multipart/form-data">
                     <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('admin_products_create')) ?>">
+                    <input type="hidden" name="product_id" id="productID">
                     <div class="row g-3">
                         <!-- Left -->
                         <div class="col-12 col-lg-8">
@@ -324,7 +330,7 @@ $childCategories = $data['childCategories'] ?? [];
             </div>
             <div class="modal-footer admin-modal__footer">
                 <button type="button" class="btn btn-outline-secondary admin-btn admin-btn--ghost" data-bs-dismiss="modal">Hủy</button>
-                <button type="submit" form="productForm" class="btn btn-primary admin-btn admin-btn--primary">Lưu</button>
+                <button type="submit" form="productForm" class="btn btn-primary admin-btn admin-btn--primary" >Lưu</button>
             </div>
         </div>
     </div>
@@ -390,9 +396,25 @@ $childCategories = $data['childCategories'] ?? [];
     </div>
 </div>
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const parentSelect = document.getElementById('mParentCategory');
-        const childSelect = document.getElementById('mSubCategory');
+    document.addEventListener('DOMContentLoaded', () => {
+        const updateBtn = document.querySelectorAll(".btn-edit-product");
+        const productIdInput = document.getElementById("productID");
+        const form = document.getElementById("productForm");
+
+        updateBtn.forEach(btn => {
+            btn.addEventListener("click", () => {
+                const id = btn.dataset.id;
+
+                productIdInput.value = id;
+
+                form.action = "/admin/products/update";
+            });
+        });
+
+        // =============================================================
+
+        const parentSelect = document.getElementById("mParentCategory");
+        const childSelect = document.getElementById("mSubCategory");
 
         const childCategories = <?= json_encode($childCategories, JSON_UNESCAPED_UNICODE) ?>;
 
@@ -406,14 +428,14 @@ $childCategories = $data['childCategories'] ?? [];
             }
 
             childCategories[parentId].forEach(function(child) {
-                const option = document.createElement('option');
+                const option = document.createElement("option");
                 option.value = child.id;
                 option.textContent = child.name;
                 childSelect.appendChild(option);
             });
         }
 
-        parentSelect.addEventListener('change', function() {
+        parentSelect.addEventListener("change", function() {
             renderChildCategories(this.value);
         });
     });

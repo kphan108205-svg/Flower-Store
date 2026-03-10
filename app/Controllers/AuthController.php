@@ -24,13 +24,13 @@ final class AuthController {
         View::renderLayout(
             'pages.user.register',
             [
-                'old' => $old,
+                'old'          => $old,
                 'notification' => $notification,
             ],
             'layouts.user.main',
             [
-                'title' => 'Đăng ký tài khoản',
-                'scripts' => ['/assets/js/auth-password.js'],
+                'title'    => 'Đăng ký tài khoản',
+                'scripts'  => ['/assets/js/auth-password.js'],
                 'showChat' => false,
             ]
         );
@@ -94,13 +94,13 @@ final class AuthController {
         View::renderLayout(
             'pages.user.login',
             [
-                'old' => $old,
+                'old'          => $old,
                 'notification' => $notification,
             ],
             'layouts.user.main',
             [
-                'title' => 'Đăng nhập tài khoản',
-                'scripts' => ['/assets/js/auth-password.js'],
+                'title'    => 'Đăng nhập tài khoản',
+                'scripts'  => ['/assets/js/auth-password.js'],
                 'showChat' => false,
             ]
         );
@@ -158,7 +158,7 @@ final class AuthController {
         $verifyResult = $this->csrf->verify('logout', $_POST['_csrf'] ?? '');
         if (!$verifyResult['check']) {
             $_SESSION['flash_notification'] = [
-                'type' => $verifyResult['type'], 
+                'type'    => $verifyResult['type'], 
                 'message' => $verifyResult['message'],
             ];
 

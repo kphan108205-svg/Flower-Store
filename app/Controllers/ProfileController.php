@@ -24,13 +24,13 @@ final class ProfileController {
         View::renderLayout(
             'pages.user.profile',
             [
-                'profile' => $this->profileService->getProfile(),
+                'profile'      => $this->profileService->getProfile(),
                 'notification' => $notification,
             ],
             'layouts.user.main',
             [
-                'title' => 'Thông tin tài khoản',
-                'scripts' => ['/assets/js/user-profile.js'],
+                'title'    => 'Thông tin tài khoản',
+                'scripts'  => ['/assets/js/user-profile.js'],
                 'showChat' => false,
             ]
         );

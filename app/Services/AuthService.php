@@ -22,12 +22,12 @@ final class AuthService {
     
     public function register(array $input): array {
         $rules = [
-            'fullname' => 'required',
-            'phone' => 'required|phone',
-            'email' => 'required|email',
-            'password' => 'required|min:6|max:20',
-            'password_confirm' => 'required|matches:password',
-            'address' => 'required',
+            'fullname'          => 'required',
+            'phone'             => 'required|phone',
+            'email'             => 'required|email',
+            'password'          => 'required|min:6|max:20',
+            'password_confirm'  => 'required|matches:password',
+            'address'           => 'required',
         ];
 
         if (!$this->validator->validate($input, $rules))
@@ -56,14 +56,14 @@ final class AuthService {
             $passwordHash = password_hash($password, PASSWORD_DEFAULT);
 
             $userId = $this->userModel->create([
-                'fullname' => $fullname,
-                'email' => $email,
-                'phone' => $phone,
-                'address' => $address,
-                'avatar' => '',
-                'password_hash' => $passwordHash,
-                'role' => 'customer',
-                'is_active' => 1,
+                'fullname'        => $fullname,
+                'email'           => $email,
+                'phone'           => $phone,
+                'address'         => $address,
+                'avatar'          => '',
+                'password_hash'   => $passwordHash,
+                'role'            => 'customer',
+                'is_active'       => 1,
                 'is_password_set' => 1,
             ]);
 
@@ -101,10 +101,10 @@ final class AuthService {
 
         session_regenerate_id(true);
         $_SESSION['auth'] = [
-            'id' => $user['id'],
+            'id'        => $user['id'],
             'full_name' => $user['full_name'],
-            'email' => $user['email'],
-            'role' => $user['role'],
+            'email'     => $user['email'],
+            'role'      => $user['role'],
         ];
 
         return Response::success('Đăng nhập thành công!', ['user_id' => $user['id']]);
@@ -170,9 +170,9 @@ final class AuthService {
         $userInfo = $oauth2->userinfo->get();
 
         return [
-            'check' => true,
-            'name' => (string)($userInfo->getName() ?? ''),
-            'email' => (string)($userInfo->getEmail() ?? ''),
+            'check'  => true,
+            'name'   => (string)($userInfo->getName() ?? ''),
+            'email'  => (string)($userInfo->getEmail() ?? ''),
             'avatar' => (string)($userInfo->getPicture() ?? ''),
         ];
     }
@@ -193,14 +193,14 @@ final class AuthService {
                 return $this->failGoogle('warning', 'Email này đã được sử dụng, vui lòng đăng nhập!');
 
             $userId = $this->userModel->create([
-                'fullname' => $name,
-                'email' => $email,
-                'phone' => '',
-                'address' => '',
-                'avatar' => $avatar,
-                'password_hash' => $dummyHash,
-                'role' => 'customer',
-                'is_active' => 1,
+                'fullname'        => $name,
+                'email'           => $email,
+                'phone'           => '',
+                'address'         => '',
+                'avatar'          => $avatar,
+                'password_hash'   => $dummyHash,
+                'role'            => 'customer',
+                'is_active'       => 1,
                 'is_password_set' => 0,
             ]);
 
@@ -209,7 +209,7 @@ final class AuthService {
             return [
                 'check' => true,
                 'notification' => [
-                    'type' => 'success',
+                    'type'    => 'success',
                     'message' => 'Đăng ký thành công, vui lòng đăng nhập!',
                 ],
                 'user_id' => $userId,
@@ -256,9 +256,9 @@ final class AuthService {
         $userInfo = $oauth2->userinfo->get();
 
         return [
-            'check' => true,
-            'name' => (string)($userInfo->getName() ?? ''),
-            'email' => (string)($userInfo->getEmail() ?? ''),
+            'check'  => true,
+            'name'   => (string)($userInfo->getName() ?? ''),
+            'email'  => (string)($userInfo->getEmail() ?? ''),
             'avatar' => (string)($userInfo->getPicture() ?? ''),
         ];
     }
@@ -273,16 +273,16 @@ final class AuthService {
         
         session_regenerate_id(true);
         $_SESSION['auth'] = [
-            'id' => $user['id'],
+            'id'        => $user['id'],
             'full_name' => $user['full_name'],
-            'email' => $user['email'],
-            'role' => $user['role'],
+            'email'     => $user['email'],
+            'role'      => $user['role'],
         ];
 
         return [
             'check' => true,
             'notification' => [
-                'type' => 'success',
+                'type'    => 'success',
                 'message' => 'Đăng nhập thành công!',
             ],
             'user_id' => $user['id'],
@@ -293,7 +293,7 @@ final class AuthService {
         return [
             'check' => false,
             'notification' => [
-                'type' => $type,
+                'type'    => $type,
                 'message' => $message,
             ],
         ];

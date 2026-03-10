@@ -74,7 +74,6 @@ if (!empty($_SESSION['flash_notification'])) {
 
         </div>
     </div>
-    scip
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/assets/js/admin-sidebar.js"></script>
     <script src="/assets/js/notification-helper.js"></script>

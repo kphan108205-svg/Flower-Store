@@ -68,14 +68,14 @@ final class User {
         ');
 
         $stmt->execute([
-            'full_name' => $data['fullname'],
-            'email' => $data['email'],
-            'phone' => $data['phone'],
-            'address' => $data['address'],
-            'avatar' => $data['avatar'],
-            'password_hash' => $data['password_hash'],
-            'role' => $data['role'],
-            'is_active' => $data['is_active'],
+            'full_name'       => $data['fullname'],
+            'email'           => $data['email'],
+            'phone'           => $data['phone'],
+            'address'         => $data['address'],
+            'avatar'          => $data['avatar'],
+            'password_hash'   => $data['password_hash'],
+            'role'            => $data['role'],
+            'is_active'       => $data['is_active'],
             'is_password_set' => $data['is_password_set'],
         ]);
 

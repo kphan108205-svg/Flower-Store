@@ -25,4 +25,5 @@ $router->post('/profile/change-password', [ProfileController::class, 'updatePass
 $router->get('/admin/dashboard', [AdDashboardController::class, 'index']);
 $router->get('/admin/products', [AdProductController::class, 'showProducts']);
 $router->post('/admin/products/create', [AdProductController::class, 'create']);
+$router->post('/admin/products/update', [AdProductController::class, 'update']);
 $router->post('/admin/categories/create', [AdCategoryController::class, 'create']);

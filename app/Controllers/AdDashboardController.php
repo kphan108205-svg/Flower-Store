@@ -18,8 +18,8 @@ final class AdDashboardController {
             [],
             'layouts.admin.main',
             [
-                'title' => 'Admin - Dashboard',
-                'topbar-title' => 'Dashboard',
+                'title'           => 'Admin - Dashboard',
+                'topbar-title'    => 'Dashboard',
                 'topbar-subtitle' => 'Tổng quan hệ thống',
             ],
         );

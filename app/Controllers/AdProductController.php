@@ -27,16 +27,16 @@ final class AdProductController {
         View::renderLayout(
             'pages.admin.product',
             [
-                'products' => $this->productService->getProducts(),
+                'products'         => $this->productService->getProducts(),
                 'parentCategories' => $this->categoryService->getParentCategories(),
-                'childCategories' => $this->categoryService->getChildCategoriesGrouped(),
-                'old' => $old,
-                'notification' => $notification,
+                'childCategories'  => $this->categoryService->getChildCategoriesGrouped(),
+                'old'              => $old,
+                'notification'     => $notification,
             ],
             'layouts.admin.main',
             [
-                'title' => 'Quản lý sản phẩm',
-                'topbar-title' => 'Sản phẩm',
+                'title'           => 'Quản lý sản phẩm',
+                'topbar-title'    => 'Sản phẩm',
                 'topbar-subtitle' => 'Quản lý danh sách sản phẩm',
             ],
         );
@@ -52,5 +52,9 @@ final class AdProductController {
         $result = $this->productService->create($_POST, $_FILES);
         $this->showProducts($result['notification'], $result['old'] ?? []);
         return;
+    }
+
+    public function update(): void {
+        var_dump($_POST); exit;
     }
 }
