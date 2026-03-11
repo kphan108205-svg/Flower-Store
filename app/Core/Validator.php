@@ -58,7 +58,7 @@ final class Validator {
                 break;
             
             case 'compare':
-                if ($value !== '' && $allData[$param] < $value)
+                if ($value !== '' && $allData[$param] <= $value)
                     $this->addError($field, 'Giá trị không hợp lệ!');
                 break;
             

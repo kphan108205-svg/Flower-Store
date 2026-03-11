@@ -2,7 +2,6 @@
 $products = $data['products'] ?? [];
 $parentCategories = $data['parentCategories'] ?? [];
 $childCategories = $data['childCategories'] ?? [];
-$oldData = $data['old'] ?? [];
 ?>
 <div class="container-fluid">
     <section class="admin-section">
@@ -66,7 +65,7 @@ $oldData = $data['old'] ?? [];
 
             <div class="admin-card__body">
                 <div class="table-responsive admin-table">
-                    <table class="table table-hover align-middle">
+                    <table class="text-center table table-hover align-middle">
                         <thead>
                             <tr>
                                 <th>Ảnh</th>
@@ -199,7 +198,7 @@ $oldData = $data['old'] ?? [];
                                 <div class="col-12 col-md-8">
                                     <div class="admin-form__field">
                                         <label class="admin-form__label" for="mName">Tên sản phẩm</label>
-                                        <input name="name" id="mName" class="form-control admin-form__control" type="text" placeholder="VD: Bó hồng đỏ premium" value="<?= htmlspecialchars($oldData['name'] ?? '') ?>" required />
+                                        <input name="name" id="mName" class="form-control admin-form__control" type="text" placeholder="VD: Bó hồng đỏ premium" required/>
                                     </div>
                                 </div>
 
@@ -238,7 +237,7 @@ $oldData = $data['old'] ?? [];
                                     <div class="admin-form__field">
                                         <label class="admin-form__label" for="mPriceOld">Giá gốc</label>
                                         <div class="input-group">
-                                            <input name="price_original" id="mPriceOld" class="form-control admin-form__control" type="number" inputmode="numeric" placeholder="50000" min="50000" value="<?= htmlspecialchars($oldData['price_original'] ?? '') ?>" required />
+                                            <input name="price_original" id="mPriceOld" class="form-control admin-form__control" type="number" inputmode="numeric" placeholder="50000" min="50000" required />
                                             <span class="input-group-text">đ</span>
                                         </div>
                                     </div>
@@ -248,7 +247,7 @@ $oldData = $data['old'] ?? [];
                                     <div class="admin-form__field">
                                         <label class="admin-form__label" for="mPriceSale">Giá bán</label>
                                         <div class="input-group">
-                                            <input name="price_sale" id="mPriceSale" class="form-control admin-form__control" type="number" inputmode="numeric" placeholder="50000" min="50000" value="<?= htmlspecialchars($oldData['price_sale'] ?? '') ?>" required />
+                                            <input name="price_sale" id="mPriceSale" class="form-control admin-form__control" type="number" inputmode="numeric" placeholder="50000" min="50000" required />
                                             <span class="input-group-text">đ</span>
                                         </div>
                                     </div>
@@ -271,14 +270,14 @@ $oldData = $data['old'] ?? [];
                                         <div class="col-12 col-md-6">
                                             <div class="admin-form__field">
                                                 <label class="admin-form__label" for="mQtyAdd">Thêm số lượng</label>
-                                                <input name="stock_qty" id="mQtyAdd" class="form-control admin-form__control" type="number" inputmode="numeric" placeholder="VD: 10" min="1" value="<?= htmlspecialchars($oldData['stock_qty'] ?? '') ?>" required />
+                                                <input name="stock_qty" id="mQtyAdd" class="form-control admin-form__control" type="number" inputmode="numeric" placeholder="VD: 10" min="1" required />
                                             </div>
                                         </div>
 
                                         <div class="col-12 col-md-6" style="padding-top: 30px;">
                                             <div class="admin-form__field form-check">
                                                 <label class="form-check-label admin-form__label" for="mIsFeatured">Sản phẩm nổi bật</label>
-                                                <input type="checkbox" name="is_featured" id="mIsFeatured" class="form-check-input admin-form__control" <?= $oldData['is_featured'] ?? '' ? 'checked' : '' ?>>
+                                                <input type="checkbox" name="is_featured" id="mIsFeatured" class="form-check-input admin-form__control">
                                             </div>
                                         </div>
                                     </div>
@@ -288,7 +287,7 @@ $oldData = $data['old'] ?? [];
                                 <div class="col-12">
                                     <div class="admin-form__field">
                                         <label class="admin-form__label" for="mDesc">Mô tả ngắn</label>
-                                        <textarea name="description" id="mDesc" class="form-control admin-form__control" rows="4" placeholder="Mô tả..." required><?= htmlspecialchars($oldData['description'] ?? '') ?></textarea>
+                                        <textarea name="description" id="mDesc" class="form-control admin-form__control" rows="4" placeholder="Mô tả..." required></textarea>
                                     </div>
                                 </div>
                             </div>
@@ -337,7 +336,7 @@ $oldData = $data['old'] ?? [];
             </div>
             <div class="modal-footer admin-modal__footer">
                 <button type="button" class="btn btn-outline-secondary admin-btn admin-btn--ghost" data-bs-dismiss="modal">Hủy</button>
-                <button type="submit" form="productForm" class="btn btn-primary admin-btn admin-btn--primary">Lưu</button>
+                <button type="submit" form="productForm" class="btn btn-primary admin-btn admin-btn--primary">Xác nhận</button>
             </div>
         </div>
     </div>

@@ -33,7 +33,7 @@ final class ProductService {
         ];
 
         if (!$this->validator->validate($input, $rules))
-            return Response::fail('warning', $this->validator->getFirstError(), array_merge($input,$this->validator->getData()));
+            return Response::fail('warning', $this->validator->getFirstError(), array_merge($input, $this->validator->getData()));
 
         $data = $this->validator->getData();
         $data['sku'] = 'FLW-' . strtoupper(substr(uniqid(), -5));

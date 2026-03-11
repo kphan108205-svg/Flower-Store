@@ -30,7 +30,6 @@ final class AdProductController {
                 'products'         => $this->productService->getProducts(),
                 'parentCategories' => $this->categoryService->getParentCategories(),
                 'childCategories'  => $this->categoryService->getChildCategoriesGrouped(),
-                'old'              => $old,
                 'notification'     => $notification,
             ],
             'layouts.admin.main',
@@ -50,12 +49,13 @@ final class AdProductController {
         }
 
         $result = $this->productService->create($_POST, $_FILES);
-        $this->showProducts($result['notification'], $result['old'] ?? []);
+        
+        $this->showProducts($result['notification']);
         return;
     }
 
     public function update(): void {
-        $verifyResult = $this->csrf->verify('admin_products', $_POST['_csrf']);
+        $verifyResult = $this->csrf->verify('admin_products', $_POST['_csrf'] ?? '');
         if (!$verifyResult['check']) {
             $this->showProducts(['type' => $verifyResult['type'], 'message' => $verifyResult['message']], $_POST);
             return;
