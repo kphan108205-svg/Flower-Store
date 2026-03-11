@@ -24,7 +24,8 @@ final class FileUploader {
         $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
         $time = date('Ymd_His');
         $prefix = basename($folder);
-        $fileName = $prefix . '_' . $time . '.' . $ext;
+        $unique = substr(bin2hex(random_bytes(2)), 0, 4);
+        $fileName = $prefix . '_' . $time . '_' . $unique . '.' . $ext;
 
         $targetPath = $uploadBaseDir . $fileName;
         $dbPath = '/uploads/' . $folder . '/' . $fileName;

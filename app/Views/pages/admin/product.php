@@ -1,9 +1,8 @@
 <?php
 $products = $data['products'] ?? [];
-$oldData = $data['old'] ?? [];
 $parentCategories = $data['parentCategories'] ?? [];
 $childCategories = $data['childCategories'] ?? [];
-
+$oldData = $data['old'] ?? [];
 ?>
 <div class="container-fluid">
     <section class="admin-section">
@@ -45,7 +44,10 @@ $childCategories = $data['childCategories'] ?? [];
                 </div>
 
                 <div class="admin-toolbar__right">
-                    <button class="btn btn-primary admin-btn admin-btn--primary" type="button" data-bs-toggle="modal" data-bs-target="#productModal">
+                    <button class="btn btn-outline-secondary admin-btn admin-btn--ghost admin-field__action" type="button" data-bs-toggle="modal" data-bs-target="#categoryModal">
+                        + Danh mục
+                    </button>
+                    <button class="btn btn-primary admin-btn admin-btn--primary btn-add-product" type="button" data-bs-toggle="modal" data-bs-target="#productModal">
                         + Thêm sản phẩm
                     </button>
                 </div>
@@ -74,6 +76,7 @@ $childCategories = $data['childCategories'] ?? [];
                                 <th>Giá giảm</th>
                                 <th>Số lượng</th>
                                 <th>Trạng thái</th>
+                                <th>Ngày tạo - Ngày cập nhật</th>
                                 <th class="text-end">Hành động</th>
                             </tr>
                         </thead>
@@ -81,7 +84,7 @@ $childCategories = $data['childCategories'] ?? [];
                         <tbody>
                             <?php if (empty($products)): ?>
                                 <tr>
-                                    <td colspan="8" class="text-center text-muted">Chưa có sản phẩm nào.</td>
+                                    <td colspan="9" class="text-center text-muted">Chưa có sản phẩm nào.</td>
                                 </tr>
                             <?php else: ?>
                                 <?php foreach ($products as $product): ?>
@@ -108,30 +111,42 @@ $childCategories = $data['childCategories'] ?? [];
                                         <td>
                                             <?php
                                             $statusText = match ($product['status']) {
-                                                'selling' => 'Đang bán',
-                                                'hidden' => 'Ẩn',
+                                                'selling'      => 'Đang bán',
+                                                'hidden'       => 'Ẩn',
                                                 'out_of_stock' => 'Hết hàng',
-                                                default => $product['status'],
+                                                default        => $product['status'],
                                             };
 
                                             $statusClass = match ($product['status']) {
-                                                'selling' => 'success',
-                                                'hidden' => 'muted',
+                                                'selling'      => 'success',
+                                                'hidden'       => 'muted',
                                                 'out_of_stock' => 'warning',
-                                                default => 'secondary',
+                                                default        => 'secondary',
                                             }
                                             ?>
                                             <span class="admin-badge admin-badge--<?= $statusClass ?>">
                                                 <?= htmlspecialchars($statusText) ?>
                                             </span>
                                         </td>
+                                        <td><?= htmlspecialchars($product['created_at']) . ' - ' . htmlspecialchars($product['updated_at']) ?></td>
                                         <td class="text-end">
-                                            <button 
-                                                class="btn btn-sm btn-outline-warning admin-btn admin-btn--warning btn-edit-product" 
-                                                type="button" 
-                                                data-bs-toggle="modal" 
+                                            <button
+                                                class="btn btn-sm btn-outline-warning admin-btn admin-btn--warning btn-edit-product"
+                                                type="button"
+                                                data-bs-toggle="modal"
                                                 data-bs-target="#productModal"
-                                                data-id=<?= (int)$product['id'] ?>>
+                                                data-id="<?= htmlspecialchars((int)$product['id']) ?>"
+                                                data-name="<?= htmlspecialchars($product['name']) ?>"
+                                                data-parent-id="<?= htmlspecialchars((int)$product['parent_id']) ?>"
+                                                data-category-id="<?= htmlspecialchars((int)$product['category_id']) ?>"
+                                                data-price-original="<?= htmlspecialchars($product['price_original']) ?>"
+                                                data-price-sale="<?= htmlspecialchars((float)$product['price_sale']) ?>"
+                                                data-status="<?= htmlspecialchars($product['status']) ?>"
+                                                data-stock="<?= htmlspecialchars($product['stock_qty']) ?>"
+                                                data-featured="<?= htmlspecialchars($product['is_featured']) ?>"
+                                                data-desc="<?= htmlspecialchars($product['description']) ?>"
+                                                data-thumbnail="<?= htmlspecialchars($product['thumbnail']) ?>"
+                                                data-album="<?= htmlspecialchars(json_encode($product['images'])) ?>">
                                                 <i class="fa-solid fa-pencil"></i>
                                             </button>
                                             <button class="btn btn-sm btn-outline-danger admin-btn admin-btn--danger" type="button">
@@ -174,8 +189,8 @@ $childCategories = $data['childCategories'] ?? [];
 
             <div class="modal-body admin-modal__body">
                 <form id="productForm" class="admin-form" action="/admin/products/create" method="POST" enctype="multipart/form-data">
-                    <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('admin_products_create')) ?>">
-                    <input type="hidden" name="product_id" id="productID">
+                    <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('admin_products')) ?>">
+                    <input type="hidden" name="id" id="productId">
                     <div class="row g-3">
                         <!-- Left -->
                         <div class="col-12 col-lg-8">
@@ -201,10 +216,6 @@ $childCategories = $data['childCategories'] ?? [];
                                                     </option>
                                                 <?php endforeach; ?>
                                             </select>
-
-                                            <button class="btn btn-outline-secondary admin-btn admin-btn--ghost admin-field__action" type="button" data-bs-toggle="modal" data-bs-target="#categoryModal">
-                                                + Danh mục
-                                            </button>
                                         </div>
                                         <div class="admin-form__help">
                                             Chọn danh mục <span style="color: var(--admin-danger)">Cấp 1</span>
@@ -264,7 +275,7 @@ $childCategories = $data['childCategories'] ?? [];
                                             </div>
                                         </div>
 
-                                        <div class="col-12 col-md-6">
+                                        <div class="col-12 col-md-6" style="padding-top: 30px;">
                                             <div class="admin-form__field form-check">
                                                 <label class="form-check-label admin-form__label" for="mIsFeatured">Sản phẩm nổi bật</label>
                                                 <input type="checkbox" name="is_featured" id="mIsFeatured" class="form-check-input admin-form__control" <?= $oldData['is_featured'] ?? '' ? 'checked' : '' ?>>
@@ -293,30 +304,26 @@ $childCategories = $data['childCategories'] ?? [];
                                 <div class="admin-card__body">
                                     <div class="admin-form__field">
                                         <label class="admin-form__label" for="mThumbFile">Ảnh thumb (1 ảnh)</label>
-                                        <input name="thumbnail" id="mThumbFile" class="form-control admin-form__control" type="file" accept="image/*" required />
+                                        <input name="thumbnail" id="mThumbFile" class="form-control admin-form__control" type="file" accept="image/*" />
                                         <div class="admin-form__help">Ảnh đại diện trong bảng sản phẩm.</div>
+                                    </div>
+                                    <div class="admin-upload">
+                                        <div class="admin-upload__grid">
+                                            <div class="admin-upload__item">
+                                                <img id="thumbPreviewCurrent" class="admin-upload__img" alt="Image">
+                                            </div>
+                                        </div>
                                     </div>
 
                                     <hr class="admin-divider" />
 
                                     <div class="admin-form__field">
                                         <label class="admin-form__label" for="mGalleryFiles">Gallery (nhiều ảnh)</label>
-                                        <input name="album[]" id="mGalleryFiles" class="form-control admin-form__control" type="file" accept="image/*" multiple required />
-                                        <div class="admin-form__help">Backend lưu product_images (sort_order + is_primary).</div>
+                                        <input name="album[]" id="mGalleryFiles" class="form-control admin-form__control" type="file" accept="image/*" multiple />
                                     </div>
 
                                     <div class="admin-upload">
-                                        <div class="admin-upload__title">Preview (UI placeholder)</div>
-                                        <div class="admin-upload__grid">
-                                            <div class="admin-upload__item">
-                                                <img class="admin-upload__img" src="./assets/img/6034_garden-style-06.jpg" alt="Image">
-                                            </div>
-                                            <div class="admin-upload__item">
-                                                <img class="admin-upload__img" src="./assets/img/6034_garden-style-06.jpg" alt="Image">
-                                            </div>
-                                            <div class="admin-upload__item">
-                                                <img class="admin-upload__img" src="./assets/img/6034_garden-style-06.jpg" alt="Image">
-                                            </div>
+                                        <div id="albumPreview" class="admin-upload__grid">
                                             <div class="admin-upload__item">
                                                 <img class="admin-upload__img" src="./assets/img/6034_garden-style-06.jpg" alt="Image">
                                             </div>
@@ -330,7 +337,7 @@ $childCategories = $data['childCategories'] ?? [];
             </div>
             <div class="modal-footer admin-modal__footer">
                 <button type="button" class="btn btn-outline-secondary admin-btn admin-btn--ghost" data-bs-dismiss="modal">Hủy</button>
-                <button type="submit" form="productForm" class="btn btn-primary admin-btn admin-btn--primary" >Lưu</button>
+                <button type="submit" form="productForm" class="btn btn-primary admin-btn admin-btn--primary">Lưu</button>
             </div>
         </div>
     </div>
@@ -395,48 +402,115 @@ $childCategories = $data['childCategories'] ?? [];
         </div>
     </div>
 </div>
+
 <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const updateBtn = document.querySelectorAll(".btn-edit-product");
-        const productIdInput = document.getElementById("productID");
-        const form = document.getElementById("productForm");
+    document.addEventListener("DOMContentLoaded", () => {
+        const createButton = document.querySelector(".btn-add-product");
+        const updateButtons = document.querySelectorAll(".btn-edit-product");
+        const productModal = document.getElementById("productModal");
+        const productForm = document.getElementById("productForm");
+        const productId = document.getElementById("productId");
 
-        updateBtn.forEach(btn => {
-            btn.addEventListener("click", () => {
-                const id = btn.dataset.id;
-
-                productIdInput.value = id;
-
-                form.action = "/admin/products/update";
-            });
-        });
-
-        // =============================================================
-
+        const nameInput = document.getElementById("mName");
         const parentSelect = document.getElementById("mParentCategory");
         const childSelect = document.getElementById("mSubCategory");
+        const priceOriginalInput = document.getElementById("mPriceOld");
+        const priceSaleInput = document.getElementById("mPriceSale");
+        const statusSelect = document.getElementById("mStatus");
+        const stockInput = document.getElementById("mQtyAdd");
+        const featuredInput = document.getElementById("mIsFeatured");
+        const descInput = document.getElementById("mDesc");
+        const thumbPreviewCurrent = document.getElementById("thumbPreviewCurrent");
+
 
         const childCategories = <?= json_encode($childCategories, JSON_UNESCAPED_UNICODE) ?>;
 
-        if (!parentSelect || !childSelect) return;
-
-        function renderChildCategories(parentId) {
+        function renderChildCategories(parentId, selectedChildId = '') {
             childSelect.innerHTML = '<option value="">-- Chọn danh mục (Cấp 2) --</option>';
 
-            if (!parentId || !childCategories[parentId]) {
-                return;
-            }
+            if (!parentId || !childCategories[parentId]) return;
 
             childCategories[parentId].forEach(function(child) {
                 const option = document.createElement("option");
                 option.value = child.id;
                 option.textContent = child.name;
+
+                if (String(child.id) === String(selectedChildId))
+                    option.selected = true;
+
                 childSelect.appendChild(option);
             });
         }
 
-        parentSelect.addEventListener("change", function() {
-            renderChildCategories(this.value);
+        function renderAlbumPreview(images) {
+            const container = document.getElementById("albumPreview");
+
+            if (!container) return;
+
+            container.innerHTML = '';
+            images.forEach((path) => {
+                const item = document.createElement("div");
+                item.className = "admin-upload__item";
+
+                const img = document.createElement("img");
+                img.className = "admin-upload__img";
+                img.src = path;
+
+                item.appendChild(img);
+                container.appendChild(item);
+            });
+        }
+
+        function resetProductForm() {
+            productForm.action = "/admin/products/create";
+            productId.value = '';
+            nameInput.value = '';
+            parentSelect.value = '';
+            childSelect.innerHTML = '<option value="">-- Chọn danh mục (Cấp 2) --</option>';
+            priceOriginalInput.value = '';
+            priceSaleInput.value = '';
+            statusSelect.value = 'selling';
+            stockInput.value = '';
+            featuredInput.checked = false;
+            descInput.value = '';
+            thumbPreviewCurrent.src = '';
+            document.getElementById("albumPreview").innerHTML = '';
+        }
+
+        parentSelect.addEventListener("change", () => {
+            renderChildCategories(parentSelect.value);
         });
+
+        createButton.addEventListener("click", () => {
+            resetProductForm();
+        });
+
+        updateButtons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                productForm.action = "/admin/products/update";
+
+                productId.value = btn.dataset.id || '';
+                nameInput.value = btn.dataset.name || '';
+                parentSelect.value = btn.dataset.parentId || '';
+                priceOriginalInput.value = btn.dataset.priceOriginal || '';
+                priceSaleInput.value = btn.dataset.priceSale || '';
+                statusSelect.value = btn.dataset.status || '';
+                stockInput.value = btn.dataset.stock || '';
+                featuredInput.checked = (String)(btn.dataset.featured || '0') === '1';
+                descInput.value = btn.dataset.desc || '';
+                thumbPreviewCurrent.src = btn.dataset.thumbnail || '';
+
+                const albumImages = JSON.parse(btn.dataset.album || []);
+                renderAlbumPreview(albumImages);
+
+                renderChildCategories(btn.dataset.parentId, btn.dataset.categoryId);
+            });
+        });
+
+        if (productModal) {
+            productModal.addEventListener("hidden.bs.modal", () => {
+                resetProductForm();
+            });
+        }
     });
 </script>

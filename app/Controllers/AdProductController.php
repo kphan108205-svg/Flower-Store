@@ -43,9 +43,9 @@ final class AdProductController {
     }
     
     public function create(): void {
-        $verifyResult = $this->csrf->verify('admin_products_create', $_POST['_csrf'] ?? '');
+        $verifyResult = $this->csrf->verify('admin_products', $_POST['_csrf'] ?? '');
         if (!$verifyResult['check']) {
-            $this->showProducts([ 'type' => $verifyResult['type'], 'message' => $verifyResult['message']], $_POST);
+            $this->showProducts(['type' => $verifyResult['type'], 'message' => $verifyResult['message']], $_POST);
             return;
         }
 
@@ -55,6 +55,14 @@ final class AdProductController {
     }
 
     public function update(): void {
-        var_dump($_POST); exit;
+        $verifyResult = $this->csrf->verify('admin_products', $_POST['_csrf']);
+        if (!$verifyResult['check']) {
+            $this->showProducts(['type' => $verifyResult['type'], 'message' => $verifyResult['message']], $_POST);
+            return;
+        }
+        
+        $result = $this->productService->update($_POST, $_FILES);
+        $this->showProducts($result['notification']);
+        return;
     }
 }

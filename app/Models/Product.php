@@ -11,35 +11,43 @@ final class Product {
     }
 
     /**
-     * ! - Lay tat ca san pham kem ten danh muc
+     * ! - Tim san pham bang id
+     */
+    public function findById(int $id): ?array {
+        $stmt = $this->pdo->prepare('
+            SELECT *
+            FROM products
+            WHERE id = :id
+            LIMIT 1
+        ');
+
+        $stmt->execute(['id' => $id]);
+        
+        return $stmt->fetch() ?: null;
+    }
+
+    /**
+     * ! - Lay tat ca san pham kem danh muc va anh san pham
      */
     public function getProducts(): array {
-        $stmt = $this->pdo->prepare('
-            SELECT p.*, c.name as category_name 
-            FROM products p 
-            LEFT JOIN categories c ON p.category_id = c.id 
+        $stmt = $this->pdo->prepare("
+            SELECT 
+                p.*,
+                c.name AS category_name,
+                c.parent_id,
+            GROUP_CONCAT(pi.image_path ORDER BY pi.sort_order ASC, pi.id ASC SEPARATOR '||') AS album_images
+            FROM products p
+            LEFT JOIN categories c 
+                ON p.category_id = c.id
+            LEFT JOIN product_images pi 
+                ON p.id = pi.product_id
+            GROUP BY p.id
             ORDER BY p.created_at DESC
-        ');
+        ");
 
         $stmt->execute();
 
         return $stmt->fetchAll();
-    }
-
-    /**
-     * ! - Tim san pham theo id
-     */
-    public function findById(int $id): ?array {
-        $stmt = $this->pdo->prepare('
-            SELECT * 
-            FROM products 
-            WHERE id = :id 
-            LIMIT 1
-        ');
-    
-        $stmt->execute(['id' => $id]);
-    
-        return $stmt->fetchAll() ?: null;
     }
 
     /**
@@ -75,19 +83,76 @@ final class Product {
     }
 
     /**
-     * ! - Luu anh album vao product_image
+     * ! - Cap nhat san pham
      */
-    public function createImage(array $data): bool {
+    public function update(int $id, array $data): bool {
+        if (empty($data)) {
+            return true;
+        }
+
+        $fields = [];
+        $params = [];
+
+        foreach ($data as $key => $value) {
+            $fields[] = "`{$key}` = :{$key}";
+            $params[$key] = $value;
+        }
+
+        $fields[] = "updated_at = NOW()";
+
+        $sql = "
+        UPDATE products
+        SET " . implode(', ', $fields) . "
+        WHERE id = :id
+    ";
+
+        $params['id'] = $id;
+
+        $stmt = $this->pdo->prepare($sql);
+
+        return $stmt->execute($params);
+    }
+
+    /**
+     * ! - Lay anh san pham bang id
+     */
+    public function getImagesByProductId(int $id): array {
         $stmt = $this->pdo->prepare('
-            INSERT INTO product_images (product_id, image_path, is_primary, sort_order, created_at) 
-            VALUES (:product_id, :image_path, :is_primary, :sort_order, now())
+            SELECT image_path
+            FROM product_images
+            WHERE product_id = :product_id
+        ');
+
+        $stmt->execute(['product_id' => $id]);
+
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * ! - Them anh san pham vao product_images
+     */
+    public function addImage(array $data): bool {
+        $stmt = $this->pdo->prepare('
+            INSERT INTO product_images (product_id, image_path, sort_order, created_at) 
+            VALUES (:product_id, :image_path, :sort_order, now())
         ');
 
         return $stmt->execute([
             'product_id' => $data['product_id'],
             'image_path' => $data['image_path'],
-            'is_primary' => $data['is_primary'],
             'sort_order' => $data['sort_order'],
         ]);
+    }
+
+    /**
+     * ! - Xoa anh san pham bang id
+     */
+    public function deleteImagesByProductId(int $id) : bool {
+        $stmt = $this->pdo->prepare('
+            DELETE FROM product_images
+            WHERE product_id = :product_id
+        ');
+
+        return $stmt->execute(['product_id' => $id]);
     }
 }
