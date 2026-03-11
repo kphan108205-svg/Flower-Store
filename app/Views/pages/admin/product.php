@@ -198,7 +198,7 @@ $childCategories = $data['childCategories'] ?? [];
                                 <div class="col-12 col-md-8">
                                     <div class="admin-form__field">
                                         <label class="admin-form__label" for="mName">Tên sản phẩm</label>
-                                        <input name="name" id="mName" class="form-control admin-form__control" type="text" placeholder="VD: Bó hồng đỏ premium" required/>
+                                        <input name="name" id="mName" class="form-control admin-form__control" type="text" placeholder="VD: Bó hồng đỏ premium" required />
                                     </div>
                                 </div>
 
@@ -253,12 +253,11 @@ $childCategories = $data['childCategories'] ?? [];
                                     </div>
                                 </div>
 
-                                <div class="col-12 col-md-4">
+                                <div class="col-12 col-md-4" id="statusFieldWrap">
                                     <div class="admin-form__field">
                                         <label class="admin-form__label" for="mStatus">Trạng thái</label>
-                                        <select name="status" id="mStatus" class="form-select admin-form__control" required>
+                                        <select name="status" id="mStatus" class="form-select admin-form__control">
                                             <option value="selling">Đang bán</option>
-                                            <option value="hidden">Ẩn</option>
                                             <option value="out_of_stock">Hết hàng</option>
                                         </select>
                                     </div>
@@ -409,6 +408,7 @@ $childCategories = $data['childCategories'] ?? [];
         const productModal = document.getElementById("productModal");
         const productForm = document.getElementById("productForm");
         const productId = document.getElementById("productId");
+        const statusFieldWrap = document.getElementById("statusFieldWrap");
 
         const nameInput = document.getElementById("mName");
         const parentSelect = document.getElementById("mParentCategory");
@@ -481,6 +481,7 @@ $childCategories = $data['childCategories'] ?? [];
         });
 
         createButton.addEventListener("click", () => {
+            statusFieldWrap.style.display = "none";
             resetProductForm();
         });
 
@@ -494,6 +495,7 @@ $childCategories = $data['childCategories'] ?? [];
                 priceOriginalInput.value = btn.dataset.priceOriginal || '';
                 priceSaleInput.value = btn.dataset.priceSale || '';
                 statusSelect.value = btn.dataset.status || '';
+                statusFieldWrap.style.display = '';
                 stockInput.value = btn.dataset.stock || '';
                 featuredInput.checked = (String)(btn.dataset.featured || '0') === '1';
                 descInput.value = btn.dataset.desc || '';

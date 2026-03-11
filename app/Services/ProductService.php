@@ -27,17 +27,17 @@ final class ProductService {
             'category_id'     => 'required|numeric|larger:0',
             'price_original'  => 'required|numeric|larger:0',
             'price_sale'      => 'required|numeric|larger:0|compare:price_original',
-            'status'          => 'required',
             'stock_qty'       => 'required|numeric|larger:0',
             'description'     => 'required',
         ];
 
         if (!$this->validator->validate($input, $rules))
-            return Response::fail('warning', $this->validator->getFirstError(), array_merge($input, $this->validator->getData()));
+            return Response::fail('warning', $this->validator->getFirstError());
 
         $data = $this->validator->getData();
         $data['sku'] = 'FLW-' . strtoupper(substr(uniqid(), -5));
         $data['slug'] = Slug::createSlug($data['name']);
+        $data['status'] = 'selling';
         $data['is_featured'] = isset($input['is_featured']) ? 1 : 0;
 
         try {
@@ -61,7 +61,7 @@ final class ProductService {
 
             $thumbnailUpload = FileUploader::upload($files['thumbnail'], $folder);
             if (!$thumbnailUpload['check'])
-                return Response::fail('warning', $thumbnailUpload['message'], array_merge($input, $this->validator->getData()));
+                return Response::fail('warning', $thumbnailUpload['message']);
 
             $this->productModel->update($productId, ['thumbnail' => $thumbnailUpload['path']]);
                 
@@ -74,7 +74,7 @@ final class ProductService {
                 foreach ($galleryFiles as $galleryFile) {
                     $galleryUpload = FileUploader::upload($galleryFile, $folder);
                     if (!$galleryUpload['check'])
-                        return Response::fail('warning', $galleryUpload['message'], array_merge($input, $this->validator->getData()));
+                        return Response::fail('warning', $galleryUpload['message']);
 
                     $uploadedPaths[] = $galleryUpload['path'];
 
@@ -119,6 +119,7 @@ final class ProductService {
 
         $data = $this->validator->getData();
         $data['slug'] = Slug::createSlug($data['name']);
+        $data['status'] = ($data['status'] === 'selling' || $data['status'] === 'out_of_stock') ? $data['status'] : 'selling';
         $data['is_featured'] = isset($input['is_featured']) ? 1 : 0;
 
         $oldData = $this->productModel->findById((int)$data['id']);
