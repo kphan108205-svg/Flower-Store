@@ -1,36 +1,29 @@
 <?php
 namespace App\Controllers;
 
+use App\Core\BaseController;
 use App\Core\View;
-use App\Core\Csrf;
-use App\Core\Guard;
 use App\Services\ProductService;
 use App\Services\CategoryService;
+use Google\Service\ShoppingContent\Resource\Pos;
 
-final class AdProductController {
+final class AdProductController extends BaseController {
     private ProductService $productService;
     private CategoryService $categoryService;
-    private Csrf $csrf;
 
     public function __construct() {
         $this->productService = new ProductService();
         $this->categoryService = new CategoryService();
-        $this->csrf = new Csrf();
-
-        if (!Guard::adminOnly()['check']) {
-            header('Location: /');
-            exit;
-        }
+        $this->requireAdmin('/');
     }
 
-    public function showProducts(array $notification = [], array $old = []): void {
+    public function showProducts(): void {
         View::renderLayout(
             'pages.admin.product',
             [
                 'products'         => $this->productService->getProducts(),
                 'parentCategories' => $this->categoryService->getParentCategories(),
                 'childCategories'  => $this->categoryService->getChildCategoriesGrouped(),
-                'notification'     => $notification,
             ],
             'layouts.admin.main',
             [
@@ -42,55 +35,34 @@ final class AdProductController {
     }
     
     public function create(): void {
-        $verifyResult = $this->csrf->verify('admin_products', $_POST['_csrf'] ?? '');
-        if (!$verifyResult['check']) {
-            $this->showProducts(['type' => $verifyResult['type'], 'message' => $verifyResult['message']], $_POST);
-            return;
-        }
-
+        if (!$this->verifyCsrf('admin_products', $_POST['_csrf'] ?? ''))
+            $this->redirect('/admin/products');
+    
         $result = $this->productService->create($_POST, $_FILES);
-        
-        $this->showProducts($result['notification']);
-        return;
+        $this->flashAndRedirect($result['notification'], '/admin/products');
     }
 
     public function update(): void {
-        $verifyResult = $this->csrf->verify('admin_products', $_POST['_csrf'] ?? '');
-        if (!$verifyResult['check']) {
-            $this->showProducts(['type' => $verifyResult['type'], 'message' => $verifyResult['message']], $_POST);
-            return;
-        }
-        
+        if (!$this->verifyCsrf('admin_products', $_POST['_csrf'] ?? ''))
+            $this->redirect('/admin/products');
+    
         $result = $this->productService->update($_POST, $_FILES);
-        $this->showProducts($result['notification']);
-        return;
+        $this->flashAndRedirect($result['notification'], '/admin/products');
     }
 
     public function hide(): void {
-        $verifyResult = $this->csrf->verify('admin_products', $_POST['_csrf'] ?? '');
-        if (!$verifyResult['check']) {
-            $this->showProducts(['type' => $verifyResult['type'], 'message' => $verifyResult['message']], $_POST);
-            return;
-        }
-
-        $response = $this->productService->hide($_POST);
-
-        $_SESSION['flash_notification'] = $response['notification'];
-        header('Location: /admin/products');
-        exit;
+        if (!$this->verifyCsrf('admin_products', $_POST['_csrf'] ?? ''))
+            $this->redirect('/admin/products');
+    
+        $result = $this->productService->hide($_POST);
+        $this->flashAndRedirect($result['notification'], '/admin/products');
     }
 
     public function unhide(): void {
-        $verifyResult = $this->csrf->verify('admin_products', $_POST['_csrf'] ?? '');
-        if (!$verifyResult['check']) {
-            $this->showProducts(['type' => $verifyResult['type'], 'message' => $verifyResult['message']], $_POST);
-            return;
-        }
-
-        $response = $this->productService->unhide($_POST);
-
-        $_SESSION['flash_notification'] = $response['notification'];
-        header('Location: /admin/products');
-        exit;
+        if (!$this->verifyCsrf('admin_products', $_POST['_csrf'] ?? ''))
+            $this->redirect('/admin/products');
+    
+        $result = $this->productService->unhide($_POST);
+        $this->flashAndRedirect($result['notification'], '/admin/products');
     }
 }

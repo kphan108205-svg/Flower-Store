@@ -1,23 +1,16 @@
 <?php
 namespace App\Controllers;
 
+use App\Core\BaseController;
 use App\Core\View;
-use App\Core\Csrf;
-use App\Core\Guard;
 use App\Services\ProfileService;
 
-final class ProfileController {
+final class ProfileController extends BaseController {
     private ProfileService $profileService;
-    private Csrf $csrf;
 
     public function __construct() {
         $this->profileService = new ProfileService();
-        $this->csrf = new Csrf();
-        
-        if (!Guard::authOnly()['check']) {
-            header('Location: /');
-            exit;
-        }
+        $this->requireAuth();
     }
 
     public function showProfile(array $notification = []): void {
@@ -37,9 +30,8 @@ final class ProfileController {
     }
 
     public function updateProfile(): void {
-        $verifyResult = $this->csrf->verify('profile', $_POST['_csrf'] ?? '');
-        if (!$verifyResult['check']) {
-            $this->showProfile(['type' => $verifyResult['type'], 'message' => $verifyResult['message']]);
+        if (!$this->verifyCsrf('profile', $_POST['_csrf'] ?? '')) {
+            $this->showProfile();
             return;
         }
 
@@ -50,9 +42,8 @@ final class ProfileController {
     }
 
     public function updateAvatar(): void {
-        $verifyResult = $this->csrf->verify('profile', $_POST['_csrf'] ?? '');
-        if (!$verifyResult['check']) {
-            $this->showProfile(['type' => $verifyResult['type'], 'message' => $verifyResult['message']]);
+        if (!$this->verifyCsrf('profile', $_POST['_csrf'] ?? '')) {
+            $this->showProfile();
             return;
         }
 
@@ -63,9 +54,8 @@ final class ProfileController {
     }
 
     public function updatePassword(): void {
-        $verifyResult = $this->csrf->verify('profile', $_POST['_csrf'] ?? '');
-        if (!$verifyResult['check']) {
-            $this->showProfile(['type' => $verifyResult['type'], 'message' => $verifyResult['message']]);
+        if (!$this->verifyCsrf('profile', $_POST['_csrf'] ?? '')) {
+            $this->showProfile();
             return;
         }
 

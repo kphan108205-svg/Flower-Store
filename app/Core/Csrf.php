@@ -1,8 +1,6 @@
 <?php
 namespace App\Core;
 
-use GuzzleHttp\Promise\Is;
-
 final class Csrf {
     public static function token(string $key): string {
         if (!isset($_SESSION['_csrf']))
@@ -15,18 +13,15 @@ final class Csrf {
     }
 
     public static function verify(string $key, ?string $token): array {
-        $sessionToken = $_SESSION['_csrf'][$key] ?? null;
-        if (!$sessionToken || !$token || !hash_equals($sessionToken, (string)$token)) {
-            unset($_SESSION['_csrf'][$key]);
-
+        $sessionToken = $_SESSION['_csrf'][$key] ?? '';
+        unset($_SESSION['_csrf'][$key]);
+        if (!$sessionToken || !$token || !hash_equals($sessionToken, $token)) {
             return [
                 'check' => false,
                 'type' => 'danger',
                 'message' => 'Phiên làm việc không hợp lệ, vui lòng thử lại!',
             ];
         }
-
-        unset($_SESSION['_csrf'][$key]);
         return [
             'check' => true,
             'type' => '',

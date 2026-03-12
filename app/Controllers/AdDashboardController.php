@@ -1,15 +1,12 @@
 <?php
 namespace App\Controllers;
 
+use App\Core\BaseController;
 use App\Core\View;
-use App\Core\Guard;
 
-final class AdDashboardController {
+final class AdDashboardController extends BaseController {
     public function __construct() {
-        if (!Guard::adminOnly()['check']) {
-            header('Location: /');
-            exit;
-        }
+        $this->requireAdmin();
     }
 
     public function index(): void {

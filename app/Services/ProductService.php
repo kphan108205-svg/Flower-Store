@@ -22,16 +22,15 @@ final class ProductService {
 
     public function create(array $input, array $files): array {
         $uploadedPaths = [];
-        $rules = [
+
+        if (!$this->validator->validate($input, [
             'name'            => 'required',
             'category_id'     => 'required|numeric|larger:0',
             'price_original'  => 'required|numeric|larger:0',
             'price_sale'      => 'required|numeric|larger:0|compare:price_original',
             'stock_qty'       => 'required|numeric|larger:0',
             'description'     => 'required',
-        ];
-
-        if (!$this->validator->validate($input, $rules))
+        ]))
             return Response::fail('warning', $this->validator->getFirstError());
 
         $data = $this->validator->getData();
@@ -103,7 +102,7 @@ final class ProductService {
     }
 
     public function update(array $input, array $files): array {
-        $rules = [
+        if (!$this->validator->validate($input, [
             'id'      => 'required|numeric|larger:0',
             'name'            => 'required',
             'category_id'     => 'required|numeric|larger:0',
@@ -112,9 +111,7 @@ final class ProductService {
             'status'          => 'required',
             'stock_qty'       => 'required|numeric|larger:0',
             'description'     => 'required'
-        ];
-
-        if (!$this->validator->validate($input, $rules))
+        ]))
             return Response::fail('warning', $this->validator->getFirstError());
 
         $data = $this->validator->getData();
@@ -197,9 +194,7 @@ final class ProductService {
     }
 
     public function hide(array $input): array {
-        $rules = ['id' => 'required|numeric|larger:0']; 
-
-        if (!$this->validator->validate($input, $rules))
+        if (!$this->validator->validate($input, ['id' => 'required|numeric|larger:0']))
             return Response::fail('warning', $this->validator->getFirstError());
 
         $data = $this->validator->getData();
@@ -220,9 +215,8 @@ final class ProductService {
     }
 
     public function unhide(array $input): array {
-        $rules = ['id' => 'required|numeric|larger:0']; 
 
-        if (!$this->validator->validate($input, $rules))
+        if (!$this->validator->validate($input, ['id' => 'required|numeric|larger:0']))
             return Response::fail('warning', $this->validator->getFirstError());
 
         $data = $this->validator->getData();

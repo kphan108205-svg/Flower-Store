@@ -3,7 +3,7 @@ namespace App\Core;
 
 final class Auth {
     public static function check(): bool {
-        return isset($_SESSION['auth']) && $_SESSION['auth']['id'] > 0;
+        return isset($_SESSION['auth']);
     }
 
     public static function user(): ?array {

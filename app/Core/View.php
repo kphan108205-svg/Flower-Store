@@ -4,11 +4,11 @@ namespace App\Core;
 final class View {
     private static string $basePath;
 
-    public static function init(): void {
+    private static function init(): void {
         self::$basePath = __DIR__ . '/../Views/';
     }
 
-    public static function fileOf(string $dotPath): string {
+    private static function fileOf(string $dotPath): string {
         if (!isset(self::$basePath)) {
             self::init();
         }
@@ -16,7 +16,7 @@ final class View {
         return self::$basePath . str_replace('.', '/', $dotPath) . '.php';
     }
 
-    public static function requireFile(string $file): void {
+    private static function requireFile(string $file): void {
         if (!is_file($file)) {
             throw new \RuntimeException($file . ' not found');
         }

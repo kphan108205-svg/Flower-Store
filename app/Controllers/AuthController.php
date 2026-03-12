@@ -1,25 +1,19 @@
 <?php
 namespace App\Controllers;
 
+use App\Core\BaseController;
 use App\Core\View;
-use App\Core\Csrf;
-use App\Core\Guard;
 use App\Services\AuthService;
 
-final class AuthController {
+final class AuthController extends BaseController {
     private AuthService $authService;
-    private Csrf $csrf;
 
     public function __construct() {
         $this->authService = new AuthService();
-        $this->csrf = new Csrf();
     }
     
     public function showRegister(array $old = [], array $notification = []): void {
-        if (!Guard::guestOnly()['check']) {
-            header('Location: /');
-            exit;
-        }
+        $this->requireGuest();
 
         View::renderLayout(
             'pages.user.register',
@@ -37,9 +31,8 @@ final class AuthController {
     }
 
     public function register(): void {
-        $verifyResult = $this->csrf->verify('register', $_POST['_csrf'] ?? '');
-        if (!$verifyResult['check']) {
-            $this->showRegister($_POST, ['type' => $verifyResult['type'], 'message' => $verifyResult['message']]);
+        if (!$this->verifyCsrf('register', $_POST['_csrf'] ?? '')) {
+            $this->showRegister($_POST);
             return;
         }
 
@@ -50,46 +43,30 @@ final class AuthController {
             return;
         }
 
-        $_SESSION['flash_notification'] = $result['notification'];
-        header('Location: /login');
-        exit;
+        $this->flashAndRedirect($result['notification'], '/login');
     }
 
     public function googleRegisterRedirect(): void {
         $url = $this->authService->googleRegisterAuthUrl();
-
-        header('Location: ' . $url);
-        exit;
+        $this->redirect($url);
     }
 
     public function googleRegisterCallback(): void {
         $info = $this->authService->handleGoogleRegisterCallback($_GET);
 
-        if(!$info['check']) {
-            $_SESSION['flash_notification'] = $info['notification'];
-            header('Location: /register');
-            exit;
-        }
-
+        if(!$info['check'])
+            $this->flashAndRedirect($info['notification'], '/register');
+        
         $result = $this->authService->registerFromGoogle($info);
 
-        $_SESSION['flash_notification'] = $result['notification'];
+        if (!$result['check'])
+            $this->flashAndRedirect($result['notification'], '/register');
 
-        if (!$result['check']) {
-            header('Location: /register');
-            exit;
-        }
-
-        header('Location: /login');
-        exit;
+        $this->flashAndRedirect($result['notification'], '/login');
     }
 
     public function showLogin(array $old = [], array $notification = []): void {
-        $guest = Guard::guestOnly();
-        if (!$guest['check']) {
-            header('Location: /');
-            exit;
-        }
+        $this->requireGuest();
 
         View::renderLayout(
             'pages.user.login',
@@ -107,9 +84,8 @@ final class AuthController {
     }
 
     public function login(): void {
-        $verifyResult = $this->csrf->verify('login', $_POST['_csrf'] ?? '');
-        if (!$verifyResult['check']) {
-            $this->showLogin($_POST, ['type' => $verifyResult['type'], 'message' => $verifyResult['message']]);
+        if (!$this->verifyCsrf('login', $_POST['_csrf'] ?? '')) {
+            $this->showRegister($_POST);
             return;
         }
 
@@ -120,56 +96,34 @@ final class AuthController {
             return;
         }
 
-        $_SESSION['flash_notification'] = $result['notification'];
-        header('Location: /');
-        exit;
+        $this->flashAndRedirect($result['notification'], '/');
     }
 
     public function googleLoginRedirect(): void {
         $url = $this->authService->googleLoginAuthUrl();
-
-        header('Location: ' . $url);
-        exit;
+        $this->redirect($url);
     }
 
     public function googleLoginCallback(): void {
         $info = $this->authService->handleGoogleLoginCallback($_GET);
 
-        if (!$info['check']) {
-            $_SESSION['flash_notification'] = $info['notification'];
-            header('Location: /login');
-            exit;
-        }
+        if (!$info['check'])
+            $this->flashAndRedirect($info['notification'], '/login');
 
         $result = $this->authService->loginFromGoogle($info);
 
-        $_SESSION['flash_notification'] = $result['notification'];
-        
-        if (!$result['check']) {
-            header('Location: /login');
-            exit;
-        }
+        if (!$result['check'])
+            $this->flashAndRedirect($result['notification'], '/login');
 
-        header('Location: /');
-        exit;
+        $this->flashAndRedirect($result['notification'], '/');
     }
 
     public function logout(): void {
-        $verifyResult = $this->csrf->verify('logout', $_POST['_csrf'] ?? '');
-        if (!$verifyResult['check']) {
-            $_SESSION['flash_notification'] = [
-                'type'    => $verifyResult['type'], 
-                'message' => $verifyResult['message'],
-            ];
-
-            header('Location: /');
-            exit;
-        }
+        if (!$this->verifyCsrf('logout', $_POST['_csrf'] ?? ''))
+            $this->redirect('/');
         
         $result = $this->authService->logout();
 
-        $_SESSION['flash_notification'] = $result['notification'];
-        header('Location: /');
-        exit;
+        $this->flashAndRedirect($result['notification'], '/');
     }
 }

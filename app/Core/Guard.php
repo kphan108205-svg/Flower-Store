@@ -2,29 +2,20 @@
 namespace App\Core;
 
 final class Guard {
-    public static function guestOnly(): array {
-        if (Auth::check())
-            return ['check' => false];
-
-        return ['check' => true];
+    public static function guestOnly(): bool {
+        if (Auth::check()) return false;
+        return true;
     }
 
-    public static function authOnly(): array {
-        if (!Auth::check()) {
-            return ['check' => false];
-        }
-
-        return ['check' => true];
+    public static function authOnly(): bool {
+        if (!Auth::check()) return false;
+        return true;
     }
 
-    public static function adminOnly(): array {
+    public static function adminOnly(): bool {
         $auth = self::authOnly();
-        if (!$auth['check']) return $auth;
-
-        if (!Auth::isAdmin()) {
-            return ['check' => false];
-        }
-
-        return ['check' => true];
+        if (!$auth) return $auth;
+        if (!Auth::isAdmin()) return false;
+        return true;
     }
 }
