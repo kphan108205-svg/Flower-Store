@@ -1,22 +1,16 @@
 <?php
 namespace App\Services;
 
-use App\Core\Database;
-use App\Core\Validator;
-use App\Core\Response;
+use App\Core\BaseService;
 use App\Core\Slug;
 use App\Models\Category;
-use PDO;
 
-final class CategoryService {
-    private PDO $pdo;
-    private Validator $validator;
+final class CategoryService extends BaseService {
     private Category $categoryModel;
 
     public function __construct() {
-        $this->pdo = Database::pdo();
+        parent::__construct();
         $this->categoryModel = new Category($this->pdo);
-        $this->validator = new Validator();
     }
 
     public function create(array $input): array {
@@ -28,35 +22,34 @@ final class CategoryService {
         if (($input['category_type'] ?? '') === 'child')
             $rules['parent_id'] = 'required';
 
-        if (!$this->validator->validate($input, $rules))
-            return Response::fail('warning', $this->validator->getFirstError());
+        $validationError = $this->validate($input, $rules);
+        if ($validationError) return $validationError;
 
-        $data = $this->validator->getData();
+        $data = $this->validatedData();
         $data['slug'] = Slug::createSlug($data['name']);
 
         if ($data['category_type'] === 'parent') 
             $data['parent_id'] = null;
 
         try {
-            $this->pdo->beginTransaction();
+            $this->begin();
 
             $this->categoryModel->create([
                 'parent_id' => $data['parent_id'],
-                'name' => $data['name'],
-                'slug' => $data['slug'],
+                'name'      => $data['name'],
+                'slug'      => $data['slug'],
                 'is_active' => 1,
             ]);
             
-            $this->pdo->commit();
+            $this->commit();
 
-            return Response::success('Thêm danh mục thành công!'); 
+            return $this->success('Thêm danh mục thành công!'); 
 
         } catch (\Throwable $e) {
-            if ($this->pdo->inTransaction())
-                $this->pdo->rollBack();
+            $this->rollback();
 
-            \App\Core\AppLogger::instance()->error($e);
-            return Response::fail('danger', 'Thêm danh mục không thành công!');
+            $this->logException($e);
+            return $this->fail('danger', 'Thêm danh mục không thành công!');
         }
 
     }

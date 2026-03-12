@@ -2,22 +2,16 @@
 namespace App\Services;
 
 use App\Core\Auth;
-use App\Core\Database;
+use App\Core\BaseService;
 use App\Core\FileUploader;
-use App\Core\Validator;
-use App\Core\Response;
 use App\Models\User;
-use PDO;
 
-final class ProfileService {
-    private PDO $pdo;
-    private Validator $validator;
+final class ProfileService extends BaseService {
     private User $userModel;
 
     public function __construct() {
-        $this->pdo = Database::pdo();
+        parent::__construct();
         $this->userModel = new User($this->pdo);
-        $this->validator = new Validator();
     }
 
     public function getProfile(): array {
@@ -50,7 +44,7 @@ final class ProfileService {
 
             if ($oldValue !== $newValue) {
                 if ($oldValue !== '' && $newValue === '')
-                    return Response::fail('warning', 'Thông tin nhập vào không hợp lệ!');
+                    return $this->fail('warning', 'Thông tin nhập vào không hợp lệ!');
 
                 if ($newValue !== '') {
                     $activeRules[$field] = $rule;
@@ -60,30 +54,28 @@ final class ProfileService {
         }
 
         if (empty($updateData)) 
-           return Response::fail('warning', 'Bạn chưa thay đổi thông tin nào!');
+           return $this->fail('warning', 'Bạn chưa thay đổi thông tin nào!');
         
         if (!empty($activeRules) && !$this->validator->validate($updateData, $activeRules))
-            return Response::fail('warning', $this->validator->getFirstError());
+            return $this->fail('warning', $this->validator->getFirstError());
 
         try {
-            $this->pdo->beginTransaction();
+            $this->begin();
 
             if (isset($updateData['phone']) && $this->userModel->findByPhone($updateData['phone'])) {
-                $this->pdo->rollBack();
-                return Response::fail('warning', 'Số điện thoại đã được sử dụng!');
+                $this->rollback();
+                return $this->fail('warning', 'Số điện thoại đã được sử dụng!');
             }
 
             $this->userModel->update($profile['id'], $updateData);
-            $this->pdo->commit();
+            $this->commit();
 
-            return Response::success('Cập nhật hồ sơ thành công');
-
+            return $this->success('Cập nhật hồ sơ thành công');
         } catch (\Throwable $e) {
-            if ($this->pdo->inTransaction())
-                $this->pdo->rollBack();
+            $this->rollback();
 
-            \App\Core\AppLogger::instance()->error($e);
-            return Response::fail('danger', 'Cập nhật hồ sơ không thành công!');
+            $this->logException($e);
+            return $this->fail('danger', 'Cập nhật hồ sơ không thành công!');
         }
     }
 
@@ -91,26 +83,23 @@ final class ProfileService {
         $profile = $this->getProfile();
 
         $upload = FileUploader::upload($file, 'avatars');
-
         if (!$upload['check'])
-            return Response::fail('warning', $upload['message']);
+            return $this->fail('warning', $upload['message']);
 
         try {
-            $this->pdo->beginTransaction();
+            $this->begin();
             $this->userModel->update($profile['id'], ['avatar' => $upload['path']]);
             $this->pdo->commit();
 
             FileUploader::remove($profile['avatar'] ?? '');
-            return Response::success('Cập nhật ảnh thành công!', ['avatar' => $upload['path']]);
-
+            return $this->success('Cập nhật ảnh thành công!', ['avatar' => $upload['path']]);
         } catch (\Throwable $e) {
-            if ($this->pdo->inTransaction())
-                $this->pdo->rollBack();
+            $this->rollBack();
 
             FileUploader::remove($upload['path']);
 
-            \App\Core\AppLogger::instance()->error($e);
-            return Response::fail('danger', 'Cập nhật ảnh thất bại!');
+            $this->logException($e);
+            return $this->fail('danger', 'Cập nhật ảnh thất bại!');
         }
     }
 
@@ -126,27 +115,24 @@ final class ProfileService {
         if ($isPasswordSet)
             $rules['current_pass'] = 'required|min:6|max:20';
 
-        if (!$this->validator->validate($input, $rules))
-            return Response::fail('warning', $this->validator->getFirstError());
+        $validationError = $this->validate($input, $rules);
+        if ($validationError) return $validationError;
 
-        $updateData = $this->validator->getData();
-        if ($isPasswordSet && !password_verify($updateData['current_pass'], $profile['password_hash'])) {
-            return Response::fail('warning', 'Mật khẩu hiện tại không chính xác!');
-        }
+        $updateData = $this->validatedData();
+        if ($isPasswordSet && !password_verify($updateData['current_pass'], $profile['password_hash']))
+            return $this->fail('warning', 'Mật khẩu hiện tại không chính xác!');
 
         try {
-            $this->pdo->beginTransaction();
+            $this->begin();
             $this->userModel->update($profile['id'], ['password_hash' => password_hash($updateData['new_pass'], PASSWORD_DEFAULT), 'is_password_set' => 1]);
-            $this->pdo->commit();
+            $this->commit();
 
-            return Response::success('Đổi mật khẩu thành công!');
-
+            return $this->success('Đổi mật khẩu thành công!');
         } catch (\Throwable $e) {
-            if ($this->pdo->inTransaction())
-                $this->pdo->rollBack();
+            $this->rollBack();
 
-            \App\Core\AppLogger::instance()->error($e);
-            return Response::fail('danger', 'Đổi mật khẩu không thành công!');
+            $this->logException($e);
+            return $this->fail('danger', 'Đổi mật khẩu không thành công!');
         }
     }
 }

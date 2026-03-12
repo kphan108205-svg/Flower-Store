@@ -1,46 +1,39 @@
 <?php
 namespace App\Services;
 
-use App\Core\Database;
+use App\Core\BaseService;
 use App\Core\FileUploader;
-use App\Core\Validator;
-use App\Core\Response;
 use App\Core\Slug;
 use App\Models\Product;
-use PDO;
 
-final class ProductService {
-    private PDO $pdo;
-    private Validator $validator;
+final class ProductService extends BaseService {
     private Product $productModel;
 
     public function __construct() {
-        $this->pdo = Database::pdo();
+        parent::__construct();
         $this->productModel = new Product($this->pdo);
-        $this->validator = new Validator();
     }
 
     public function create(array $input, array $files): array {
-        $uploadedPaths = [];
-
-        if (!$this->validator->validate($input, [
+        $validationError = $this->validate($input, [
             'name'            => 'required',
             'category_id'     => 'required|numeric|larger:0',
             'price_original'  => 'required|numeric|larger:0',
             'price_sale'      => 'required|numeric|larger:0|compare:price_original',
             'stock_qty'       => 'required|numeric|larger:0',
             'description'     => 'required',
-        ]))
-            return Response::fail('warning', $this->validator->getFirstError());
+        ]);
 
-        $data = $this->validator->getData();
+        if ($validationError) return $validationError;
+
+        $data = $this->validatedData();
         $data['sku'] = 'FLW-' . strtoupper(substr(uniqid(), -5));
         $data['slug'] = Slug::createSlug($data['name']);
         $data['status'] = 'selling';
         $data['is_featured'] = isset($input['is_featured']) ? 1 : 0;
 
         try {
-            $this->pdo->beginTransaction();
+            $this->begin();
 
             $productId = $this->productModel->create([
                 'category_id'    => $data['category_id'],
@@ -59,50 +52,36 @@ final class ProductService {
             $folder = 'products/product_' . $productId;
 
             $thumbnailUpload = FileUploader::upload($files['thumbnail'], $folder);
-            if (!$thumbnailUpload['check'])
-                return Response::fail('warning', $thumbnailUpload['message']);
+            $this->ensureUploadSuccess($thumbnailUpload);
 
             $this->productModel->update($productId, ['thumbnail' => $thumbnailUpload['path']]);
                 
             $uploadedPaths[] = $thumbnailUpload['path'];
 
-            if (isset($files['album']) && isset($files['album']['name']) && is_array($files['album']['name']) && !empty($files['album']['name'][0])) {
+            if ($this->hasAlbumFiles($files)) {
                 $galleryFiles = $this->normalizeMultipleFiles($files['album']);
-                $sortOrder = 0;
-
-                foreach ($galleryFiles as $galleryFile) {
-                    $galleryUpload = FileUploader::upload($galleryFile, $folder);
-                    if (!$galleryUpload['check'])
-                        return Response::fail('warning', $galleryUpload['message']);
-
-                    $uploadedPaths[] = $galleryUpload['path'];
-
-                    $this->productModel->addImage([
-                        'product_id' => $productId,
-                        'image_path' => $galleryUpload['path'],
-                        'sort_order' => $sortOrder++,
-                    ]);
-                }
+                $this->storeGalleryImages($productId, $galleryFiles, $folder, $uploadedPaths);
             }
 
-            $this->pdo->commit();
+            $this->commit();
             
-            return Response::success('Thêm sản phẩm thành công!', ['product_id' => $productId]);
-
+            return $this->success('Thêm sản phẩm thành công!', ['product_id' => $productId]);
         } catch (\Throwable $e) {
-            if ($this->pdo->inTransaction())
-                $this->pdo->rollBack();
+            $this->rollback();
 
             foreach ($uploadedPaths as $path)
                 FileUploader::remove($path);
 
-            \App\Core\AppLogger::instance()->error($e);
-            return Response::fail('danger', 'Thêm sản phẩm không thành công');
+            $this->logException($e);
+            if ($e instanceof \RuntimeException)
+                return $this->fail('warning', $e->getMessage());
+
+            return $this->fail('danger', 'Thêm sản phẩm không thành công!');
         }
     }
 
     public function update(array $input, array $files): array {
-        if (!$this->validator->validate($input, [
+        $validationError = $this->validate($input, [
             'id'      => 'required|numeric|larger:0',
             'name'            => 'required',
             'category_id'     => 'required|numeric|larger:0',
@@ -111,153 +90,142 @@ final class ProductService {
             'status'          => 'required',
             'stock_qty'       => 'required|numeric|larger:0',
             'description'     => 'required'
-        ]))
-            return Response::fail('warning', $this->validator->getFirstError());
+        ]);
+        
+        if ($validationError) return $validationError;
 
-        $data = $this->validator->getData();
+        $data = $this->validatedData();
         $data['slug'] = Slug::createSlug($data['name']);
-        $data['status'] = ($data['status'] === 'selling' || $data['status'] === 'out_of_stock') ? $data['status'] : 'selling';
+        $data['status'] = in_array($data['status'], ['selling', 'out_of_stock'], true) ? $data['status'] : 'selling';
         $data['is_featured'] = isset($input['is_featured']) ? 1 : 0;
 
-        $oldData = $this->productModel->findById((int)$data['id']);
-        $oldImages = $this->productModel->getImagesByProductId((int)$data['id']);
+        $oldData = $this->productModel->findById($data['id']);
+        $oldImages = $this->productModel->getImagesByProductId($data['id']);
 
         $updateData = [];
         $uploadedPaths = [];
 
         foreach ($data as $key => $value) {
-            if ((string)$oldData[$key] !== (string)$value) {
+            if ((string)($oldData[$key]) !== (string)$value)
                 $updateData[$key] = $value;
-            }
         }
 
         $folder = 'products/product_' . $data['id'];
-
-        if (!empty($files['thumbnail']['name'])) {
-            $thumbnailUpload = FileUploader::upload($files['thumbnail'], $folder);
-
-            if (!$thumbnailUpload['check'])
-                return Response::fail('warning', $thumbnailUpload['message']);
-
-            $updateData['thumbnail'] = $thumbnailUpload['path'];
-            $uploadedPaths[] = $thumbnailUpload['path'];
-        }
+        $hasNewThumbnail = !empty($files['thumbnail']['name']);
+        $hasNewAlbum = $this->hasAlbumFiles($files);
 
         try {
-            $this->pdo->beginTransaction();
+            if ($hasNewThumbnail) {
+                $thumbnailUpload = FileUploader::upload($files['thumbnail'], $folder);
+                $this->ensureUploadSuccess($thumbnailUpload);
 
-            $update = $this->productModel->update($data['id'], $updateData);
+                $updateData['thumbnail'] = $thumbnailUpload['path'];
+                $uploadedPaths[] = $thumbnailUpload['path'];
+            }
 
-            if (isset($files['album']['name']) && is_array($files['album']['name']) && !empty($files['album']['name'][0])) {
+            $this->begin();
+
+            $this->productModel->update($data['id'], $updateData);
+
+            if ($hasNewAlbum) {
                 $this->productModel->deleteImagesByProductId($data['id']);
 
                 $galleryFiles = $this->normalizeMultipleFiles($files['album']);
-                $sortOrder = 0;
-
-                foreach ($galleryFiles as $galleryFile) {
-                    $galleryUpload = FileUploader::upload($galleryFile, $folder);
-
-                    if (!$galleryUpload['check'])
-                        return Response::fail('warning', $galleryUpload['message']);
-
-                    $uploadedPaths[] = $galleryUpload['path'];
-
-                    $this->productModel->addImage([
-                        'product_id' => $data['id'],
-                        'image_path' => $galleryUpload['path'],
-                        'sort_order' => $sortOrder++,
-                    ]);
-                }
+                $this->storeGalleryImages($data['id'], $galleryFiles, $folder, $uploadedPaths);
             }
 
-            $this->pdo->commit();
+            $this->commit();
             
-            if (!empty($files['thumbnail']['name']))
+            if ($hasNewThumbnail)
                 FileUploader::remove($oldData['thumbnail']);
 
-            if (isset($files['album']['name']) && is_array($files['album']['name']) && !empty($files['album']['name'][0]))
+            if ($hasNewAlbum)
                 foreach ($oldImages as $path)
                     FileUploader::remove($path['image_path']);
 
-            return Response::success('Cập nhật sản phẩm thành công!');
+            return $this->success('Cập nhật sản phẩm thành công!');
 
         } catch (\Throwable $e) {
-            if ($this->pdo->inTransaction())
-                $this->pdo->rollBack();
+            $this->rollback();
 
             foreach ($uploadedPaths as $path)
                 FileUploader::remove($path);
 
-            \App\Core\AppLogger::instance()->error($e);
-            return Response::fail('danger', 'Cập nhật sản phẩm không thành công');
+            $this->logException($e);
+            if ($e instanceof \RuntimeException)
+                return $this->fail('warning', $e->getMessage());
+
+            return $this->fail('danger', 'Cập nhật sản phẩm không thành công');
         };
     }
 
     public function hide(array $input): array {
-        if (!$this->validator->validate($input, ['id' => 'required|numeric|larger:0']))
-            return Response::fail('warning', $this->validator->getFirstError());
+        $validationError = $this->validate($input, ['id' => 'required|numeric|larger:0']);
 
-        $data = $this->validator->getData();
+        if ($validationError) return $validationError;
+
+        $data = $this->validatedData();
 
         try {
-            $this->pdo->beginTransaction();
-            $this->productModel->update((int)$data['id'], ['status' => 'hidden']);
-            $this->pdo->commit();
+            $this->begin();
+            $this->productModel->update($data['id'], ['status' => 'hidden']);
+            $this->commit();
 
-            return Response::success('Ẩn sản phẩm thành công!');
+            return $this->success('Ẩn sản phẩm thành công!');
         } catch (\Throwable $e) {
-            if ($this->pdo->inTransaction())
-                $this->pdo->rollBack();
+            $this->rollback();
 
-            \App\Core\AppLogger::instance()->error($e);
-            return Response::fail('danger', 'Ẩn sản phẩm không thành công');
+            $this->logException($e);
+            return $this->fail('danger', 'Ẩn sản phẩm không thành công');
         }
     }
 
     public function unhide(array $input): array {
+        $validationError = $this->validate($input, ['id' => 'required|numeric|larger:0']);
 
-        if (!$this->validator->validate($input, ['id' => 'required|numeric|larger:0']))
-            return Response::fail('warning', $this->validator->getFirstError());
+        if ($validationError) return $validationError;
 
-        $data = $this->validator->getData();
+        $data = $this->validatedData();
 
         try {
-            $this->pdo->beginTransaction();
-            $this->productModel->update((int)$data['id'], ['status' => 'selling']);
-            $this->pdo->commit();
+            $this->begin();
+            $this->productModel->update($data['id'], ['status' => 'selling']);
+            $this->commit();
 
-            return Response::success('Cập nhật trạng thái thành công!');
+            return $this->success('Cập nhật trạng thái thành công!');
         } catch (\Throwable $e) {
-            if ($this->pdo->inTransaction())
-                $this->pdo->rollBack();
+            $this->rollback();
 
-            \App\Core\AppLogger::instance()->error($e);
-            return Response::fail('danger', 'Cập nhật trạng thái không thành công');
+            $this->logException($e);
+            return $this->fail('danger', 'Cập nhật trạng thái không thành công');
         }
     }
 
-    private function normalizeMultipleFiles(array $files): array {
-        $normalized = [];
+    private function hasAlbumFiles(array $files): bool {
+        return isset($files['album']['name']) && is_array($files['album']['name']) && !empty($files['album']['name'][0]);
+    }
 
-        if (!isset($files['name']) || !is_array($files['name']))
-            return $normalized;
+    private function storeGalleryImages( int $productId, array $galleryFiles, string $folder, array &$uploadedPaths): void {
+        $sortOrder = 0;
 
-        foreach ($files['name'] as $index => $name) {
-            $error = $files['error'][$index] ?? UPLOAD_ERR_NO_FILE;
+        foreach ($galleryFiles as $galleryFile) {
+            $galleryUpload = FileUploader::upload($galleryFile, $folder);
+            $this->ensureUploadSuccess($galleryUpload);
 
-            if ($error === UPLOAD_ERR_NO_FILE)
-                continue;
+            $uploadedPaths[] = $galleryUpload['path'];
 
-            $normalized[] = [
-                'name'      => $files['name'][$index] ?? '',
-                'type'      => $files['type'][$index] ?? '',
-                'tmp_name'  => $files['tmp_name'][$index] ?? '',
-                'error'     => $files['error'][$index] ?? '',
-                'size'      => $files['size'][$index] ?? '',
-            ];
+            $this->productModel->addImage([
+                'product_id' => $productId,
+                'image_path' => $galleryUpload['path'],
+                'sort_order' => $sortOrder++,
+            ]);
         }
+    }
 
-        return $normalized;
+    private function ensureUploadSuccess(array $uploadResult): void {
+        if (!($uploadResult['check'])) {
+            throw new \RuntimeException($uploadResult['message']);
+        }
     }
 
     public function getProducts(): array {
