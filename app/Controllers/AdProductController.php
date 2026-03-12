@@ -65,4 +65,32 @@ final class AdProductController {
         $this->showProducts($result['notification']);
         return;
     }
+
+    public function hide(): void {
+        $verifyResult = $this->csrf->verify('admin_products', $_POST['_csrf'] ?? '');
+        if (!$verifyResult['check']) {
+            $this->showProducts(['type' => $verifyResult['type'], 'message' => $verifyResult['message']], $_POST);
+            return;
+        }
+
+        $response = $this->productService->hide($_POST);
+
+        $_SESSION['flash_notification'] = $response['notification'];
+        header('Location: /admin/products');
+        exit;
+    }
+
+    public function unhide(): void {
+        $verifyResult = $this->csrf->verify('admin_products', $_POST['_csrf'] ?? '');
+        if (!$verifyResult['check']) {
+            $this->showProducts(['type' => $verifyResult['type'], 'message' => $verifyResult['message']], $_POST);
+            return;
+        }
+
+        $response = $this->productService->unhide($_POST);
+
+        $_SESSION['flash_notification'] = $response['notification'];
+        header('Location: /admin/products');
+        exit;
+    }
 }

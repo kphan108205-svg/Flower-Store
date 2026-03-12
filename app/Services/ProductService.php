@@ -102,7 +102,7 @@ final class ProductService {
         }
     }
 
-    public function update(array $input, array $files):array {
+    public function update(array $input, array $files): array {
         $rules = [
             'id'      => 'required|numeric|larger:0',
             'name'            => 'required',
@@ -194,6 +194,52 @@ final class ProductService {
             \App\Core\AppLogger::instance()->error($e);
             return Response::fail('danger', 'Cập nhật sản phẩm không thành công');
         };
+    }
+
+    public function hide(array $input): array {
+        $rules = ['id' => 'required|numeric|larger:0']; 
+
+        if (!$this->validator->validate($input, $rules))
+            return Response::fail('warning', $this->validator->getFirstError());
+
+        $data = $this->validator->getData();
+
+        try {
+            $this->pdo->beginTransaction();
+            $this->productModel->update((int)$data['id'], ['status' => 'hidden']);
+            $this->pdo->commit();
+
+            return Response::success('Ẩn sản phẩm thành công!');
+        } catch (\Throwable $e) {
+            if ($this->pdo->inTransaction())
+                $this->pdo->rollBack();
+
+            \App\Core\AppLogger::instance()->error($e);
+            return Response::fail('danger', 'Ẩn sản phẩm không thành công');
+        }
+    }
+
+    public function unhide(array $input): array {
+        $rules = ['id' => 'required|numeric|larger:0']; 
+
+        if (!$this->validator->validate($input, $rules))
+            return Response::fail('warning', $this->validator->getFirstError());
+
+        $data = $this->validator->getData();
+
+        try {
+            $this->pdo->beginTransaction();
+            $this->productModel->update((int)$data['id'], ['status' => 'selling']);
+            $this->pdo->commit();
+
+            return Response::success('Cập nhật trạng thái thành công!');
+        } catch (\Throwable $e) {
+            if ($this->pdo->inTransaction())
+                $this->pdo->rollBack();
+
+            \App\Core\AppLogger::instance()->error($e);
+            return Response::fail('danger', 'Cập nhật trạng thái không thành công');
+        }
     }
 
     private function normalizeMultipleFiles(array $files): array {

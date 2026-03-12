@@ -26,4 +26,6 @@ $router->get('/admin/dashboard', [AdDashboardController::class, 'index']);
 $router->get('/admin/products', [AdProductController::class, 'showProducts']);
 $router->post('/admin/products/create', [AdProductController::class, 'create']);
 $router->post('/admin/products/update', [AdProductController::class, 'update']);
+$router->post('/admin/products/hide', [AdProductController::class, 'hide']);
+$router->post('/admin/products/unhide', [AdProductController::class, 'unhide']);
 $router->post('/admin/categories/create', [AdCategoryController::class, 'create']);

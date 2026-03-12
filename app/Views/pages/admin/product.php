@@ -148,9 +148,26 @@ $childCategories = $data['childCategories'] ?? [];
                                                 data-album="<?= htmlspecialchars(json_encode($product['images'])) ?>">
                                                 <i class="fa-solid fa-pencil"></i>
                                             </button>
-                                            <button class="btn btn-sm btn-outline-danger admin-btn admin-btn--danger" type="button">
-                                                <i class="fa-solid fa-trash"></i>
-                                            </button>
+                                            <!-- <button class="btn btn-sm btn-outline-success admin-btn" type="button">
+                                                <i class="fa-solid fa-eye"></i>
+                                            </button> -->
+                                            <?php if (($product['status'] ?? '') === 'hidden'): ?>
+                                                <form class="d-inline" action="/admin/products/unhide" method="POST">
+                                                    <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('admin_products')) ?>">
+                                                    <input type="hidden" name="id"  value="<?= htmlspecialchars((int)$product['id']) ?>">
+                                                    <button class="btn btn-sm btn-outline-success admin-btn" type="submit">
+                                                        <i class="fa-solid fa-eye"></i>
+                                                    </button>
+                                                </form>
+                                            <?php else: ?>
+                                                <form class="d-inline" action="/admin/products/hide" method="POST">
+                                                    <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('admin_products')) ?>">
+                                                    <input type="hidden" name="id"  value="<?= htmlspecialchars((int)$product['id']) ?>">
+                                                    <button class="btn btn-sm btn-outline-secondary admin-btn" type="submit">
+                                                        <i class="fa-solid fa-eye-slash"></i>
+                                                    </button>
+                                                </form>
+                                            <?php endif; ?>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
