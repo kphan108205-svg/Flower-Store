@@ -37,8 +37,7 @@ final class ProfileController extends BaseController {
 
         $result = $this->profileService->updateProfile($_POST);
 
-        $this->showProfile($result['notification']);
-        return;
+        $this->flashAndRedirect($result['notification'], '/profile');
     }
 
     public function updateAvatar(): void {
@@ -49,8 +48,7 @@ final class ProfileController extends BaseController {
 
         $result = $this->profileService->updateAvatar($_FILES['avatar']);
 
-        $this->showProfile($result['notification']);
-        return;
+        $this->flashAndRedirect($result['notification'], '/profile');
     }
 
     public function updatePassword(): void {
@@ -61,7 +59,6 @@ final class ProfileController extends BaseController {
 
         $result = $this->profileService->changePassword($_POST);
 
-        $this->showProfile($result['notification']);
-        return;
+        $this->flashAndRedirect($result['notification'], '/profile');
     }
 }

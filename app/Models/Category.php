@@ -47,7 +47,7 @@ final class Category {
      */
     public function getParentCategories(): array {
         $stmt = $this->pdo->prepare('
-            SELECT id, name, slug
+            SELECT id, name, slug, is_active
             FROM categories
             WHERE parent_id IS NULL
             ORDER BY name ASC
@@ -63,7 +63,7 @@ final class Category {
      */
     public function getChildCategories(): array {
         $stmt = $this->pdo->prepare('
-            SELECT id, name, slug, parent_id
+            SELECT id, name, slug, parent_id, is_active
             FROM categories
             WHERE parent_id IS NOT NULL
             ORDER BY name ASC
@@ -104,6 +104,32 @@ final class Category {
             'parent_id' => $data['parent_id'],
             'name'      => $data['name'],
             'slug'      => $data['slug'],
+        ]);
+    }
+
+    public function updateStatus(int $id, int $isActive): bool {
+        $stmt = $this->pdo->prepare('
+            UPDATE categories
+            SET is_active = :is_active
+            WHERE id = :id
+        ');
+
+        return $stmt->execute([
+            'id' => $id,
+            'is_active' => $isActive,
+        ]);
+    }
+
+    public function updateChildrenStatus(int $parentId, int $isActive): bool {
+        $stmt = $this->pdo->prepare('
+            UPDATE categories
+            SET is_active = :is_active
+            WHERE parent_id = :parent_id;
+        ');
+
+        return $stmt->execute([
+            'parent_id' => $parentId,
+            'is_active' => $isActive,
         ]);
     }
 

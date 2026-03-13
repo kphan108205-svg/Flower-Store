@@ -100,23 +100,23 @@ $childCategories = $data['childCategories'] ?? [];
                                             </div>
                                         </td>
                                         <td><?= htmlspecialchars($product['category_name'] ?? '') ?></td>
-                                        <td><?= number_format((float)$product['price_original'], 0, ',', '.') ?>đ</td>
-                                        <td><?= number_format((float)$product['price_sale'], 0, ',', '.') ?>đ</td>
+                                        <td><?= number_format((float)$product['price_original'] ?? 0, 0, ',', '.') ?>đ</td>
+                                        <td><?= number_format((float)$product['price_sale'] ?? 0, 0, ',', '.') ?>đ</td>
                                         <td>
                                             <span class="admin-badge admin-badge--info">
-                                                <?= htmlspecialchars((int)$product['stock_qty'] ?? '') ?>
+                                                <?= (int)$product['stock_qty'] ?? 0 ?>
                                             </span>
                                         </td>
                                         <td>
                                             <?php
-                                            $statusText = match ($product['status']) {
+                                            $statusText = match ($product['status'] ?? '') {
                                                 'selling'      => 'Đang bán',
                                                 'hidden'       => 'Ẩn',
                                                 'out_of_stock' => 'Hết hàng',
                                                 default        => $product['status'],
                                             };
 
-                                            $statusClass = match ($product['status']) {
+                                            $statusClass = match ($product['status'] ?? '') {
                                                 'selling'      => 'success',
                                                 'hidden'       => 'muted',
                                                 'out_of_stock' => 'warning',
@@ -127,7 +127,7 @@ $childCategories = $data['childCategories'] ?? [];
                                                 <?= htmlspecialchars($statusText) ?>
                                             </span>
                                         </td>
-                                        <td><?= htmlspecialchars($product['created_at']) . ' - ' . htmlspecialchars($product['updated_at']) ?></td>
+                                        <td><?= htmlspecialchars($product['created_at'] ?? '') . ' - ' . htmlspecialchars($product['updated_at'] ?? '') ?></td>
                                         <td class="text-end">
                                             <button
                                                 class="btn btn-sm btn-outline-warning admin-btn admin-btn--warning btn-edit-product"
@@ -152,7 +152,7 @@ $childCategories = $data['childCategories'] ?? [];
                                                 <form class="d-inline" action="/admin/products/unhide" method="POST">
                                                     <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('admin_products')) ?>">
                                                     <input type="hidden" name="id" value="<?= htmlspecialchars((int)$product['id']) ?>">
-                                                    <button class="btn btn-sm btn-outline-success admin-btn" type="submit">
+                                                    <button class="btn btn-sm btn-outline-secondary admin-btn" type="submit">
                                                         <i class="fa-solid fa-eye"></i>
                                                     </button>
                                                 </form>
@@ -224,6 +224,7 @@ $childCategories = $data['childCategories'] ?? [];
                                             <select name="parent_category" id="mParentCategory" class="form-select admin-form__control" required>
                                                 <option value="">-- Chọn danh mục (Cấp 1) --</option>
                                                 <?php foreach ($parentCategories as $parent): ?>
+                                                    <?php if ((int)($parent['is_active'] ?? 1) !== 1) continue; ?>
                                                     <option value="<?= (int)$parent['id'] ?>">
                                                         <?= htmlspecialchars($parent['name']) ?>
                                                     </option>
@@ -398,9 +399,10 @@ $childCategories = $data['childCategories'] ?? [];
                                 <select id="catParentPick" name="parent_id" class="form-select admin-form__control">
                                     <option value="">(Chỉ chọn khi là danh mục cấp 2)</option>
                                     <?php foreach ($parentCategories as $parent): ?>
-                                        <option value="<?= (int)$parent['id'] ?>">
-                                            <?= htmlspecialchars($parent['name']) ?>
-                                        </option>
+                                        <?php if ((int)($parent['is_active'] ?? 1) !== 1) continue; ?>
+                                            <option value="<?= (int)$parent['id'] ?>">
+                                                <?= htmlspecialchars($parent['name']) ?>
+                                            </option>
                                     <?php endforeach; ?>
                                 </select>
                             </div>
@@ -408,7 +410,7 @@ $childCategories = $data['childCategories'] ?? [];
                     </div>
                 </form>
 
-                <hr class="admin-divider" />
+                <hr class="admin-divider"/>
 
                 <div class="admin-category-list mt-4">
                     <?php foreach ($parentCategories as $parent): ?>
@@ -417,16 +419,35 @@ $childCategories = $data['childCategories'] ?? [];
                                 <div>
                                     <strong><?= htmlspecialchars($parent['name']) ?></strong>
                                 </div>
+                                <div>
+                                    <button
+                                        type="button"
+                                        class="btn btn-md btn-outline-warning btn-edit-category"
+                                        data-id="<?= htmlspecialchars((int)$parent['id']) ?>"
+                                        data-name="<?= htmlspecialchars($parent['name']) ?>"
+                                        data-type="parent"
+                                        data-parent-id="">
+                                        <i class="fa-solid fa-pencil"></i>
+                                    </button>
 
-                                <button
-                                    type="button"
-                                    class="btn btn-sm btn-outline-warning admim-btn btn-edit-category"
-                                    data-id="<?= htmlspecialchars((int)$parent['id']) ?>"
-                                    data-name="<?= htmlspecialchars($parent['name']) ?>"
-                                    data-type="parent"
-                                    data-parent-id="">
-                                    <i class="fa-solid fa-pencil"></i>
-                                </button>
+                                    <?php if ((int)($parent['is_active'] ?? 1) === 1): ?>
+                                        <form class="d-inline" action="/admin/categories/hide" method="POST">
+                                            <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('admin_categories')) ?>">
+                                            <input type="hidden" name="id" value="<?= htmlspecialchars((int)$parent['id']) ?>">
+                                            <button type="submit" class="btn btn-md btn-outline-secondary">
+                                                <i class="fa-solid fa-eye-slash"></i>
+                                            </button>
+                                        </form>
+                                    <?php else: ?>
+                                        <form class="d-inline" action="/admin/categories/unhide" method="POST">
+                                            <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('admin_categories')) ?>">
+                                            <input type="hidden" name="id" value="<?= htmlspecialchars((int)$parent['id']) ?>">
+                                            <button type="submit" class="btn btn-md btn-outline-secondary">
+                                                <i class="fa-solid fa-eye"></i>
+                                            </button>
+                                        </form>
+                                    <?php endif; ?>
+                                </div>
                             </div>
 
                             <?php if (!empty($childCategories[$parent['id']])): ?>
@@ -434,15 +455,35 @@ $childCategories = $data['childCategories'] ?? [];
                                     <?php foreach ($childCategories[$parent['id']] as $child): ?>
                                         <div class="d-flex justify-content-between align-items-center py-2 border-top">
                                             <div> <?= htmlspecialchars($child['name']) ?> </div>
-                                            <button
-                                                type="button"
-                                                class="btn btn-sm btn-outline-warning btn-edit-category"
-                                                data-id="<?= htmlspecialchars((int)$child['id']) ?>"
-                                                data-name="<?= htmlspecialchars($child['name']) ?>"
-                                                data-type="child"
-                                                data-parent-id="<?= (int)$child['parent_id'] ?>">
-                                                <i class="fa-solid fa-pencil"></i>
-                                            </button>
+                                            <div>
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-md btn-outline-warning btn-edit-category"
+                                                    data-id="<?= htmlspecialchars((int)$child['id']) ?>"
+                                                    data-name="<?= htmlspecialchars($child['name']) ?>"
+                                                    data-type="child"
+                                                    data-parent-id="<?= (int)$child['parent_id'] ?>">
+                                                    <i class="fa-solid fa-pencil"></i>
+                                                </button>
+
+                                                <?php if ((int)($child['is_active'] ?? 1) === 1): ?>
+                                                    <form class="d-inline" action="/admin/categories/hide" method="POST">
+                                                        <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('admin_categories')) ?>">
+                                                        <input type="hidden" name="id" value="<?= htmlspecialchars((int)$child['id']) ?>">
+                                                        <button type="submit" class="btn btn-md btn-outline-secondary">
+                                                            <i class="fa-solid fa-eye-slash"></i>
+                                                        </button>
+                                                    </form>
+                                                <?php else: ?>
+                                                    <form class="d-inline" action="/admin/categories/unhide" method="POST">
+                                                        <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('admin_categories')) ?>">
+                                                        <input type="hidden" name="id" value="<?= htmlspecialchars((int)$child['id']) ?>">
+                                                        <button type="submit" class="btn btn-md btn-outline-secondary">
+                                                            <i class="fa-solid fa-eye"></i>
+                                                        </button>
+                                                    </form>
+                                                <?php endif; ?>
+                                            </div>
                                         </div>
                                     <?php endforeach; ?>
                                 </div>
@@ -489,14 +530,16 @@ $childCategories = $data['childCategories'] ?? [];
             if (!parentId || !childCategories[parentId]) return;
 
             childCategories[parentId].forEach(function(child) {
-                const option = document.createElement("option");
-                option.value = child.id;
-                option.textContent = child.name;
+                if (child.is_active === 1) {
+                    const option = document.createElement("option");
+                    option.value = child.id;
+                    option.textContent = child.name;
 
-                if (String(child.id) === String(selectedChildId))
-                    option.selected = true;
+                    if (String(child.id) === String(selectedChildId))
+                        option.selected = true;
 
-                childSelect.appendChild(option);
+                    childSelect.appendChild(option);
+                }
             });
         }
 
@@ -576,7 +619,7 @@ $childCategories = $data['childCategories'] ?? [];
 
     document.addEventListener("DOMContentLoaded", () => {
         const addButton = document.querySelector(".btn-add-category");
-        const editButtons = document.querySelectorAll(".btn-edit-category");  
+        const editButtons = document.querySelectorAll(".btn-edit-category");
         const categoryForm = document.getElementById("categoryForm");
         const categoryId = document.getElementById("categoryId");
         const categoryModalLabel = document.getElementById("categoryModalLabel");
@@ -590,7 +633,9 @@ $childCategories = $data['childCategories'] ?? [];
             if (categoryParent.checked) {
                 categoryParentPick.value = "";
                 categoryParentPick.disabled = true;
-            } else { categoryParentPick.disabled = false; }
+            } else {
+                categoryParentPick.disabled = false;
+            }
         }
 
         function resetCategoryForm() {
@@ -629,7 +674,7 @@ $childCategories = $data['childCategories'] ?? [];
                     categoryParent.checked = true;
                     categoryChild.checked = false;
                 }
-                
+
                 syncCategoryType();
             });
         });

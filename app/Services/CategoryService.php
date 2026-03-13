@@ -69,9 +69,6 @@ final class CategoryService extends BaseService {
         $data = $this->validatedData();
         $data['slug'] = Slug::createSlug($data['name']);
 
-        if (!$this->categoryModel->findById($data['id']))
-            return $this->fail('warning', 'Danh mục không tồn tại!');
-
         if ($data['category_type'] === 'parent')
             $data['parent_id'] = null;
 
@@ -100,6 +97,56 @@ final class CategoryService extends BaseService {
 
             $this->logException($e);
             return $this->fail('danger', 'Cập nhật danh mục không thành công!');
+        }
+    }
+
+    public function hide(array $input): array {
+        $validationError = $this->validate($input, ['id' => 'required|numeric|larger:0']);
+        if ($validationError) return $validationError;
+
+        $data = $this->validatedData();
+        $category = $this->categoryModel->findById($data['id']);
+
+        try {
+            $this->begin();
+
+            $this->categoryModel->updateStatus($data['id'], 0);
+            if (empty($category['parent_id']))
+                $this->categoryModel->updateChildrenStatus($data['id'], 0);
+
+            $this->commit();
+
+            return $this->success('Đã ẩn danh mục!');
+        } catch (\Throwable $e) {
+            $this->rollback();
+
+            $this->logException($e);
+            return $this->fail('danger', 'Có lỗi xảy ra, không thể ẩn danh mục!');
+        }
+    }
+
+    public function unhide(array $input): array {
+        $validationError = $this->validate($input, ['id' => 'required|numeric|larger:0']);
+        if ($validationError) return $validationError;
+
+        $data = $this->validatedData();
+        $category = $this->categoryModel->findById($data['id']);
+        
+        try {
+            $this->begin();
+
+            $this->categoryModel->updateStatus($data['id'], 1);
+            if (empty($category['parent_id']))
+                $this->categoryModel->updateChildrenStatus($data['id'], 1);
+
+            $this->commit();
+
+            return $this->success('Đã bỏ ẩn danh mục!');
+        } catch (\Throwable $e) {
+            $this->rollback();
+            
+            $this->logException($e);
+            return $this->fail('danger', 'Có lỗi xảy ra, thử lại sau!');
         }
     }
 

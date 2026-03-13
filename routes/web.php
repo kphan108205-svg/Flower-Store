@@ -31,3 +31,5 @@ $router->post('/admin/products/unhide', [AdProductController::class, 'unhide']);
 
 $router->post('/admin/categories/create', [AdCategoryController::class, 'create']);
 $router->post('/admin/categories/update', [AdCategoryController::class, 'update']);
+$router->post('/admin/categories/hide', [AdCategoryController::class, 'hide']);
+$router->post('/admin/categories/unhide', [AdCategoryController::class, 'unhide']);
