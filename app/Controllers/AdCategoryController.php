@@ -20,4 +20,4 @@ final class AdCategoryController extends BaseController {
 
         $this->flashAndRedirect($result['notification'], '/admin/products');
     }   
-} 
+}

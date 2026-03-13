@@ -1,4 +1,4 @@
-<?php $oldData = $data['old'] ?? [] ?>
+<?php $old = $data['old'] ?? [] ?>
 <div class="container">
     <div class="auth">
         <div class="row justify-content-center">
@@ -15,7 +15,7 @@
                         <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('login')); ?>">
                         <div class="form__group mb-3">
                             <label class="form__label form-label" for="loginEmail">Email</label>
-                            <input class="form__input form-control" type="email" id="loginEmail" name="email" value="<?= htmlspecialchars($oldData['email'] ?? '') ?>" placeholder="Nhập địa chỉ email của bạn" required>
+                            <input class="form__input form-control" type="email" id="loginEmail" name="email" value="<?= htmlspecialchars($old['email'] ?? '') ?>" placeholder="Nhập địa chỉ email của bạn" required>
                         </div>
 
                         <div class="form__group mb-3">

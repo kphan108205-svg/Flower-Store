@@ -1,4 +1,4 @@
-<?php $oldData = $data['old'] ?? [] ?>
+<?php $old = $data['old'] ?? [] ?>
 <div class="container">
     <div class="auth">
         <div class="row justify-content-center">
@@ -17,21 +17,21 @@
                             <div class="col-12 col-md-6">
                                 <div class="form__group mb-3">
                                     <label class="form__label form-label" for="regName">Họ và tên</label>
-                                    <input class="form__input form-control" type="text" id="regName" name="fullname" value="<?= htmlspecialchars($oldData['fullname'] ?? '') ?>" placeholder="Nhập họ và tên" required>
+                                    <input class="form__input form-control" type="text" id="regName" name="fullname" value="<?= htmlspecialchars($old['fullname'] ?? '') ?>" placeholder="Nhập họ và tên" required>
                                 </div>
                             </div>
 
                             <div class="col-12 col-md-6">
                                 <div class="form__group mb-3">
                                     <label class="form__label form-label" for="regPhone">Số điện thoại</label>
-                                    <input class="form__input form-control" type="tel" id="regPhone" name="phone" value="<?= htmlspecialchars($oldData['phone'] ?? '') ?>" placeholder="Ví dụ: 0912345678" required>
+                                    <input class="form__input form-control" type="tel" id="regPhone" name="phone" value="<?= htmlspecialchars($old['phone'] ?? '') ?>" placeholder="Ví dụ: 0912345678" required>
                                 </div>
                             </div>
                         </div>
 
                         <div class="form__group mb-3">
                             <label class="form__label form-label" for="regEmail">Email</label>
-                            <input class="form__input form-control" type="email" id="regEmail" name="email" value="<?= htmlspecialchars($oldData['email'] ?? '') ?>" placeholder="Ví dụ: name@example.com" required>
+                            <input class="form__input form-control" type="email" id="regEmail" name="email" value="<?= htmlspecialchars($old['email'] ?? '') ?>" placeholder="Ví dụ: name@example.com" required>
                         </div>
 
                         <div class="row">
@@ -57,7 +57,7 @@
 
                         <div class="form__group mb-3">
                             <label class="form__label form-label" for="regAddress">Địa chỉ</label>
-                            <input class="form__input form-control" type="text" id="regAddress" name="address" value="<?= htmlspecialchars($oldData['address'] ?? '') ?>" placeholder="Số nhà, tên đường, phường/xã..." required>
+                            <input class="form__input form-control" type="text" id="regAddress" name="address" value="<?= htmlspecialchars($old['address'] ?? '') ?>" placeholder="Số nhà, tên đường, phường/xã..." required>
                         </div>
 
                         <div class="form__group mb-3">
