@@ -161,7 +161,6 @@ final class ProductService extends BaseService {
 
     public function hide(array $input): array {
         $validationError = $this->validate($input, ['id' => 'required|numeric|larger:0']);
-
         if ($validationError) return $validationError;
 
         $data = $this->validatedData();
@@ -171,18 +170,17 @@ final class ProductService extends BaseService {
             $this->productModel->update($data['id'], ['status' => 'hidden']);
             $this->commit();
 
-            return $this->success('Ẩn sản phẩm thành công!');
+            return $this->success('Đã ẩn sản phẩm!');
         } catch (\Throwable $e) {
             $this->rollback();
 
             $this->logException($e);
-            return $this->fail('danger', 'Ẩn sản phẩm không thành công');
+            return $this->fail('danger', 'Có lỗi xảy ra, Vui lòng thử lại sau!');
         }
     }
 
     public function unhide(array $input): array {
         $validationError = $this->validate($input, ['id' => 'required|numeric|larger:0']);
-
         if ($validationError) return $validationError;
 
         $data = $this->validatedData();
@@ -192,12 +190,12 @@ final class ProductService extends BaseService {
             $this->productModel->update($data['id'], ['status' => 'selling']);
             $this->commit();
 
-            return $this->success('Cập nhật trạng thái thành công!');
+            return $this->success('Đã bỏ ẩn sản phẩm!');
         } catch (\Throwable $e) {
             $this->rollback();
 
             $this->logException($e);
-            return $this->fail('danger', 'Cập nhật trạng thái không thành công');
+            return $this->fail('danger', 'Có lỗi xảy ra, thử lại sau!');
         }
     }
 
