@@ -56,9 +56,8 @@ final class ProfileService extends BaseService {
         if (empty($updateData)) 
            return $this->fail('warning', 'Bạn chưa thay đổi thông tin nào!');
         
-        if (!empty($activeRules))
-            if ($this->validate($updateData, $activeRules))
-                return $this->fail('warning', $this->validator->getFirstError());
+        $validationError = $this->validate($updateData, $activeRules);
+        if ($validationError) return $validationError;
 
         try {
             $this->begin();
