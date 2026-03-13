@@ -43,8 +43,8 @@ $childCategories = $data['childCategories'] ?? [];
                 </div>
 
                 <div class="admin-toolbar__right">
-                    <button class="btn btn-outline-secondary admin-btn admin-btn--ghost admin-field__action" type="button" data-bs-toggle="modal" data-bs-target="#categoryModal">
-                        + Danh mục
+                    <button class="btn btn-outline-secondary admin-btn admin-btn--ghost admin-field__action btn-add-category" type="button" data-bs-toggle="modal" data-bs-target="#categoryModal">
+                        Danh mục
                     </button>
                     <button class="btn btn-primary admin-btn admin-btn--primary btn-add-product" type="button" data-bs-toggle="modal" data-bs-target="#productModal">
                         + Thêm sản phẩm
@@ -148,13 +148,10 @@ $childCategories = $data['childCategories'] ?? [];
                                                 data-album="<?= htmlspecialchars(json_encode($product['images'])) ?>">
                                                 <i class="fa-solid fa-pencil"></i>
                                             </button>
-                                            <!-- <button class="btn btn-sm btn-outline-success admin-btn" type="button">
-                                                <i class="fa-solid fa-eye"></i>
-                                            </button> -->
                                             <?php if (($product['status'] ?? '') === 'hidden'): ?>
                                                 <form class="d-inline" action="/admin/products/unhide" method="POST">
                                                     <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('admin_products')) ?>">
-                                                    <input type="hidden" name="id"  value="<?= htmlspecialchars((int)$product['id']) ?>">
+                                                    <input type="hidden" name="id" value="<?= htmlspecialchars((int)$product['id']) ?>">
                                                     <button class="btn btn-sm btn-outline-success admin-btn" type="submit">
                                                         <i class="fa-solid fa-eye"></i>
                                                     </button>
@@ -162,7 +159,7 @@ $childCategories = $data['childCategories'] ?? [];
                                             <?php else: ?>
                                                 <form class="d-inline" action="/admin/products/hide" method="POST">
                                                     <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('admin_products')) ?>">
-                                                    <input type="hidden" name="id"  value="<?= htmlspecialchars((int)$product['id']) ?>">
+                                                    <input type="hidden" name="id" value="<?= htmlspecialchars((int)$product['id']) ?>">
                                                     <button class="btn btn-sm btn-outline-secondary admin-btn" type="submit">
                                                         <i class="fa-solid fa-eye-slash"></i>
                                                     </button>
@@ -254,7 +251,7 @@ $childCategories = $data['childCategories'] ?? [];
                                     <div class="admin-form__field">
                                         <label class="admin-form__label" for="mPriceOld">Giá gốc</label>
                                         <div class="input-group">
-                                            <input name="price_original" id="mPriceOld" class="form-control admin-form__control" type="number" inputmode="numeric" placeholder="50000" min="50000" required />
+                                            <input name="price_original" id="mPriceOld" class="form-control admin-form__control" type="number" inputmode="numeric" placeholder="50000" min="50000" step="1000" required />
                                             <span class="input-group-text">đ</span>
                                         </div>
                                     </div>
@@ -264,7 +261,7 @@ $childCategories = $data['childCategories'] ?? [];
                                     <div class="admin-form__field">
                                         <label class="admin-form__label" for="mPriceSale">Giá bán</label>
                                         <div class="input-group">
-                                            <input name="price_sale" id="mPriceSale" class="form-control admin-form__control" type="number" inputmode="numeric" placeholder="50000" min="50000" required />
+                                            <input name="price_sale" id="mPriceSale" class="form-control admin-form__control" type="number" inputmode="numeric" placeholder="50000" min="50000" step="1000" required />
                                             <span class="input-group-text">đ</span>
                                         </div>
                                     </div>
@@ -363,13 +360,14 @@ $childCategories = $data['childCategories'] ?? [];
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content admin-modal__content">
             <div class="modal-header admin-modal__header">
-                <h5 class="modal-title admin-modal__title" id="categoryModalLabel">Thêm danh mục</h5>
+                <h5 class="modal-title admin-modal__title" id="categoryModalLabel"></h5>
                 <button type="button" class="btn-close admin-modal__close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
 
             <div class="modal-body admin-modal__body">
                 <form id="categoryForm" class="admin-form admin-category" action="/admin/categories/create" method="POST">
-                    <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('admin_categories_create')) ?>">
+                    <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('admin_categories')) ?>">
+                    <input type="hidden" name="id" id="categoryId">
                     <div class="row g-3">
                         <div class="col-12">
                             <div class="admin-form__field">
@@ -409,6 +407,50 @@ $childCategories = $data['childCategories'] ?? [];
                         </div>
                     </div>
                 </form>
+
+                <hr class="admin-divider" />
+
+                <div class="admin-category-list mt-4">
+                    <?php foreach ($parentCategories as $parent): ?>
+                        <div class="border rounded p-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <strong><?= htmlspecialchars($parent['name']) ?></strong>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-outline-warning admim-btn btn-edit-category"
+                                    data-id="<?= htmlspecialchars((int)$parent['id']) ?>"
+                                    data-name="<?= htmlspecialchars($parent['name']) ?>"
+                                    data-type="parent"
+                                    data-parent-id="">
+                                    <i class="fa-solid fa-pencil"></i>
+                                </button>
+                            </div>
+
+                            <?php if (!empty($childCategories[$parent['id']])): ?>
+                                <div class="ps-3">
+                                    <?php foreach ($childCategories[$parent['id']] as $child): ?>
+                                        <div class="d-flex justify-content-between align-items-center py-2 border-top">
+                                            <div> <?= htmlspecialchars($child['name']) ?> </div>
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-outline-warning btn-edit-category"
+                                                data-id="<?= htmlspecialchars((int)$child['id']) ?>"
+                                                data-name="<?= htmlspecialchars($child['name']) ?>"
+                                                data-type="child"
+                                                data-parent-id="<?= (int)$child['parent_id'] ?>">
+                                                <i class="fa-solid fa-pencil"></i>
+                                            </button>
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+
             </div>
             <div class="modal-footer admin-modal__footer">
                 <button type="button" class="btn btn-outline-secondary admin-btn admin-btn--ghost" data-bs-dismiss="modal">Đóng</button>
@@ -530,5 +572,66 @@ $childCategories = $data['childCategories'] ?? [];
                 resetProductForm();
             });
         }
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const addButton = document.querySelector(".btn-add-category");
+        const editButtons = document.querySelectorAll(".btn-edit-category");  
+        const categoryForm = document.getElementById("categoryForm");
+        const categoryId = document.getElementById("categoryId");
+        const categoryModalLabel = document.getElementById("categoryModalLabel");
+
+        const categoryParent = document.getElementById("catParent");
+        const categoryChild = document.getElementById("catChild");
+        const categoryName = document.getElementById("catName");
+        const categoryParentPick = document.getElementById("catParentPick");
+
+        function syncCategoryType() {
+            if (categoryParent.checked) {
+                categoryParentPick.value = "";
+                categoryParentPick.disabled = true;
+            } else { categoryParentPick.disabled = false; }
+        }
+
+        function resetCategoryForm() {
+            categoryForm.action = "/admin/categories/create";
+            categoryModalLabel.textContent = "Thêm danh mục";
+            categoryId.value = "";
+            categoryName.value = "";
+            categoryParent.checked = true;
+            categoryChild.checked = false;
+
+            syncCategoryType();
+        }
+
+        categoryParent.addEventListener("change", syncCategoryType);
+        categoryChild.addEventListener("change", syncCategoryType);
+
+        if (addButton) {
+            addButton.addEventListener("click", () => {
+                resetCategoryForm();
+            });
+        }
+
+        editButtons.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                categoryForm.action = "/admin/categories/update";
+                categoryModalLabel.textContent = "Sửa danh mục";
+
+                categoryId.value = btn.dataset.id || "";
+                categoryName.value = btn.dataset.name || "";
+
+                if (btn.dataset.type === "child") {
+                    categoryChild.checked = true;
+                    categoryParent.checked = false;
+                    categoryParentPick.value = btn.dataset.parentId || "";
+                } else {
+                    categoryParent.checked = true;
+                    categoryChild.checked = false;
+                }
+                
+                syncCategoryType();
+            });
+        });
     });
 </script>

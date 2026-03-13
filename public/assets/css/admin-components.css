@@ -364,3 +364,45 @@
     background-color: var(--admin-surface-2);
     aspect-ratio: 1 / 1;
 }
+
+/* Notification */
+.notification {
+    width: 360px;
+}
+
+.notification__alert {
+    font-weight: 500;
+    border-radius: 14px;
+    animation: notificationSlide 0.4s ease;
+}
+
+.notification__content {
+    font-size: 1.5rem;
+}
+
+.notification__alert--success {
+    border-left: 5px solid #198754;
+}
+
+.notification__alert--danger {
+    border-left: 5px solid #dc3545;
+}
+
+.notification__alert--warning {
+    border-left: 5px solid #ffc107;
+}
+
+.notification__alert--info {
+    border-left: 5px solid #0dcaf0;
+}
+
+@keyframes notificationSlide {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}

@@ -11,6 +11,22 @@ final class Category {
     }
 
     /**
+     * ! - Tim danh muc bang id
+     */
+    public function findById(int $id): ?array {
+        $stmt = $this->pdo->prepare('
+            SELECT *
+            FROM categories
+            WHERE id = :id
+            LIMIT 1
+        ');
+
+        $stmt->execute(['id' => $id]);
+
+        return $stmt->fetch() ?: null;
+    }
+
+    /**
      * ! - Lay tat ca danh muc
      */
     public function getCategories(): array {
@@ -70,5 +86,36 @@ final class Category {
             'slug'      => $data['slug'],
             'is_active' => $data['is_active'],
         ]);
+    }
+
+    public function update(int $id, array $data): bool {
+        $stmt = $this->pdo->prepare('
+            UPDATE categories
+            SET 
+                parent_id = :parent_id,
+                name = :name,
+                slug = :slug,
+                updated_at = now()
+            WHERE id = :id
+        ');
+
+        return $stmt->execute([
+            'id'        => $id,
+            'parent_id' => $data['parent_id'],
+            'name'      => $data['name'],
+            'slug'      => $data['slug'],
+        ]);
+    }
+
+    public function hasChildren(int $id): bool {
+        $stmt = $this->pdo->prepare('
+            SELECT COUNT(*)
+            FROM categories
+            WHERE parent_id = :parent_id
+        ');
+
+        $stmt->execute(['parent_id' => $id]);
+
+        return $stmt->fetchColumn() > 0;
     }
 }

@@ -89,7 +89,7 @@ final class ProfileService extends BaseService {
         try {
             $this->begin();
             $this->userModel->update($profile['id'], ['avatar' => $upload['path']]);
-            $this->pdo->commit();
+            $this->commit();
 
             FileUploader::remove($profile['avatar'] ?? '');
             return $this->success('Cập nhật ảnh thành công!', ['avatar' => $upload['path']]);

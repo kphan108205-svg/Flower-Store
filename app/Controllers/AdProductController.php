@@ -5,7 +5,6 @@ use App\Core\BaseController;
 use App\Core\View;
 use App\Services\ProductService;
 use App\Services\CategoryService;
-use Google\Service\ShoppingContent\Resource\Pos;
 
 final class AdProductController extends BaseController {
     private ProductService $productService;

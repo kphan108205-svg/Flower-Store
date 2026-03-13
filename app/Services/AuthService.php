@@ -122,7 +122,7 @@ final class AuthService extends BaseService {
     }
 
     public function googleRegisterAuthUrl(): string {
-        $client = $this->googleClient($_ENV['GOOGLE_REDIRECT_REGISTER_URI'] ?? '');
+        $client = $this->googleClient($_ENV['GOOGLE_REDIRECT_REGISTER_URI']);
 
         $state = bin2hex(random_bytes(16));
 
@@ -143,7 +143,7 @@ final class AuthService extends BaseService {
         if ($error !== '' || $state === '' || $savedState === '' || !hash_equals($savedState, $state) || $code === '')
             return $this->failGoogle('danger', 'Đăng ký thất bại, vui lòng thử lại sau!');
 
-        $client = $this->googleClient($_ENV['GOOGLE_REDIRECT_REGISTER_URI'] ?? '');
+        $client = $this->googleClient($_ENV['GOOGLE_REDIRECT_REGISTER_URI']);
         $token = $client->fetchAccessTokenWithAuthCode($code);
 
         if (!is_array($token) || isset($token['error']))

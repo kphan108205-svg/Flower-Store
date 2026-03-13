@@ -82,7 +82,7 @@ final class ProductService extends BaseService {
 
     public function update(array $input, array $files): array {
         $validationError = $this->validate($input, [
-            'id'      => 'required|numeric|larger:0',
+            'id'              => 'required|numeric|larger:0',
             'name'            => 'required',
             'category_id'     => 'required|numeric|larger:0',
             'price_original'  => 'required|numeric|larger:0',
@@ -106,7 +106,7 @@ final class ProductService extends BaseService {
         $uploadedPaths = [];
 
         foreach ($data as $key => $value) {
-            if ((string)($oldData[$key]) !== (string)$value)
+            if ((string)($oldData[$key] ?? '') !== (string)$value)
                 $updateData[$key] = $value;
         }
 

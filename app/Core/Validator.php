@@ -8,7 +8,7 @@ final class Validator {
     public function validate(array $data, array $rules): bool {
         foreach ($rules as $field => $ruleString) {
             $value = $data[$field] ?? '';
-            $cleanValue = trim((string)($value ?? ''));
+            $cleanValue = trim((string)($value));
 
             $this->validatedData[$field] = $cleanValue;
 

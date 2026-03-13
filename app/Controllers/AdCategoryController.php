@@ -13,11 +13,20 @@ final class AdCategoryController extends BaseController {
     }
 
     public function create(): void {
-        if (!$this->verifyCsrf('admin_categories_create', $_POST['_csrf'] ?? ''))
+        if (!$this->verifyCsrf('admin_categories', $_POST['_csrf'] ?? ''))
             $this->redirect('/admin/products');
 
         $result = $this->categoryService->create($_POST);
 
         $this->flashAndRedirect($result['notification'], '/admin/products');
-    }   
+    }
+
+    public function update(): void {
+        if (!$this->verifyCsrf('admin_categories', $_POST['_csrf'] ?? ''))
+            $this->redirect('/admin/products');
+
+        $result = $this->categoryService->update($_POST);
+
+        $this->flashAndRedirect($result['notification'], '/admin/products');
+    }
 }
