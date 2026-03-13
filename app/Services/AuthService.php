@@ -1,65 +1,53 @@
 <?php
 namespace App\Services;
 
-use App\Core\Database;
-use App\Core\Validator;
-use App\Core\Response;
+use App\Core\BaseService;
 use App\Models\User;
-use Google_Service_Oauth2;
 use Google_Client;
-use PDO;
+use Google_Service_Oauth2;
 
-final class AuthService {
-    private PDO $pdo;
-    private Validator $validator;
+final class AuthService extends BaseService {
     private User $userModel;
 
     public function __construct() {
-        $this->pdo = Database::pdo();
+        parent::__construct();
         $this->userModel = new User($this->pdo);
-        $this->validator = new Validator();
     }
     
     public function register(array $input): array {
-        $rules = [
+        $validationError = $this->validate($input, [
             'fullname'          => 'required',
             'phone'             => 'required|phone',
             'email'             => 'required|email',
             'password'          => 'required|min:6|max:20',
             'password_confirm'  => 'required|matches:password',
             'address'           => 'required',
-        ];
+        ]);
 
-        if (!$this->validator->validate($input, $rules))
-            return Response::fail('warning', $this->validator->getFirstError(), $this->validator->getData());
+        if ($validationError) return $validationError;
 
-        $data = $this->validator->getData();
-        $fullname = $data['fullname']; 
-        $email    = $data['email'];
-        $phone    = $data['phone'];
-        $password = $data['password'];
-        $address  = $data['address'];
+        $data = $this->validatedData();
 
         try {
-            $this->pdo->beginTransaction();
+            $this->begin();
 
-            if ($this->userModel->findByPhone($phone)) {
-                $this->pdo->rollBack();
-                return Response::fail('warning', 'Số điện thoại đã được sử dụng!', $this->validator->getData());
+            if ($this->userModel->findByPhone($data['phone'])) {
+                $this->rollBack();
+                return $this->fail('warning', 'Số điện thoại đã được sử dụng!', $data);
             }
 
-            if ($this->userModel->findByEmail($email)) {
-                $this->pdo->rollBack();
-                return Response::fail('warning', 'Email đã được sử dụng!', $this->validator->getData());
+            if ($this->userModel->findByEmail($data['email'])) {
+                $this->rollBack();
+                return $this->fail('warning', 'Email đã được sử dụng!', $data);
             }
 
-            $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+            $passwordHash = password_hash($data['password'], PASSWORD_DEFAULT);
 
             $userId = $this->userModel->create([
-                'fullname'        => $fullname,
-                'email'           => $email,
-                'phone'           => $phone,
-                'address'         => $address,
+                'fullname'        => $data['fullname'],
+                'email'           => $data['email'],
+                'phone'           => $data['phone'],
+                'address'         => $data['address'],
                 'avatar'          => '',
                 'password_hash'   => $passwordHash,
                 'role'            => 'customer',
@@ -67,37 +55,33 @@ final class AuthService {
                 'is_password_set' => 1,
             ]);
 
-            $this->pdo->commit();
+            $this->commit();
 
-            return Response::success('Đăng ký tài khoản thành công!', ['user_id' => $userId]);
+            return $this->success('Đăng ký tài khoản thành công!', ['user_id' => $userId]);
 
         } catch (\Throwable $e) {
-            if ($this->pdo->inTransaction())
-                $this->pdo->rollBack();
+            $this->rollBack();
 
-            \App\Core\AppLogger::instance()->error($e);
-            return Response::fail('danger', 'Không thể tạo tài khoản lúc này. Vui lòng thử lại!', $this->validator->getData());
+            $this->logException($e);
+            return $this->fail('danger', 'Không thể tạo tài khoản lúc này. Vui lòng thử lại!', $data);
         }
     }
 
     public function login(array $input): array {
-        $rules = [
+        $validationError = $this->validate($input, [
             'email' => 'required|email',
             'password' => 'required|min:6|max:20',
-        ];
+        ]);
 
-        if (!$this->validator->validate($input, $rules))
-            return Response::fail('warning', $this->validator->getFirstError(), $this->validator->getData());
+        if ($validationError) return $validationError;
 
-        $data = $this->validator->getData();
-        $email = $data['email'];
-        $password = $data['password'];
+        $data = $this->validatedData();
 
-        $user = $this->userModel->findByEmail($email); 
+        $user = $this->userModel->findByEmail($data['email']); 
         $hash = $user['password_hash'] ?? '';
 
-        if (!$user || !password_verify($password, $hash))
-            return Response::fail('warning', 'Email hoặc mật khẩu không chính xác!', $this->validator->getData());
+        if (!$user || !password_verify($data['password'], $hash))
+            return $this->fail('warning', 'Email hoặc mật khẩu không chính xác!', $data);
 
         session_regenerate_id(true);
         $_SESSION['auth'] = [
@@ -107,12 +91,12 @@ final class AuthService {
             'role'      => $user['role'],
         ];
 
-        return Response::success('Đăng nhập thành công!', ['user_id' => $user['id']]);
+        return $this->success('Đăng nhập thành công!', ['user_id' => $user['id']]);
     }
     
     public function logout(): array {
         unset($_SESSION['auth']);
-        return Response::success('Đăng xuất thành công!');
+        return $this->success('Đăng xuất thành công!');
     }
 
     private function googleClient(string $redirect): Google_Client {
@@ -187,7 +171,7 @@ final class AuthService {
             return $this->failGoogle('warning', 'Email không tồn tại. Vui lòng sử dụng email khác!');
 
         try {
-            $this->pdo->beginTransaction();
+            $this->begin();
 
             if ($this->userModel->findByEmail($email))
                 return $this->failGoogle('warning', 'Email này đã được sử dụng, vui lòng đăng nhập!');
@@ -204,7 +188,7 @@ final class AuthService {
                 'is_password_set' => 0,
             ]);
 
-            $this->pdo->commit();
+            $this->commit();
 
             return [
                 'check' => true,
@@ -215,10 +199,9 @@ final class AuthService {
                 'user_id' => $userId,
             ];
         } catch (\Throwable $e) {
-            if ($this->pdo->inTransaction())
-                $this->pdo->rollBack();
+            $this->rollBack();
 
-            \App\Core\AppLogger::instance()->error($e);
+            $this->logException($e);
             return $this->failGoogle('danger', 'Đăng ký tài khoản thất bại!');
         }
     }

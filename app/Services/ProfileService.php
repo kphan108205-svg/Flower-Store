@@ -40,7 +40,7 @@ final class ProfileService extends BaseService {
 
         foreach ($rules as $field => $rule) {
             $oldValue = (string)($profile[$field] ?? '');
-            $newValue = isset($input[$field]) ? $input[$field] : '';
+            $newValue = isset($input[$field]) ? trim($input[$field]) : '';
 
             if ($oldValue !== $newValue) {
                 if ($oldValue !== '' && $newValue === '')
@@ -56,8 +56,9 @@ final class ProfileService extends BaseService {
         if (empty($updateData)) 
            return $this->fail('warning', 'Bạn chưa thay đổi thông tin nào!');
         
-        if (!empty($activeRules) && !$this->validator->validate($updateData, $activeRules))
-            return $this->fail('warning', $this->validator->getFirstError());
+        if (!empty($activeRules))
+            if ($this->validate($updateData, $activeRules))
+                return $this->fail('warning', $this->validator->getFirstError());
 
         try {
             $this->begin();

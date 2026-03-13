@@ -14,7 +14,7 @@ abstract class BaseService {
 
     protected function validate(array $input, array $rules): ?array {
         if (!$this->validator->validate($input, $rules))
-            return $this->fail('warning', $this->validator->getFirstError());
+            return $this->fail('warning', $this->validator->getFirstError(), $this->validator->getData());
 
         return null;
     }
@@ -72,7 +72,7 @@ abstract class BaseService {
         return Response::success($message, $data);
     }
     
-    protected function fail(string $type, string $message): array {
-        return Response::fail($type, $message);
+    protected function fail(string $type, string $message, array $data = []): array {
+        return Response::fail($type, $message, $data);
     }
 }
