@@ -5,6 +5,7 @@ use App\Core\BaseController;
 use App\Core\View;
 use App\Services\ProductService;
 use App\Services\CategoryService;
+use JasonGrimes\Paginator;
 
 final class AdProductController extends BaseController {
     private ProductService $productService;
@@ -17,10 +18,23 @@ final class AdProductController extends BaseController {
     }
 
     public function showProducts(): void {
+        $currentPage = max(1, (int)($_GET['page'] ?? 1));
+        $itemsPerPage = 10;
+
+        $result = $this->productService->getPaginatedProducts($currentPage, $itemsPerPage);
+
+        $urlPattern = '/admin/products?page=(:num)';
+        $paginator = new Paginator(
+            $result['totalItems'],
+            $result['itemsPerPage'],
+            $result['currentPage'],
+            $urlPattern
+        );
         View::renderLayout(
             'pages.admin.product',
             [
-                'products'         => $this->productService->getProducts(),
+                'products'         => $result['products'],
+                'paginator'        => $paginator,
                 'parentCategories' => $this->categoryService->getParentCategories(),
                 'childCategories'  => $this->categoryService->getChildCategoriesGrouped(),
             ],

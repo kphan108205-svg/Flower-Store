@@ -2,6 +2,7 @@
 $products = $data['products'] ?? [];
 $parentCategories = $data['parentCategories'] ?? [];
 $childCategories = $data['childCategories'] ?? [];
+$paginator = $data['paginator'] ?? null;
 
 $openModal = $_SESSION['open_modal'] ?? '';
 unset($_SESSION['open_modal']);
@@ -176,17 +177,9 @@ unset($_SESSION['open_modal']);
                     </table>
                 </div>
 
-                <?php if (!empty($products)): ?>
-                    <div class="admin-pagination">
-                        <nav class="admin-pagination__nav">
-                            <ul class="pagination mb-0">
-                                <li class="page-item disabled"><a class="page-link" href="#">Trước</a></li>
-                                <li class="page-item active"><a class="page-link" href="#">1</a></li>
-                                <li class="page-item"><a class="page-link" href="#">2</a></li>
-                                <li class="page-item"><a class="page-link" href="#">3</a></li>
-                                <li class="page-item"><a class="page-link" href="#">Sau</a></li>
-                            </ul>
-                        </nav>
+                <?php if (!empty($products) && $paginator): ?>
+                    <div class="admin-pagination-wrap">
+                        <?= $paginator ?>
                     </div>
                 <?php endif; ?>
             </div>

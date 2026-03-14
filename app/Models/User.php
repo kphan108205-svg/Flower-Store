@@ -10,9 +10,6 @@ final class User {
         $this->pdo = $pdo;
     }
 
-    /**
-     * ! - Tim user theo email
-     */
     public function findByEmail(string $email): ?array {
         $stmt = $this->pdo->prepare('
             SELECT *
@@ -26,9 +23,6 @@ final class User {
         return $stmt->fetch() ?: null;
     }
 
-    /**
-     * ! - Tim user theo so dien thoai
-     */
     public function findByPhone(string $phone): ?array {
         $stmt = $this->pdo->prepare('
             SELECT *
@@ -42,9 +36,6 @@ final class User {
         return $stmt->fetch() ?: null;
     }
 
-    /**
-     * ! - Tim user theo id
-     */
     public function findById (int $id): ?array {
         $stmt = $this->pdo->prepare('
             SELECT *
@@ -58,29 +49,30 @@ final class User {
         return $stmt->fetch() ?: null;
     }
 
-    /**
-     * ! - Lay tat ca user
-     */
-    public function getAllUsers(array $filters = []): array {
+    public function getAllUsers(array $filters = [], int $limit = 10, int $offset = 0): array {
         $sql =
             'SELECT
-                id,
-                full_name,
-                email,
-                phone,
-                address,
-                avatar,
-                role,
-                is_active,
-                created_at,
-                updated_at
-            FROM users
-            WHERE 1=1';
+            id,
+            full_name,
+            email,
+            phone,
+            address,
+            avatar,
+            role,
+            is_active,
+            created_at,
+            updated_at
+        FROM users
+        WHERE 1=1';
 
         $params = [];
 
         if (($filters['keyword'] ?? '') !== '') {
-            $sql .= " AND ( full_name LIKE :keyword_full_name OR email LIKE :keyword_email OR phone LIKE :keyword_phone)";
+            $sql .= " AND (
+                    full_name LIKE :keyword_full_name
+                    OR email LIKE :keyword_email
+                    OR phone LIKE :keyword_phone
+                )";
 
             $keyword = '%' . $filters['keyword'] . '%';
             $params['keyword_full_name'] = $keyword;
@@ -98,17 +90,22 @@ final class User {
             $params['is_active'] = (int)$filters['status'];
         }
 
-        $sql .= ' ORDER BY id DESC';
+        $sql .= ' ORDER BY id DESC LIMIT :limit OFFSET :offset';
 
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute($params);
 
-        return $stmt->fetchAll();
+        foreach ($params as $key => $value) {
+            $stmt->bindValue(':' . $key, $value);
+        }
+
+        $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, \PDO::PARAM_INT);
+
+        $stmt->execute();
+
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
-    /**
-     * ! - Tao user moi
-     */
     public function create(array $data): int {
         $stmt = $this->pdo->prepare('
             INSERT INTO users (full_name, email, phone, address, avatar, password_hash, role, is_active, is_password_set, created_at, updated_at)
@@ -130,9 +127,6 @@ final class User {
         return (int) $this->pdo->lastinsertid();
     }
 
-    /**
-     * ! - Cap nhat thong tin user (profile) 
-     */
     public function update(int $id, array $data): bool {
         $fields = [];
         foreach ($data as $key => $value)
@@ -159,5 +153,43 @@ final class User {
             'id'        => $id,
             'is_active' => $isActive,
         ]);
+    }
+
+    public function countUsers(array $filters = []): int {
+        $sql = '
+            SELECT COUNT(*)
+            FROM users
+            WHERE 1=1
+        ';
+
+        $params = [];
+
+        if (($filters['keyword'] ?? '') !== '') {
+            $sql .= " AND (
+                        full_name LIKE :keyword_full_name
+                        OR email LIKE :keyword_email
+                        OR phone LIKE :keyword_phone
+                    )";
+
+            $keyword = '%' . $filters['keyword'] . '%';
+            $params['keyword_full_name'] = $keyword;
+            $params['keyword_email'] = $keyword;
+            $params['keyword_phone'] = $keyword;
+        }
+
+        if (($filters['role'] ?? '') !== '') {
+            $sql .= ' AND role = :role';
+            $params['role'] = $filters['role'];
+        }
+
+        if (($filters['status'] ?? '') !== '') {
+            $sql .= ' AND is_active = :is_active';
+            $params['is_active'] = (int)$filters['status'];
+        }
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+
+        return (int)$stmt->fetchColumn();
     }
 }

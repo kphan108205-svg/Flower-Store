@@ -183,10 +183,52 @@
 }
 
 /* Pagination */
-.admin-pagination {
+.admin-pagination-wrap {
+    margin-top: 24px;
     display: flex;
-    justify-content: flex-end;
-    margin-top: 14px;
+    justify-content: center;
+}
+
+.admin-pagination-wrap .pagination {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-pagination-wrap .pagination li {
+    margin: 0;
+    padding: 0;
+}
+
+.admin-pagination-wrap .pagination li a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 14px;
+    border-radius: 10px;
+    color: #334155;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.admin-pagination-wrap .pagination li a:hover {
+    border: 1px solid var(--admin-primary);
+}
+
+.admin-pagination-wrap .pagination li.active a {
+    background: var(--admin-primary);
+    color: #ffffff;
+}
+
+.admin-pagination-wrap .pagination li:first-child a,
+.admin-pagination-wrap .pagination li:last-child a {
+    padding: 0 16px;
 }
 
 /* Thumbnail / Product meta */

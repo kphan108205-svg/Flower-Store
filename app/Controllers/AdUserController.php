@@ -4,6 +4,7 @@ namespace App\Controllers;
 use App\Core\BaseController;
 use App\Core\View;
 use App\Services\UserService;
+use JasonGrimes\Paginator;
 
 final class AdUserController extends BaseController {
     private UserService $userService;
@@ -16,11 +17,38 @@ final class AdUserController extends BaseController {
     public function showUsers(): void {
         $filters = $this->getUserFilters();
 
+        $currentPage = max(1, (int)($_GET['page'] ?? 1));
+        $itemsPerPage = 10;
+
+        $result = $this->userService->getPaginatedUsers($filters, $currentPage, $itemsPerPage);
+
+        $urlPattern = '/admin/users?page=(:num)';
+
+        if ($filters['keyword'] !== '') {
+            $urlPattern .= '&keyword=' . urlencode($filters['keyword']);
+        }
+
+        if ($filters['role'] !== '') {
+            $urlPattern .= '&role=' . urlencode($filters['role']);
+        }
+
+        if ($filters['status'] !== '') {
+            $urlPattern .= '&status=' . urlencode($filters['status']);
+        }
+
+        $paginator = new Paginator(
+            $result['totalItems'],
+            $result['itemsPerPage'],
+            $result['currentPage'],
+            $urlPattern
+        );
+
         View::renderLayout(
             'pages.admin.user',
             [
-                'users' => $this->userService->getAllUsers($filters),
-                'filters' => $filters,
+                'users'     => $result['users'],
+                'filters'   => $filters,
+                'paginator' => $paginator,
             ],
             'layouts.admin.main',
             [

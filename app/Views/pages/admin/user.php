@@ -1,6 +1,7 @@
 <?php
 $users = $data['users'] ?? [];
 $filters = $data['filters'] ?? [];
+$paginator = $data['paginator'] ?? null;
 ?>
 <div class="container-fluid">
     <section class="admin-section">
@@ -126,17 +127,11 @@ $filters = $data['filters'] ?? [];
                     </table>
                 </div>
 
-                <div class="admin-pagination">
-                    <nav class="admin-pagination__nav">
-                        <ul class="pagination mb-0">
-                            <li class="page-item disabled"><a class="page-link" href="#">Trước</a></li>
-                            <li class="page-item active"><a class="page-link" href="#">1</a></li>
-                            <li class="page-item"><a class="page-link" href="#">2</a></li>
-                            <li class="page-item"><a class="page-link" href="#">3</a></li>
-                            <li class="page-item"><a class="page-link" href="#">Sau</a></li>
-                        </ul>
-                    </nav>
-                </div>
+                <?php if (!empty($users) && !empty($paginator)): ?>
+                    <div class="admin-pagination-wrap">
+                        <?= $paginator ?>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
     </section>

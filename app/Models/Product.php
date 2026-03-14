@@ -10,9 +10,6 @@ final class Product {
         $this->pdo = $pdo;
     }
 
-    /**
-     * ! - Tim san pham bang id
-     */
     public function findById(int $id): ?array {
         $stmt = $this->pdo->prepare('
             SELECT *
@@ -26,33 +23,31 @@ final class Product {
         return $stmt->fetch() ?: null;
     }
 
-    /**
-     * ! - Lay tat ca san pham kem danh muc va anh san pham
-     */
-    public function getProducts(): array {
+    public function getProductsPaginated(int $limit = 10, int $offset = 0): array {
         $stmt = $this->pdo->prepare("
-            SELECT 
-                p.*,
-                c.name AS category_name,
-                c.parent_id,
+        SELECT 
+            p.*,
+            c.name AS category_name,
+            c.parent_id,
             GROUP_CONCAT(pi.image_path ORDER BY pi.sort_order ASC, pi.id ASC SEPARATOR '||') AS album_images
-            FROM products p
-            LEFT JOIN categories c 
-                ON p.category_id = c.id
-            LEFT JOIN product_images pi 
-                ON p.id = pi.product_id
-            GROUP BY p.id
-            ORDER BY p.created_at DESC
-        ");
+        FROM products p
+        LEFT JOIN categories c 
+            ON p.category_id = c.id
+        LEFT JOIN product_images pi 
+            ON p.id = pi.product_id
+        GROUP BY p.id
+        ORDER BY p.created_at DESC
+        LIMIT :limit OFFSET :offset
+    ");
+
+        $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, \PDO::PARAM_INT);
 
         $stmt->execute();
 
         return $stmt->fetchAll();
     }
 
-    /**
-     * ! - Them san pham moi
-     */
     public function create(array $data): int {
         $stmt = $this->pdo->prepare('
             INSERT INTO products (
@@ -82,9 +77,6 @@ final class Product {
         return (int) $this->pdo->lastInsertId();
     }
 
-    /**
-     * ! - Cap nhat san pham
-     */
     public function update(int $id, array $data): bool {
         if (empty($data)) {
             return true;
@@ -101,10 +93,10 @@ final class Product {
         $fields[] = "updated_at = NOW()";
 
         $sql = "
-        UPDATE products
-        SET " . implode(', ', $fields) . "
-        WHERE id = :id
-    ";
+            UPDATE products
+            SET " . implode(', ', $fields) . "
+            WHERE id = :id
+        ";
 
         $params['id'] = $id;
 
@@ -113,9 +105,6 @@ final class Product {
         return $stmt->execute($params);
     }
 
-    /**
-     * ! - Lay anh san pham bang id
-     */
     public function getImagesByProductId(int $id): array {
         $stmt = $this->pdo->prepare('
             SELECT image_path
@@ -128,9 +117,6 @@ final class Product {
         return $stmt->fetchAll();
     }
 
-    /**
-     * ! - Them anh san pham vao product_images
-     */
     public function addImage(array $data): bool {
         $stmt = $this->pdo->prepare('
             INSERT INTO product_images (product_id, image_path, sort_order, created_at) 
@@ -144,9 +130,6 @@ final class Product {
         ]);
     }
 
-    /**
-     * ! - Xoa anh san pham bang id
-     */
     public function deleteImagesByProductId(int $id) : bool {
         $stmt = $this->pdo->prepare('
             DELETE FROM product_images
@@ -154,5 +137,16 @@ final class Product {
         ');
 
         return $stmt->execute(['product_id' => $id]);
+    }
+
+    public function countProducts(): int {
+        $stmt = $this->pdo->prepare("
+            SELECT COUNT(*) 
+            FROM products
+        ");
+
+        $stmt->execute();
+
+        return (int)$stmt->fetchColumn();
     }
 }

@@ -59,4 +59,19 @@ final class UserService extends BaseService {
     public function getAllUsers(array $filters = []): array {
         return $this->userModel->getAllUsers($filters);
     }
+
+    public function getPaginatedUsers(array $filters = [], int $page = 1, int $limit = 10): array {
+        $page = max(1, $page);
+        $offset = ($page - 1) * $limit;
+
+        $totalItems = $this->userModel->countUsers($filters);
+        $users = $this->userModel->getAllUsers($filters, $limit, $offset);
+
+        return [
+            'users'        => $users,
+            'totalItems'   => $totalItems,
+            'currentPage'  => $page,
+            'itemsPerPage' => $limit,
+        ];
+    }
 }

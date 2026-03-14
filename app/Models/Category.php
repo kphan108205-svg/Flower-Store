@@ -10,9 +10,6 @@ final class Category {
         $this->pdo = $pdo;
     }
 
-    /**
-     * ! - Tim danh muc bang id
-     */
     public function findById(int $id): ?array {
         $stmt = $this->pdo->prepare('
             SELECT *
@@ -26,9 +23,6 @@ final class Category {
         return $stmt->fetch() ?: null;
     }
 
-    /**
-     * ! - Lay tat ca danh muc
-     */
     public function getCategories(): array {
         $stmt = $this->pdo->prepare('
             SELECT *
@@ -42,9 +36,6 @@ final class Category {
         return $stmt->fetchAll();
     }
 
-    /**
-     * ! - Lay tat ca danh muc cha
-     */
     public function getParentCategories(): array {
         $stmt = $this->pdo->prepare('
             SELECT id, name, slug, is_active
@@ -58,9 +49,6 @@ final class Category {
         return $stmt->fetchAll();
     }
 
-    /**
-     * ! - Lay tat ca danh muc con
-     */
     public function getChildCategories(): array {
         $stmt = $this->pdo->prepare('
             SELECT id, name, slug, parent_id, is_active

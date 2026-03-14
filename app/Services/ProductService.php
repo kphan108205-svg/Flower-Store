@@ -226,14 +226,26 @@ final class ProductService extends BaseService {
         }
     }
 
-    public function getProducts(): array {
-        $products = $this->productModel->getProducts();
+    public function getPaginatedProducts(int $page = 1, int $limit = 10): array {
+        $page = max(1, $page);
+        $offset = ($page - 1) * $limit;
+
+        $totalItems = $this->productModel->countProducts();
+        $products = $this->productModel->getProductsPaginated($limit, $offset);
 
         foreach ($products as &$product) {
-            $product['images'] = !empty($product['album_images']) ? explode('||', $product['album_images']) : [];
+            $product['images'] = !empty($product['album_images'])
+                ? explode('||', $product['album_images'])
+                : [];
+
             unset($product['album_images']);
         }
 
-        return $products;
+        return [
+            'products'     => $products,
+            'totalItems'   => $totalItems,
+            'currentPage'  => $page,
+            'itemsPerPage' => $limit,
+        ];
     }
 }
