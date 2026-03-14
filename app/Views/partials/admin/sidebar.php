@@ -35,11 +35,11 @@
                     </span>
                     <span class="admin-sidebar__item-text">Đơn hàng</span>
                 </a>
-                <a class="admin-sidebar__item" href="admin-users.html">
+                <a class="admin-sidebar__item" href="/admin/users">
                     <span class="admin-sidebar__item-icon">
                         <i class="fa-solid fa-user"></i>
                     </span>
-                    <span class="admin-sidebar__item-text">Người dùng</span>
+                    <span class="admin-sidebar__item-text">Tài khoản</span>
                 </a>
                 <a class="admin-sidebar__item" href="admin-comments.html">
                     <span class="admin-sidebar__item-icon">

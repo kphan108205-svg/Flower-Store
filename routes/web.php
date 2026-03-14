@@ -6,7 +6,9 @@ use App\Controllers\ProfileController;
 use App\Controllers\AdDashboardController;
 use App\Controllers\AdProductController;
 use App\Controllers\AdCategoryController;
+use App\Controllers\AdUserController;
 
+// User
 $router->get('/', [HomeController::class, 'index']);
 $router->get('/register', [AuthController::class, 'showRegister']);
 $router->post('/register', [AuthController::class, 'register']);
@@ -17,11 +19,13 @@ $router->get('/register/google', [AuthController::class, 'googleRegisterRedirect
 $router->get('/register/google/callback', [AuthController::class, 'googleRegisterCallback']);
 $router->get('/login/google', [AuthController::class, 'googleLoginRedirect']);
 $router->get('/login/google/callback', [AuthController::class, 'googleLoginCallback']);
+
 $router->get('/profile', [ProfileController::class, 'showProfile']);
 $router->post('/profile', [ProfileController::class, 'updateProfile']);
 $router->post('/profile/update-avatar', [ProfileController::class, 'updateAvatar']);
 $router->post('/profile/change-password', [ProfileController::class, 'updatePassword']);
 
+// Admin
 $router->get('/admin/dashboard', [AdDashboardController::class, 'index']);
 $router->get('/admin/products', [AdProductController::class, 'showProducts']);
 $router->post('/admin/products/create', [AdProductController::class, 'create']);
@@ -33,3 +37,8 @@ $router->post('/admin/categories/create', [AdCategoryController::class, 'create'
 $router->post('/admin/categories/update', [AdCategoryController::class, 'update']);
 $router->post('/admin/categories/hide', [AdCategoryController::class, 'hide']);
 $router->post('/admin/categories/unhide', [AdCategoryController::class, 'unhide']);
+
+$router->get('/admin/users', [AdUserController::class, 'showUsers']);
+// $router->post('/admin/users', [AdUserController::class, 'showUsers']);
+// $router->post('/admin/users', [AdUserController::class, 'showUsers']);
+// $router->post('/admin/users', [AdUserController::class, 'showUsers']);

@@ -107,7 +107,7 @@ unset($_SESSION['open_modal']);
                                         <td><?= number_format((float)$product['price_sale'] ?? 0, 0, ',', '.') ?>đ</td>
                                         <td>
                                             <span class="admin-badge admin-badge--info">
-                                                <?= (int)$product['stock_qty'] ?? 0 ?>
+                                                <?= (int)($product['stock_qty'] ?? 0) ?>
                                             </span>
                                         </td>
                                         <td>

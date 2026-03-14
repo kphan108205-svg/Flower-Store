@@ -13,7 +13,7 @@ final class AdProductController extends BaseController {
     public function __construct() {
         $this->productService = new ProductService();
         $this->categoryService = new CategoryService();
-        $this->requireAdmin('/');
+        $this->requireAdmin();
     }
 
     public function showProducts(): void {

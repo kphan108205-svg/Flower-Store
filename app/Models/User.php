@@ -59,6 +59,31 @@ final class User {
     }
 
     /**
+     * ! - Lay tat ca user
+     */
+    public function getAllUsers(): array {
+        $stmt = $this->pdo->prepare('
+            SELECT
+                id,
+                full_name,
+                email,
+                phone,
+                address,
+                avatar,
+                role,
+                is_active,
+                created_at,
+                updated_at
+            FROM users
+            ORDER BY id DESC
+        ');
+    
+        $stmt->execute();
+
+        return $stmt->fetchAll();
+    }
+
+    /**
      * ! - Tao user moi
      */
     public function create(array $data): int {
