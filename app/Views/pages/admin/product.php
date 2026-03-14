@@ -137,15 +137,15 @@ unset($_SESSION['open_modal']);
                                                 type="button"
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#productModal"
-                                                data-id="<?= htmlspecialchars((int)$product['id']) ?>"
+                                                data-id="<?= (int)($product['id']) ?>"
                                                 data-name="<?= htmlspecialchars($product['name']) ?>"
-                                                data-parent-id="<?= htmlspecialchars((int)$product['parent_id']) ?>"
-                                                data-category-id="<?= htmlspecialchars((int)$product['category_id']) ?>"
-                                                data-price-original="<?= htmlspecialchars($product['price_original']) ?>"
-                                                data-price-sale="<?= htmlspecialchars((float)$product['price_sale']) ?>"
+                                                data-parent-id="<?= (int)($product['parent_id']) ?>"
+                                                data-category-id="<?= (int)($product['category_id']) ?>"
+                                                data-price-original="<?= (float)($product['price_original']) ?>"
+                                                data-price-sale="<?= (float)($product['price_sale']) ?>"
                                                 data-status="<?= htmlspecialchars($product['status']) ?>"
-                                                data-stock="<?= htmlspecialchars($product['stock_qty']) ?>"
-                                                data-featured="<?= htmlspecialchars($product['is_featured']) ?>"
+                                                data-stock="<?= (int)($product['stock_qty']) ?>"
+                                                data-featured="<?= (int)($product['is_featured']) ?>"
                                                 data-desc="<?= htmlspecialchars($product['description']) ?>"
                                                 data-thumbnail="<?= htmlspecialchars($product['thumbnail']) ?>"
                                                 data-album="<?= htmlspecialchars(json_encode($product['images'])) ?>">
@@ -154,7 +154,7 @@ unset($_SESSION['open_modal']);
                                             <?php if (($product['status'] ?? '') === 'hidden'): ?>
                                                 <form class="d-inline" action="/admin/products/unhide" method="POST">
                                                     <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('admin_products')) ?>">
-                                                    <input type="hidden" name="id" value="<?= htmlspecialchars((int)$product['id']) ?>">
+                                                    <input type="hidden" name="id" value="<?= (int)$product['id'] ?>">
                                                     <button class="btn btn-sm btn-outline-secondary admin-btn" type="submit">
                                                         <i class="fa-solid fa-eye"></i>
                                                     </button>
@@ -162,7 +162,7 @@ unset($_SESSION['open_modal']);
                                             <?php else: ?>
                                                 <form class="d-inline" action="/admin/products/hide" method="POST">
                                                     <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('admin_products')) ?>">
-                                                    <input type="hidden" name="id" value="<?= htmlspecialchars((int)$product['id']) ?>">
+                                                    <input type="hidden" name="id" value="<?= (int)$product['id'] ?>">
                                                     <button class="btn btn-sm btn-outline-secondary admin-btn" type="submit">
                                                         <i class="fa-solid fa-eye-slash"></i>
                                                     </button>
@@ -427,7 +427,7 @@ unset($_SESSION['open_modal']);
                                     <button
                                         type="button"
                                         class="btn btn-md btn-outline-warning btn-edit-category"
-                                        data-id="<?= htmlspecialchars((int)$parent['id']) ?>"
+                                        data-id="<?= (int)($parent['id']) ?>"
                                         data-name="<?= htmlspecialchars($parent['name']) ?>"
                                         data-type="parent"
                                         data-parent-id="">
@@ -437,7 +437,7 @@ unset($_SESSION['open_modal']);
                                     <?php if ((int)($parent['is_active'] ?? 1) === 1): ?>
                                         <form class="d-inline" action="/admin/categories/hide" method="POST">
                                             <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('admin_categories')) ?>">
-                                            <input type="hidden" name="id" value="<?= htmlspecialchars((int)$parent['id']) ?>">
+                                            <input type="hidden" name="id" value="<?= (int)($parent['id']) ?>">
                                             <button type="submit" class="btn btn-md btn-outline-secondary">
                                                 <i class="fa-solid fa-eye-slash"></i>
                                             </button>
@@ -445,7 +445,7 @@ unset($_SESSION['open_modal']);
                                     <?php else: ?>
                                         <form class="d-inline" action="/admin/categories/unhide" method="POST">
                                             <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('admin_categories')) ?>">
-                                            <input type="hidden" name="id" value="<?= htmlspecialchars((int)$parent['id']) ?>">
+                                            <input type="hidden" name="id" value="<?= (int)($parent['id']) ?>">
                                             <button type="submit" class="btn btn-md btn-outline-secondary">
                                                 <i class="fa-solid fa-eye"></i>
                                             </button>
@@ -463,7 +463,7 @@ unset($_SESSION['open_modal']);
                                                 <button
                                                     type="button"
                                                     class="btn btn-md btn-outline-warning btn-edit-category"
-                                                    data-id="<?= htmlspecialchars((int)$child['id']) ?>"
+                                                    data-id="<?= (int)($child['id']) ?>"
                                                     data-name="<?= htmlspecialchars($child['name']) ?>"
                                                     data-type="child"
                                                     data-parent-id="<?= (int)$child['parent_id'] ?>">
@@ -473,7 +473,7 @@ unset($_SESSION['open_modal']);
                                                 <?php if ((int)($child['is_active'] ?? 1) === 1): ?>
                                                     <form class="d-inline" action="/admin/categories/hide" method="POST">
                                                         <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('admin_categories')) ?>">
-                                                        <input type="hidden" name="id" value="<?= htmlspecialchars((int)$child['id']) ?>">
+                                                        <input type="hidden" name="id" value="<?= (int)($child['id']) ?>">
                                                         <button type="submit" class="btn btn-md btn-outline-secondary">
                                                             <i class="fa-solid fa-eye-slash"></i>
                                                         </button>
@@ -481,7 +481,7 @@ unset($_SESSION['open_modal']);
                                                 <?php else: ?>
                                                     <form class="d-inline" action="/admin/categories/unhide" method="POST">
                                                         <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('admin_categories')) ?>">
-                                                        <input type="hidden" name="id" value="<?= htmlspecialchars((int)$child['id']) ?>">
+                                                        <input type="hidden" name="id" value="<?= (int)($child['id']) ?>">
                                                         <button type="submit" class="btn btn-md btn-outline-secondary">
                                                             <i class="fa-solid fa-eye"></i>
                                                         </button>

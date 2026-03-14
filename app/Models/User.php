@@ -124,4 +124,17 @@ final class User {
         $data['id'] = $id;
         return $stmt->execute($data);
     }
+
+    public function updateStatus(int $id, int $isActive): bool {
+        $stmt = $this->pdo->prepare('
+            UPDATE users
+            SET is_active = :is_active
+            WHERE id = :id
+        ');
+
+        return $stmt->execute([
+            'id'        => $id,
+            'is_active' => $isActive,
+        ]);
+    }
 }

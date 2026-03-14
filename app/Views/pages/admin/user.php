@@ -83,7 +83,7 @@ $users = $data['users'] ?? [];
                                         <td><?= htmlspecialchars($user['email'] ?? '') ?></td>
                                         <td><?= htmlspecialchars($user['phone'] ?? '') ?></td>
                                         <td>
-                                             <?php $role = $user['role'] ?? 'customer'; ?>
+                                            <?php $role = $user['role'] ?? 'customer'; ?>
                                             <span class="admin-badge admin-badge--<?= $role === 'admin' ? 'info' : 'secondary' ?>">
                                                 <?= $role === 'admin' ? 'Quản trị viên' : 'Khách hàng' ?>
                                             </span>
@@ -96,7 +96,23 @@ $users = $data['users'] ?? [];
                                         </td>
                                         <td><?= htmlspecialchars($usr['created_at'] ?? '') ?></td>
                                         <td class="text-end">
-                                            <button class="btn btn-sm btn-outline-danger admin-btn admin-btn--danger" type="button">Khóa</button>
+                                            <?php if ((int)($user['is_active'] ?? 1) === 1): ?>
+                                                <form class="d-inline" action="/admin/users/lock" method="POST">
+                                                    <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('admin_users')) ?>">
+                                                    <input type="hidden" name="id" value="<?= (int)($user['id'] ?? 0) ?>">
+                                                    <button class="btn btn-sm btn-outline-danger admin-btn" type="submit">
+                                                        <i class="fa-solid fa-lock"></i>
+                                                    </button>
+                                                </form>
+                                            <?php else: ?>
+                                                <form class="d-inline" action="/admin/users/unlock" method="POST">
+                                                    <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('admin_users')) ?>">
+                                                    <input type="hidden" name="id" value="<?= (int)($user['id'] ?? 0) ?>">
+                                                    <button class="btn btn-sm btn-outline-success admin-btn" type="submit">
+                                                        <i class="fa-solid fa-unlock"></i>
+                                                    </button>
+                                                </form>
+                                            <?php endif; ?>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>

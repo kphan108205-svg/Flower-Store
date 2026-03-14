@@ -39,6 +39,5 @@ $router->post('/admin/categories/hide', [AdCategoryController::class, 'hide']);
 $router->post('/admin/categories/unhide', [AdCategoryController::class, 'unhide']);
 
 $router->get('/admin/users', [AdUserController::class, 'showUsers']);
-// $router->post('/admin/users', [AdUserController::class, 'showUsers']);
-// $router->post('/admin/users', [AdUserController::class, 'showUsers']);
-// $router->post('/admin/users', [AdUserController::class, 'showUsers']);
+$router->post('/admin/users/lock', [AdUserController::class, 'lock']);
+$router->post('/admin/users/unlock', [AdUserController::class, 'unlock']);
