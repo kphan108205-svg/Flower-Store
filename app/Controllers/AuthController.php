@@ -3,6 +3,7 @@ namespace App\Controllers;
 
 use App\Core\BaseController;
 use App\Core\View;
+use App\Core\Auth;
 use App\Services\AuthService;
 
 final class AuthController extends BaseController {
@@ -96,7 +97,8 @@ final class AuthController extends BaseController {
             return;
         }
 
-        $this->flashAndRedirect($result['notification'], '/');
+        $redirect = Auth::isAdmin() ? '/admin/dashboard' : '/';
+        $this->flashAndRedirect($result['notification'], $redirect);
     }
 
     public function googleLoginRedirect(): void {
@@ -115,7 +117,8 @@ final class AuthController extends BaseController {
         if (!$result['check'])
             $this->flashAndRedirect($result['notification'], '/login');
 
-        $this->flashAndRedirect($result['notification'], '/');
+        $redirect = Auth::isAdmin() ? '/admin/dashboard' : '/';
+        $this->flashAndRedirect($result['notification'], $redirect);
     }
 
     public function logout(): void {

@@ -21,6 +21,9 @@
                             <li><a class="topbar__dropdown-item dropdown-item" href="/login">Đăng nhập</a></li>
                         <?php elseif (isset($_SESSION['auth'])): ?>
                             <li><a class="topbar__dropdown-item dropdown-item" href="/profile">Hồ sơ</a></li>
+                            <?php if (\App\Core\Auth::isAdmin()): ?>
+                                <li><a class="topbar__dropdown-item dropdown-item" href="/admin/dashboard">Quản trị viên</a></li>
+                            <?php endif; ?>
                             <li><a id="logoutLink" class="topbar__dropdown-item dropdown-item" href="#">Đăng xuất</a></li>
                             <form id="logoutForm" action="/logout" method="POST">
                                 <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('logout')); ?>">
@@ -28,12 +31,6 @@
                         <?php endif; ?>
                     </ul>
                 </div>
-                <?php if (\App\Core\Auth::isAdmin()): ?>
-                    <a class="topbar__link" href="/admin/dashboard">
-                        <i class="bi bi-speedometer"></i>
-                        <span class="d-none d-md-inline">Trang quản trị</span>
-                    </a>
-                <?php endif; ?>
             </div>
         </div>
     </div>
