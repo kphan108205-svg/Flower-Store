@@ -18,12 +18,26 @@ final class AdProductController extends BaseController {
     }
 
     public function showProducts(): void {
+        $filters = $this->getProductFilters();
         $currentPage = max(1, (int)($_GET['page'] ?? 1));
         $itemsPerPage = 10;
 
-        $result = $this->productService->getPaginatedProducts($currentPage, $itemsPerPage);
+        $result = $this->productService->getPaginatedProducts($filters, $currentPage, $itemsPerPage);
 
         $urlPattern = '/admin/products?page=(:num)';
+
+        if ($filters['keyword'] !== '') {
+            $urlPattern .= '&keyword=' . urlencode($filters['keyword']);
+        }
+
+        if ($filters['category_id'] !== '') {
+            $urlPattern .= '&category_id=' . urlencode($filters['category_id']);
+        }
+
+        if ($filters['status'] !== '') {
+            $urlPattern .= '&status=' . urlencode($filters['status']);
+        }
+
         $paginator = new Paginator(
             $result['totalItems'],
             $result['itemsPerPage'],
@@ -34,6 +48,7 @@ final class AdProductController extends BaseController {
             'pages.admin.product',
             [
                 'products'         => $result['products'],
+                'filters'          => $filters,
                 'paginator'        => $paginator,
                 'parentCategories' => $this->categoryService->getParentCategories(),
                 'childCategories'  => $this->categoryService->getChildCategoriesGrouped(),
@@ -77,5 +92,13 @@ final class AdProductController extends BaseController {
     
         $result = $this->productService->unhide($_POST);
         $this->flashAndRedirect($result['notification'], '/admin/products');
+    }
+
+    private function getProductFilters(): array {
+        return [
+            'keyword'     => trim($_GET['keyword'] ?? ''),
+            'category_id' => trim($_GET['category_id'] ?? ''),
+            'status'      => trim($_GET['status'] ?? ''),
+        ];
     }
 }

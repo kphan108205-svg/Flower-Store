@@ -5,6 +5,7 @@ use App\Core\BaseService;
 use App\Core\FileUploader;
 use App\Core\Slug;
 use App\Models\Product;
+use Google\Service\Sheets\AddChartRequest;
 
 final class ProductService extends BaseService {
     private Product $productModel;
@@ -226,18 +227,15 @@ final class ProductService extends BaseService {
         }
     }
 
-    public function getPaginatedProducts(int $page = 1, int $limit = 10): array {
+    public function getPaginatedProducts(array $filters = [], int $page = 1, int $limit = 10): array {
         $page = max(1, $page);
         $offset = ($page - 1) * $limit;
 
-        $totalItems = $this->productModel->countProducts();
-        $products = $this->productModel->getProductsPaginated($limit, $offset);
+        $totalItems = $this->productModel->countProducts($filters);
+        $products = $this->productModel->getProductsPaginated($filters, $limit, $offset);
 
         foreach ($products as &$product) {
-            $product['images'] = !empty($product['album_images'])
-                ? explode('||', $product['album_images'])
-                : [];
-
+            $product['images'] = !empty($product['album_images']) ? explode('||', $product['album_images']) : [];
             unset($product['album_images']);
         }
 

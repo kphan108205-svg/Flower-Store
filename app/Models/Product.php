@@ -23,22 +23,49 @@ final class Product {
         return $stmt->fetch() ?: null;
     }
 
-    public function getProductsPaginated(int $limit = 10, int $offset = 0): array {
-        $stmt = $this->pdo->prepare("
-        SELECT 
-            p.*,
-            c.name AS category_name,
-            c.parent_id,
-            GROUP_CONCAT(pi.image_path ORDER BY pi.sort_order ASC, pi.id ASC SEPARATOR '||') AS album_images
-        FROM products p
-        LEFT JOIN categories c 
-            ON p.category_id = c.id
-        LEFT JOIN product_images pi 
-            ON p.id = pi.product_id
-        GROUP BY p.id
-        ORDER BY p.created_at DESC
-        LIMIT :limit OFFSET :offset
-    ");
+    public function getProductsPaginated(array $filters = [], int $limit = 10, int $offset = 0): array {
+        $sql = "
+            SELECT 
+                p.*,
+                c.name AS category_name,
+                c.parent_id,
+                GROUP_CONCAT(pi.image_path ORDER BY pi.sort_order ASC, pi.id ASC SEPARATOR '||') AS album_images
+            FROM products p
+            LEFT JOIN categories c 
+                ON p.category_id = c.id
+            LEFT JOIN product_images pi 
+                ON p.id = pi.product_id
+            WHERE 1=1
+        ";
+
+        $params = [];
+
+        if (($filters['keyword'] ?? '') !== '') {
+            $sql .= " AND p.name LIKE :keyword";
+            $params['keyword'] = '%' . $filters['keyword'] . '%';
+        }
+
+        if (($filters['category_id'] ?? '') !== '') {
+            $sql .= " AND p.category_id = :category_id";
+            $params['category_id'] = (int)$filters['category_id'];
+        }
+
+        if (($filters['status'] ?? '') !== '') {
+            $sql .= " AND p.status = :status";
+            $params['status'] = $filters['status'];
+        }
+
+        $sql .= "
+            GROUP BY p.id
+            ORDER BY p.created_at DESC
+            LIMIT :limit OFFSET :offset
+        ";
+
+        $stmt = $this->pdo->prepare($sql);
+
+        foreach ($params as $key => $value) {
+            $stmt->bindValue(':' . $key, $value);
+        }
 
         $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
         $stmt->bindValue(':offset', $offset, \PDO::PARAM_INT);
@@ -139,13 +166,32 @@ final class Product {
         return $stmt->execute(['product_id' => $id]);
     }
 
-    public function countProducts(): int {
-        $stmt = $this->pdo->prepare("
-            SELECT COUNT(*) 
-            FROM products
-        ");
+    public function countProducts(array $filters = []): int {
+        $sql = "
+            SELECT COUNT(*)
+            FROM products p
+            WHERE 1=1
+        ";
 
-        $stmt->execute();
+        $params = [];
+
+        if (($filters['keyword'] ?? '') !== '') {
+            $sql .= " AND p.name LIKE :keyword";
+            $params['keyword'] = '%' . $filters['keyword'] . '%';
+        }
+
+        if (($filters['category_id'] ?? '') !== '') {
+            $sql .= " AND p.category_id = :category_id";
+            $params['category_id'] = (int)$filters['category_id'];
+        }
+
+        if (($filters['status'] ?? '') !== '') {
+            $sql .= " AND p.status = :status";
+            $params['status'] = $filters['status'];
+        }
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
 
         return (int)$stmt->fetchColumn();
     }

@@ -2,6 +2,7 @@
 $products = $data['products'] ?? [];
 $parentCategories = $data['parentCategories'] ?? [];
 $childCategories = $data['childCategories'] ?? [];
+$filters = $data['filters'] ?? [];
 $paginator = $data['paginator'] ?? null;
 
 $openModal = $_SESSION['open_modal'] ?? '';
@@ -12,36 +13,45 @@ unset($_SESSION['open_modal']);
         <div class="admin-card admin-toolbar">
             <div class="admin-toolbar__row">
                 <div class="admin-toolbar__left">
-                    <form class="admin-form">
+                    <form class="admin-form" action="/admin/products" method="GET">
                         <div class="admin-form__field">
                             <label class="admin-form__label" for="pSearch">Tìm kiếm</label>
-                            <input id="pSearch" class="form-control admin-form__control" type="search" placeholder="Tên sản phẩm..." />
+                            <input id="pSearch" name="keyword" class="form-control admin-form__control" type="search" placeholder="Tên sản phẩm..." value="<?= htmlspecialchars($filters['keyword'] ?? '') ?>" />
                         </div>
 
                         <div class="admin-form__field">
                             <label class="admin-form__label" for="pCategory">Danh mục</label>
-                            <select id="pCategory" class="form-select admin-form__control">
+                            <select id="pCategory" name="category_id" class="form-select admin-form__control">
                                 <option value="">Tất cả</option>
-                                <option>Hoa sinh nhật</option>
-                                <option>Hoa cưới</option>
-                                <option>Hoa khai trương</option>
-                                <option>Giỏ hoa</option>
+                                <?php foreach ($parentCategories as $parent): ?>
+                                    <?php if (empty($childCategories[$parent['id']])) continue; ?>
+
+                                    <optgroup label="<?= htmlspecialchars($parent['name']) ?>">
+                                        <?php foreach ($childCategories[$parent['id']] as $child): ?>
+                                            <option
+                                                value="<?= (int)$child['id'] ?>"
+                                                <?= (string)$filters['category_id'] === (string)$child['id'] ? 'selected' : '' ?>>
+                                                <?= htmlspecialchars($child['name']) ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </optgroup>
+                                <?php endforeach; ?>
                             </select>
                         </div>
 
                         <div class="admin-form__field">
                             <label class="admin-form__label" for="pStatus">Trạng thái</label>
-                            <select id="pStatus" class="form-select admin-form__control">
+                            <select id="pStatus" name="status" class="form-select admin-form__control">
                                 <option value="">Tất cả</option>
-                                <option>Đang bán</option>
-                                <option>Ẩn</option>
-                                <option>Hết hàng</option>
+                                 <option value="selling" <?= $filters['status'] === 'selling' ? 'selected' : '' ?>>Đang bán</option>
+                                <option value="hidden" <?= $filters['status'] === 'hidden' ? 'selected' : '' ?>>Ẩn</option>
+                                <option value="out_of_stock" <?= $filters['status'] === 'out_of_stock' ? 'selected' : '' ?>>Hết hàng</option>
                             </select>
                         </div>
 
                         <div class="admin-form__actions">
-                            <button class="btn btn-primary admin-btn admin-btn--primary" type="button">Lọc</button>
-                            <button class="btn btn-outline-secondary admin-btn admin-btn--ghost" type="button">Reset</button>
+                            <button class="btn btn-primary admin-btn admin-btn--primary" type="submit">Lọc</button>
+                            <a class="btn btn-outline-secondary admin-btn admin-btn--ghost" href="/admin/products">Reset</a>
                         </div>
                     </form>
                 </div>
@@ -87,7 +97,7 @@ unset($_SESSION['open_modal']);
                         <tbody>
                             <?php if (empty($products)): ?>
                                 <tr>
-                                    <td colspan="9" class="text-center text-muted">Chưa có sản phẩm nào.</td>
+                                    <td colspan="9" class="text-center text-muted">Không có sản phẩm nào.</td>
                                 </tr>
                             <?php else: ?>
                                 <?php foreach ($products as $product): ?>
@@ -397,9 +407,9 @@ unset($_SESSION['open_modal']);
                                     <option value="">(Chỉ chọn khi là danh mục cấp 2)</option>
                                     <?php foreach ($parentCategories as $parent): ?>
                                         <?php if ((int)($parent['is_active'] ?? 1) !== 1) continue; ?>
-                                            <option value="<?= (int)$parent['id'] ?>">
-                                                <?= htmlspecialchars($parent['name']) ?>
-                                            </option>
+                                        <option value="<?= (int)$parent['id'] ?>">
+                                            <?= htmlspecialchars($parent['name']) ?>
+                                        </option>
                                     <?php endforeach; ?>
                                 </select>
                             </div>
@@ -407,7 +417,7 @@ unset($_SESSION['open_modal']);
                     </div>
                 </form>
 
-                <hr class="admin-divider"/>
+                <hr class="admin-divider" />
 
                 <div class="admin-category-list mt-4">
                     <?php foreach ($parentCategories as $parent): ?>
