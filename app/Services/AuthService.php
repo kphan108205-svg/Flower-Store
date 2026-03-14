@@ -83,8 +83,8 @@ final class AuthService extends BaseService {
         if (!$user || !password_verify($data['password'], $hash))
             return $this->fail('warning', 'Email hoặc mật khẩu không chính xác!', $data);
 
-        if ((int)($user('is_active') ?? 1) !== 1)
-            return $this->fail('warning', 'Tài khoản của bạn đã bị khóa!');
+        if ((int)($user['is_active'] ?? 1) !== 1)
+            return $this->fail('warning', 'Tài khoản của bạn đã bị khóa!', $data);
             
         session_regenerate_id(true);
         $_SESSION['auth'] = [
