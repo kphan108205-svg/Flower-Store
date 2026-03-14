@@ -14,10 +14,13 @@ final class AdUserController extends BaseController {
     }
 
     public function showUsers(): void {
+        $filters = $this->getUserFilters();
+
         View::renderLayout(
             'pages.admin.user',
             [
-                'users' => $this->userService->getAllUsers(),
+                'users' => $this->userService->getAllUsers($filters),
+                'filters' => $filters,
             ],
             'layouts.admin.main',
             [
@@ -42,5 +45,13 @@ final class AdUserController extends BaseController {
 
         $result = $this->userService->unlock($_POST);
         $this->flashAndRedirect($result['notification'], '/admin/users');
+    }
+
+    private function getUserFilters(): array {
+        return [
+            'keyword' => trim($_GET['keyword'] ?? ''),
+            'role'    => trim($_GET['role'] ?? ''),
+            'status'  => trim($_GET['status'] ?? ''),
+        ];
     }
 }

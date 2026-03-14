@@ -56,7 +56,7 @@ final class UserService extends BaseService {
         }
     }
 
-    public function getAllUsers(): array {
-        return $this->userModel->getAllUsers();
+    public function getAllUsers(array $filters = []): array {
+        return $this->userModel->getAllUsers($filters);
     }
 }

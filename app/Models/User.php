@@ -61,9 +61,9 @@ final class User {
     /**
      * ! - Lay tat ca user
      */
-    public function getAllUsers(): array {
-        $stmt = $this->pdo->prepare('
-            SELECT
+    public function getAllUsers(array $filters = []): array {
+        $sql =
+            'SELECT
                 id,
                 full_name,
                 email,
@@ -75,10 +75,33 @@ final class User {
                 created_at,
                 updated_at
             FROM users
-            ORDER BY id DESC
-        ');
-    
-        $stmt->execute();
+            WHERE 1=1';
+
+        $params = [];
+
+        if (($filters['keyword'] ?? '') !== '') {
+            $sql .= " AND ( full_name LIKE :keyword_full_name OR email LIKE :keyword_email OR phone LIKE :keyword_phone)";
+
+            $keyword = '%' . $filters['keyword'] . '%';
+            $params['keyword_full_name'] = $keyword;
+            $params['keyword_email'] = $keyword;
+            $params['keyword_phone'] = $keyword;
+        }
+
+        if (($filters['role'] ?? '') !== '') {
+            $sql .= " AND role = :role";
+            $params['role'] = $filters['role'];
+        }
+
+        if (($filters['status'] ?? '') !== '') {
+            $sql .= " AND is_active = :is_active";
+            $params['is_active'] = (int)$filters['status'];
+        }
+
+        $sql .= ' ORDER BY id DESC';
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
 
         return $stmt->fetchAll();
     }

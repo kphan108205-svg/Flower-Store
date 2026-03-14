@@ -1,38 +1,39 @@
 <?php
 $users = $data['users'] ?? [];
+$filters = $data['filters'] ?? [];
 ?>
 <div class="container-fluid">
     <section class="admin-section">
         <div class="admin-card admin-toolbar">
             <div class="admin-toolbar__row">
                 <div class="admin-toolbar__left">
-                    <form class="admin-form">
+                    <form class="admin-form" action="/admin/users" method="GET">
                         <div class="admin-form__field">
-                            <label class="admin-form__label" for="uSearch">Tìm kiếm</label>
-                            <input id="uSearch" class="form-control admin-form__control" type="search" placeholder="Tên, email, số điện thoại..." />
+                            <label class="admin-form__label" for="uKeyword">Tìm kiếm</label>
+                            <input id="uKeyword" name="keyword" class="form-control admin-form__control" type="search" placeholder="Tên, email, số điện thoại..." value="<?= htmlspecialchars($filters['keyword']) ?>"/>
                         </div>
 
                         <div class="admin-form__field">
                             <label class="admin-form__label" for="uRole">Vai trò</label>
-                            <select id="uRole" class="form-select admin-form__control">
+                            <select id="uRole" name="role" class="form-select admin-form__control">
                                 <option value="">Tất cả</option>
-                                <option value="admin">Quản trị viên</option>
-                                <option value="customer">Khách hàng</option>
+                                <option value="admin" <?= $filters['role'] === 'admin' ? 'selected' : '' ?>>Quản trị viên</option>
+                                <option value="customer" <?= $filters['role'] === 'customer' ? 'selected' : '' ?>>Khách hàng</option>
                             </select>
                         </div>
 
                         <div class="admin-form__field">
                             <label class="admin-form__label" for="uStatus">Trạng thái</label>
-                            <select id="uStatus" class="form-select admin-form__control">
+                            <select id="uStatus" name="status" class="form-select admin-form__control">
                                 <option value="">Tất cả</option>
-                                <option value="1">Hoạt động</option>
-                                <option value="0">Bị khóa</option>
+                                <option value="1" <?= $filters['status'] === '1' ? 'selected' : '' ?>>Hoạt động</option>
+                                <option value="0" <?= $filters['status'] === '0' ? 'selected' : '' ?>>Bị khóa</option>
                             </select>
                         </div>
 
                         <div class="admin-form__actions">
-                            <button class="btn btn-primary admin-btn admin-btn--primary" type="button">Lọc</button>
-                            <button class="btn btn-outline-secondary admin-btn admin-btn--ghost" type="button">Reset</button>
+                            <button class="btn btn-primary admin-btn admin-btn--primary" type="submit">Lọc</button>
+                            <a class="btn btn-outline-secondary admin-btn admin-btn--ghost" href="/admin/users">Reset</a>
                         </div>
                     </form>
                 </div>
@@ -64,15 +65,19 @@ $users = $data['users'] ?? [];
                         <tbody>
                             <?php if (empty($users)): ?>
                                 <tr>
-                                    <td colspan="7" class="text-center text-muted">Chưa có tài khoản nào.</td>
+                                    <td colspan="7" class="text-center text-muted">Không có tài khoản nào.</td>
                                 </tr>
                             <?php else: ?>
                                 <?php foreach ($users as $user): ?>
                                     <tr>
                                         <td>
+                                            <?php
+                                            $defaultAvatar = "https://ui-avatars.com/api/?name=" . urlencode($user['full_name'] ?? 'U') . "&background=random&color=fff";
+                                            $displayAvatar = !empty($user['avatar']) ? $user['avatar'] : $defaultAvatar;
+                                            ?>
                                             <div class="d-flex align-items-center gap-3">
                                                 <div class="admin-thumb" style="width: 48px; height: 48px;">
-                                                    <img src="<?= htmlspecialchars($user['avatar'] ?? '') ?>" alt="Avatar">
+                                                    <img src="<?= htmlspecialchars($displayAvatar) ?>" alt="Avatar">
                                                 </div>
                                                 <div>
                                                     <div style="font-weight: 900;"><?= htmlspecialchars($user['full_name'] ?? '') ?></div>
@@ -84,7 +89,7 @@ $users = $data['users'] ?? [];
                                         <td><?= htmlspecialchars($user['phone'] ?? '') ?></td>
                                         <td>
                                             <?php $role = $user['role'] ?? 'customer'; ?>
-                                            <span class="admin-badge admin-badge--<?= $role === 'admin' ? 'info' : 'secondary' ?>">
+                                            <span class="admin-badge admin-badge--<?= $role === 'admin' ? 'info' : 'muted' ?>">
                                                 <?= $role === 'admin' ? 'Quản trị viên' : 'Khách hàng' ?>
                                             </span>
                                         </td>
@@ -94,7 +99,7 @@ $users = $data['users'] ?? [];
                                                 <?= $isActive === 1 ? 'Hoạt động' : 'Bị khóa' ?>
                                             </span>
                                         </td>
-                                        <td><?= htmlspecialchars($usr['created_at'] ?? '') ?></td>
+                                        <td><?= htmlspecialchars($user['created_at'] ?? '') ?></td>
                                         <td class="text-end">
                                             <?php if ((int)($user['is_active'] ?? 1) === 1): ?>
                                                 <form class="d-inline" action="/admin/users/lock" method="POST">
