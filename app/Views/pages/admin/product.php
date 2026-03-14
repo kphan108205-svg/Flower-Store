@@ -2,6 +2,9 @@
 $products = $data['products'] ?? [];
 $parentCategories = $data['parentCategories'] ?? [];
 $childCategories = $data['childCategories'] ?? [];
+
+$openModal = $_SESSION['open_modal'] ?? '';
+unset($_SESSION['open_modal']);
 ?>
 <div class="container-fluid">
     <section class="admin-section">
@@ -111,15 +114,15 @@ $childCategories = $data['childCategories'] ?? [];
                                             <?php
                                             $statusText = match ($product['status'] ?? '') {
                                                 'selling'      => 'Đang bán',
-                                                'hidden'       => 'Ẩn',
                                                 'out_of_stock' => 'Hết hàng',
+                                                'hidden'       => 'Ẩn',
                                                 default        => $product['status'],
                                             };
 
                                             $statusClass = match ($product['status'] ?? '') {
                                                 'selling'      => 'success',
-                                                'hidden'       => 'muted',
                                                 'out_of_stock' => 'warning',
+                                                'hidden'       => 'muted',
                                                 default        => 'secondary',
                                             }
                                             ?>
@@ -274,6 +277,7 @@ $childCategories = $data['childCategories'] ?? [];
                                         <select name="status" id="mStatus" class="form-select admin-form__control">
                                             <option value="selling">Đang bán</option>
                                             <option value="out_of_stock">Hết hàng</option>
+                                            <option value="hidden" style="display: none;">Ẩn</option>
                                         </select>
                                     </div>
                                 </div>
@@ -678,5 +682,22 @@ $childCategories = $data['childCategories'] ?? [];
                 syncCategoryType();
             });
         });
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const openModal = <?= json_encode($openModal, JSON_UNESCAPED_UNICODE) ?>
+
+        if (openModal === 'product') {
+            const modalEl = document.getElementById("productModal");
+            if (modalEl)
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        }
+
+        if (openModal === 'category') {
+            const modalEl = document.getElementById("categoryModal");
+            if (modalEl)
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        }
+
     });
 </script>

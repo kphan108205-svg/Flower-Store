@@ -17,7 +17,7 @@ final class AdCategoryController extends BaseController {
             $this->redirect('/admin/products');
 
         $result = $this->categoryService->create($_POST);
-        $this->flashAndRedirect($result['notification'], '/admin/products');
+        $this->flashAndRedirect($result['notification'], '/admin/products', 'category');
     }
 
     public function update(): void {
@@ -25,7 +25,7 @@ final class AdCategoryController extends BaseController {
             $this->redirect('/admin/products');
 
         $result = $this->categoryService->update($_POST);
-        $this->flashAndRedirect($result['notification'], '/admin/products');
+        $this->flashAndRedirect($result['notification'], '/admin/products', 'category');
     }
 
     public function hide(): void {
@@ -33,7 +33,7 @@ final class AdCategoryController extends BaseController {
             $this->redirect('/admin/products');
         
         $result = $this->categoryService->hide($_POST);
-        $this->flashAndRedirect($result['notification'], '/admin/products');
+        $this->flashAndRedirect($result['notification'], '/admin/products', 'category');
     }
 
     public function unhide(): void {
@@ -41,6 +41,6 @@ final class AdCategoryController extends BaseController {
             $this->redirect('/admin/products');
         
         $result = $this->categoryService->unhide($_POST);
-        $this->flashAndRedirect($result['notification'], '/admin/products');
+        $this->flashAndRedirect($result['notification'], '/admin/products', 'category');
     }
 }

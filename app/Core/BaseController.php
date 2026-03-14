@@ -29,7 +29,8 @@ abstract class BaseController {
         return true;
     }
 
-    protected function flashAndRedirect(array $notification, string $url): void {
+    protected function flashAndRedirect(array $notification, string $url, string $modal = ''): void {
+        if ($modal !== '') $_SESSION['open_modal'] = $modal;
         $_SESSION['flash_notification'] = $notification;
         $this->redirect($url);
     }

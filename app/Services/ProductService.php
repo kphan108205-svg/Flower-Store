@@ -96,7 +96,7 @@ final class ProductService extends BaseService {
 
         $data = $this->validatedData();
         $data['slug'] = Slug::createSlug($data['name']);
-        $data['status'] = in_array($data['status'], ['selling', 'out_of_stock'], true) ? $data['status'] : 'selling';
+        $data['status'] = in_array($data['status'], ['selling', 'out_of_stock', 'hidden'], true) ? $data['status'] : 'selling';
         $data['is_featured'] = isset($input['is_featured']) ? 1 : 0;
 
         $oldData = $this->productModel->findById($data['id']);

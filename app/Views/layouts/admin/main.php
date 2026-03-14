@@ -44,7 +44,6 @@ if (!empty($_SESSION['flash_notification'])) {
     <?php if (!empty($notification)): ?>
         <div class="notification position-fixed top-0 end-0 p-4" style="z-index: 9999">
             <div class="notification__alert 
-                        notification__alert--<?= htmlspecialchars($notification['type'])  ?> 
                         alert 
                         alert-<?= htmlspecialchars($notification['type'])  ?> 
                         shadow mb-3">

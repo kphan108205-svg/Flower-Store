@@ -38,7 +38,7 @@ final class AdProductController extends BaseController {
             $this->redirect('/admin/products');
     
         $result = $this->productService->create($_POST, $_FILES);
-        $this->flashAndRedirect($result['notification'], '/admin/products');
+        $this->flashAndRedirect($result['notification'], '/admin/products', 'product');
     }
 
     public function update(): void {
