@@ -1,6 +1,8 @@
 <?php
 namespace App\Core;
 
+use JasonGrimes\Paginator;
+
 abstract class BaseController {
     protected function requireAdmin(string $redirect = '/'): void {
         if (!Guard::adminOnly()) $this->redirect($redirect);
@@ -38,5 +40,28 @@ abstract class BaseController {
     protected function redirect(string $url): void {
         header("Location: {$url}");
         exit;
+    }
+
+    protected function getCurrentPage(): int {
+        return max(1, (int)($_GET['page'] ?? 1));
+    }
+
+    protected function makePaginator(int $totalItems, int $itemsPerPage, int $currentPage, string $basePath) {
+        $queryParams = $_GET;
+        unset($queryParams['page']);
+
+        $queryString = http_build_query($queryParams);
+
+        $urlPattern = $basePath . '?page=(:num)';
+
+        if ($queryString !== '')
+            $urlPattern .= '&' . $queryString;
+
+        return new Paginator(
+            $totalItems,
+            $itemsPerPage,
+            $currentPage,
+            $urlPattern,
+        );
     }
 }

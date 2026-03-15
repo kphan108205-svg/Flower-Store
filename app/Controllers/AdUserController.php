@@ -17,31 +17,11 @@ final class AdUserController extends BaseController {
     public function showUsers(): void {
         $filters = $this->getUserFilters();
 
-        $currentPage = max(1, (int)($_GET['page'] ?? 1));
+        $currentPage = $this->getCurrentPage();
         $itemsPerPage = 10;
 
         $result = $this->userService->getPaginatedUsers($filters, $currentPage, $itemsPerPage);
-
-        $urlPattern = '/admin/users?page=(:num)';
-
-        if ($filters['keyword'] !== '') {
-            $urlPattern .= '&keyword=' . urlencode($filters['keyword']);
-        }
-
-        if ($filters['role'] !== '') {
-            $urlPattern .= '&role=' . urlencode($filters['role']);
-        }
-
-        if ($filters['status'] !== '') {
-            $urlPattern .= '&status=' . urlencode($filters['status']);
-        }
-
-        $paginator = new Paginator(
-            $result['totalItems'],
-            $result['itemsPerPage'],
-            $result['currentPage'],
-            $urlPattern
-        );
+        $paginator = $this->makePaginator($result['totalItems'], $result['itemsPerPage'], $result['currentPage'], '/admin/users');
 
         View::renderLayout(
             'pages.admin.user',

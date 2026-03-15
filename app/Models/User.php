@@ -49,7 +49,7 @@ final class User {
         return $stmt->fetch() ?: null;
     }
 
-    public function getAllUsers(array $filters = [], int $limit = 10, int $offset = 0): array {
+    public function getUsersPaginated(array $filters = [], int $limit = 10, int $offset = 0): array {
         $sql =
             'SELECT
             id,
@@ -94,16 +94,15 @@ final class User {
 
         $stmt = $this->pdo->prepare($sql);
 
-        foreach ($params as $key => $value) {
+        foreach ($params as $key => $value)
             $stmt->bindValue(':' . $key, $value);
-        }
 
         $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
         $stmt->bindValue(':offset', $offset, \PDO::PARAM_INT);
 
         $stmt->execute();
 
-        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+        return $stmt->fetchAll();
     }
 
     public function create(array $data): int {

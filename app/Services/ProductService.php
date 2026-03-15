@@ -240,10 +240,10 @@ final class ProductService extends BaseService {
         }
 
         return [
-            'products'     => $products,
-            'totalItems'   => $totalItems,
-            'currentPage'  => $page,
-            'itemsPerPage' => $limit,
+            'products'    => $products,
+            'totalItems'  => $totalItems,
+            'currentPage' => $page,
+            'itemsPerPage' => $limit
         ];
     }
 }

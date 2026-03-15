@@ -16,7 +16,7 @@ unset($_SESSION['open_modal']);
                     <form class="admin-form" action="/admin/products" method="GET">
                         <div class="admin-form__field">
                             <label class="admin-form__label" for="pSearch">Tìm kiếm</label>
-                            <input id="pSearch" name="keyword" class="form-control admin-form__control" type="search" placeholder="Tên sản phẩm..." value="<?= htmlspecialchars($filters['keyword'] ?? '') ?>" />
+                            <input id="pSearch" name="keyword" class="form-control admin-form__control" type="search" placeholder="Tên sản phẩm..." value="<?= htmlspecialchars($filters['keyword']) ?>" />
                         </div>
 
                         <div class="admin-form__field">
@@ -25,14 +25,9 @@ unset($_SESSION['open_modal']);
                                 <option value="">Tất cả</option>
                                 <?php foreach ($parentCategories as $parent): ?>
                                     <?php if (empty($childCategories[$parent['id']])) continue; ?>
-
                                     <optgroup label="<?= htmlspecialchars($parent['name']) ?>">
                                         <?php foreach ($childCategories[$parent['id']] as $child): ?>
-                                            <option
-                                                value="<?= (int)$child['id'] ?>"
-                                                <?= (string)$filters['category_id'] === (string)$child['id'] ? 'selected' : '' ?>>
-                                                <?= htmlspecialchars($child['name']) ?>
-                                            </option>
+                                            <option value="<?= (int)$child['id'] ?>" <?= (string)$filters['category_id'] === (string)$child['id'] ? 'selected' : '' ?>> <?= htmlspecialchars($child['name']) ?></option>
                                         <?php endforeach; ?>
                                     </optgroup>
                                 <?php endforeach; ?>
@@ -43,7 +38,7 @@ unset($_SESSION['open_modal']);
                             <label class="admin-form__label" for="pStatus">Trạng thái</label>
                             <select id="pStatus" name="status" class="form-select admin-form__control">
                                 <option value="">Tất cả</option>
-                                 <option value="selling" <?= $filters['status'] === 'selling' ? 'selected' : '' ?>>Đang bán</option>
+                                <option value="selling" <?= $filters['status'] === 'selling' ? 'selected' : '' ?>>Đang bán</option>
                                 <option value="hidden" <?= $filters['status'] === 'hidden' ? 'selected' : '' ?>>Ẩn</option>
                                 <option value="out_of_stock" <?= $filters['status'] === 'out_of_stock' ? 'selected' : '' ?>>Hết hàng</option>
                             </select>

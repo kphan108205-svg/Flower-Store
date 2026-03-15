@@ -19,31 +19,13 @@ final class AdProductController extends BaseController {
 
     public function showProducts(): void {
         $filters = $this->getProductFilters();
-        $currentPage = max(1, (int)($_GET['page'] ?? 1));
+
+        $currentPage = $this->getCurrentPage();
         $itemsPerPage = 10;
 
         $result = $this->productService->getPaginatedProducts($filters, $currentPage, $itemsPerPage);
+        $paginator = $this->makePaginator($result['totalItems'], $result['itemsPerPage'], $result['currentPage'], '/admin/products');
 
-        $urlPattern = '/admin/products?page=(:num)';
-
-        if ($filters['keyword'] !== '') {
-            $urlPattern .= '&keyword=' . urlencode($filters['keyword']);
-        }
-
-        if ($filters['category_id'] !== '') {
-            $urlPattern .= '&category_id=' . urlencode($filters['category_id']);
-        }
-
-        if ($filters['status'] !== '') {
-            $urlPattern .= '&status=' . urlencode($filters['status']);
-        }
-
-        $paginator = new Paginator(
-            $result['totalItems'],
-            $result['itemsPerPage'],
-            $result['currentPage'],
-            $urlPattern
-        );
         View::renderLayout(
             'pages.admin.product',
             [
