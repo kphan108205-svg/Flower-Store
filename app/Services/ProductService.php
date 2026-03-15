@@ -5,7 +5,6 @@ use App\Core\BaseService;
 use App\Core\FileUploader;
 use App\Core\Slug;
 use App\Models\Product;
-use Google\Service\Sheets\AddChartRequest;
 
 final class ProductService extends BaseService {
     private Product $productModel;
@@ -87,7 +86,7 @@ final class ProductService extends BaseService {
             'name'            => 'required',
             'category_id'     => 'required|numeric|larger:0',
             'price_original'  => 'required|numeric|larger:0',
-            'price_sale'      => 'required|numeric|larger:0|compare:price_original',
+            'price_sale'      => 'required|numeric|compare:price_original',
             'status'          => 'required',
             'stock_qty'       => 'required|numeric|larger:0',
             'description'     => 'required'

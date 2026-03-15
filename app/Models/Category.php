@@ -23,17 +23,48 @@ final class Category {
         return $stmt->fetch() ?: null;
     }
 
-    public function getCategories(): array {
+
+    /**================================================ */
+
+
+    public function getActiveParentCategories(): array {
         $stmt = $this->pdo->prepare('
-            SELECT *
+            SELECT id, name, slug
             FROM categories
-            ORDER BY created_at
-            DESC
+            WHERE parent_id IS NULL AND is_active = 1
+            ORDER BY id DESC
+        ');
+
+        $stmt->execute();
+        
+        return $stmt->fetchAll();
+    }
+
+    public function getActiveChildCategories(): array {
+        $stmt = $this->pdo->prepare('
+            SELECT id, parent_id, name, slug
+            FROM categories
+            WHERE parent_id IS NOT NULL AND is_active = 1
+            ORDER BY id DESC
         ');
 
         $stmt->execute();
 
         return $stmt->fetchAll();
+    }
+
+    public function getActiveParentCategoriesWithChildren(): array {
+        $parents = $this->getActiveParentCategories();
+        $children = $this->getActiveChildCategories();
+
+        $grouped = [];
+        foreach ($children as $child)
+            $grouped[$child['parent_id']][] = $child; 
+
+        foreach ($parents as &$parent)
+            $parent['children'] = $grouped[$parent['id']] ?? [];
+        
+        return $parents;
     }
 
     public function getParentCategories(): array {
@@ -61,6 +92,10 @@ final class Category {
 
         return $stmt->fetchAll();
     }
+
+
+    /**================================================ */
+
 
     public function create(array $data): bool {
         $stmt = $this->pdo->prepare('

@@ -1,11 +1,13 @@
+<?php
+$homeCategories = $data['homeCategories'] ?? [];
+?>
 <header class="header sticky-top">
     <div class="container">
         <div class="site-header row align-items-center py-3 g-3">
             <!-- Logo -->
             <div class="col-7 col-md-4 col-lg-3">
                 <a class="brand" href="/" aria-label="FlowerCorner">
-                    <img class="brand__logo img-fluid"
-                        src="/assets/image/logo/shop-hoa-tuoi-flowercorner-logo.png.webp" alt="FlowerCorner" />
+                    <img class="brand__logo img-fluid" src="/assets/images/logo/shop-hoa-tuoi-flowercorner-logo.png.webp" alt="FlowerCorner"/>
                 </a>
             </div>
 
@@ -52,55 +54,30 @@
 
             <div class="collapse navbar-collapse" id="mainNav">
                 <ul class="site-nav__list navbar-nav gap-lg-2">
-                    <li class="site-nav__item nav-item dropdown">
-                        <a class="site-nav__link nav-link dropdown-toggle" href="#" role="button"
-                            data-bs-toggle="dropdown">Hoa sinh nhật</a>
-                        <ul class="dropdown-menu site-nav__dropdown">
-                            <li><a class="dropdown-item site-nav__dropdown-item" href="products.html">Sang trọng</a>
+                    <?php foreach ($homeCategories as $parent): ?>
+                        <?php if (!empty($parent['children'])): ?>
+                            <li class="site-nav__item nav-item dropdown">
+                                <a class="site-nav__link nav-link dropdown-toggle" href="/products?parent=<?= urlencode($parent['slug']) ?>" role="button" data-bs-toggle="dropdown">
+                                    <?= htmlspecialchars($parent['name'] ?? '') ?>
+                                </a>
+                                <ul class="dropdown-menu site-nav__dropdown">
+                                    <?php foreach ($parent['children'] as $child): ?>
+                                        <li>
+                                            <a class="dropdown-item site-nav__dropdown-item" href="/products?category=<?= urlencode($child['slug']) ?>">
+                                                <?= htmlspecialchars($child['name']) ?>
+                                            </a>
+                                        </li>
+                                    <?php endforeach; ?>
+                                </ul>
                             </li>
-                            <li><a class="dropdown-item site-nav__dropdown-item" href="#">Giá rẻ</a></li>
-                            <li><a class="dropdown-item site-nav__dropdown-item" href="#">Tặng người yêu</a></li>
-                            <li><a class="dropdown-item site-nav__dropdown-item" href="#">Tặng mẹ</a></li>
-                        </ul>
-                    </li>
-
-                    <li class="site-nav__item nav-item dropdown">
-                        <a class="site-nav__link nav-link dropdown-toggle" href="#" role="button"
-                            data-bs-toggle="dropdown">Khai trương</a>
-                        <ul class="dropdown-menu site-nav__dropdown">
-                            <li><a class="dropdown-item site-nav__dropdown-item" href="#">Kệ hoa</a></li>
-                            <li><a class="dropdown-item site-nav__dropdown-item" href="#">Hoa để bàn</a></li>
-                            <li><a class="dropdown-item site-nav__dropdown-item" href="#">Hiện đại</a></li>
-                        </ul>
-                    </li>
-
-                    <li class="site-nav__item nav-item dropdown">
-                        <a class="site-nav__link nav-link dropdown-toggle" href="#" role="button"
-                            data-bs-toggle="dropdown">Lan hồ điệp</a>
-                        <ul class="dropdown-menu site-nav__dropdown">
-                            <li><a class="dropdown-item site-nav__dropdown-item" href="#">Mini</a></li>
-                            <li><a class="dropdown-item site-nav__dropdown-item" href="#">Trắng</a></li>
-                            <li><a class="dropdown-item site-nav__dropdown-item" href="#">Vàng</a></li>
-                        </ul>
-                    </li>
-
-                    <li class="site-nav__item nav-item">
-                        <a class="site-nav__link nav-link" href="#">Chủ đề</a>
-                    </li>
-
-                    <li class="site-nav__item nav-item">
-                        <a class="site-nav__link nav-link" href="#">Thiết kế</a>
-                    </li>
-
-                    <li class="site-nav__item nav-item">
-                        <a class="site-nav__link nav-link" href="#">Hoa tươi</a>
-                    </li>
-
-                    <li class="site-nav__item nav-item">
-                        <a class="site-nav__link nav-link site-nav__link--sale" href="#">
-                            <i class="fa-solid fa-tags me-1"></i> Giảm giá
-                        </a>
-                    </li>
+                        <?php else: ?>
+                             <li class="site-nav__item nav-item">
+                                <a class="site-nav__link nav-link" href="/products?parent=<?= urlencode($parent['slug']) ?>">
+                                    <?= htmlspecialchars($parent['name']) ?>
+                                </a>
+                            </li>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
                 </ul>
             </div>
         </nav>

@@ -23,6 +23,10 @@ final class Product {
         return $stmt->fetch() ?: null;
     }
 
+
+    /**================================================ */
+
+
     public function getProductsPaginated(array $filters = [], int $limit = 10, int $offset = 0): array {
         $sql = "
             SELECT 
@@ -74,6 +78,60 @@ final class Product {
 
         return $stmt->fetchAll();
     }
+
+    public function getFeaturedProductsForHome(int $limit = 10): array {
+        $stmt = $this->pdo->prepare("
+        SELECT
+            p.*,
+            c.name AS category_name,
+            GROUP_CONCAT(pi.image_path ORDER BY pi.sort_order ASC, pi.id ASC SEPARATOR '||') AS album_images
+        FROM products p
+        INNER JOIN categories c
+            ON p.category_id = c.id
+        LEFT JOIN product_images pi
+            ON p.id = pi.product_id
+        WHERE p.is_featured = 1
+          AND p.status != 'hidden'
+          AND c.is_active = 1
+        GROUP BY p.id
+        ORDER BY p.created_at DESC
+        LIMIT :limit
+    ");
+
+        $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll();
+    }
+
+    public function getSaleProductsForHome(int $limit = 10): array {
+        $stmt = $this->pdo->prepare("
+            SELECT
+                p.*,
+                c.name AS category_name,
+                GROUP_CONCAT(pi.image_path ORDER BY pi.sort_order ASC, pi.id ASC SEPARATOR '||') AS album_images
+            FROM products p
+            INNER JOIN categories c
+                ON p.category_id = c.id
+            LEFT JOIN product_images pi
+                ON p.id = pi.product_id
+            WHERE p.price_sale < p.price_original
+            AND p.status != 'hidden'
+            AND c.is_active = 1
+            GROUP BY p.id
+            ORDER BY p.created_at DESC
+            LIMIT :limit
+        ");
+
+        $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll();
+    }
+
+
+    /**================================================ */
+
 
     public function create(array $data): int {
         $stmt = $this->pdo->prepare('

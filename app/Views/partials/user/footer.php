@@ -6,17 +6,17 @@
                 <div class="col-12 col-lg-4">
                     <div class="footer-brand">
                         <a class="footer-brand__logo d-inline-block mb-3" href="#">
-                            <img class="footer-brand__img img-fluid" src="/assets/image/logo/shop-hoa-tuoi-flowercorner-logo.png.webp" alt="FlowerCorner" />
+                            <img class="footer-brand__img img-fluid" src="/assets/images/logo/shop-hoa-tuoi-flowercorner-logo.png.webp" alt="FlowerCorner" />
                         </a>
 
                         <div class="footer-brand__apps d-flex align-items-center gap-3">
-                            <img class="footer-brand__qr img-fluid" src="./assets/image/stores/qr.png.webp" alt="QR" />
+                            <img class="footer-brand__qr img-fluid" src="./assets/images/stores/qr.png.webp" alt="QR" />
                             <div class="footer-brand__stores d-flex flex-column gap-2">
                                 <a href="#" class="footer-brand__store-link">
-                                    <img src="/assets/image/stores/appstore.png.webp" alt="App Store" class="img-fluid" />
+                                    <img src="/assets/images/stores/appstore.png.webp" alt="App Store" class="img-fluid" />
                                 </a>
                                 <a href="#" class="footer-brand__store-link">
-                                    <img src="/assets/image/stores/gplay.png.webp" alt="Google Play" class="img-fluid" />
+                                    <img src="/assets/images/stores/gplay.png.webp" alt="Google Play" class="img-fluid" />
                                 </a>
                             </div>
                         </div>

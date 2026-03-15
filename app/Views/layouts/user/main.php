@@ -17,7 +17,7 @@ if (!empty($_SESSION['flash_notification'])) {
         <?= htmlspecialchars($meta['title']) ?>
     </title>
 
-    <link rel="shortcut icon" href="/assets/image/logo/logo-icon.png"/>
+    <link rel="shortcut icon" href="/assets/images/logo/logo-icon.png"/>
     <link rel="stylesheet" href="/assets/font/font-awesome/css/all.css"/>
 
     <!-- Bootstrap -->
@@ -58,7 +58,7 @@ if (!empty($_SESSION['flash_notification'])) {
     <?php View::partial('partials.user.topbar'); ?>
 
     <!-- Header -->
-    <?php View::partial('partials.user.header'); ?>
+    <?php View::partial('partials.user.header', [], $data); ?>
 
     <main>
         <?= $content; ?>

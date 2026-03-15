@@ -253,7 +253,7 @@ unset($_SESSION['open_modal']);
                                     <div class="admin-form__field">
                                         <label class="admin-form__label" for="mPriceOld">Giá gốc</label>
                                         <div class="input-group">
-                                            <input name="price_original" id="mPriceOld" class="form-control admin-form__control" type="number" inputmode="numeric" placeholder="50000" min="50000" step="1000" required />
+                                            <input name="price_original" id="mPriceOld" class="form-control admin-form__control" type="number" inputmode="numeric" placeholder="50000" min="50000" required />
                                             <span class="input-group-text">đ</span>
                                         </div>
                                     </div>
@@ -263,7 +263,7 @@ unset($_SESSION['open_modal']);
                                     <div class="admin-form__field">
                                         <label class="admin-form__label" for="mPriceSale">Giá bán</label>
                                         <div class="input-group">
-                                            <input name="price_sale" id="mPriceSale" class="form-control admin-form__control" type="number" inputmode="numeric" placeholder="50000" min="50000" step="1000" required />
+                                            <input name="price_sale" id="mPriceSale" class="form-control admin-form__control" type="number" inputmode="numeric" placeholder="50000" min="0"/>
                                             <span class="input-group-text">đ</span>
                                         </div>
                                     </div>
@@ -585,7 +585,6 @@ unset($_SESSION['open_modal']);
         });
 
         createButton.addEventListener("click", () => {
-            statusFieldWrap.style.display = "none";
             resetProductForm();
         });
 

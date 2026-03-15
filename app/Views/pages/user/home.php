@@ -1,3 +1,9 @@
+<?php
+use App\Core\View;
+
+$featuredProducts = $data['featuredProducts'] ?? [];
+$saleProducts = $data['saleProducts'] ?? [];
+?>
 <!-- Hero -->
 <section class="hero">
     <div class="container">
@@ -10,13 +16,13 @@
                 </div>
                 <div class="carousel-inner">
                     <div class="carousel-item active">
-                        <img src="/assets/image/carousel/slide1.webp" class="d-block w-100" alt="...">
+                        <img src="/assets/images/carousel/slide1.webp" class="d-block w-100" alt="...">
                     </div>
                     <div class="carousel-item">
-                        <img src="/assets/image/carousel/slide2.webp" class="d-block w-100" alt="...">
+                        <img src="/assets/images/carousel/slide2.webp" class="d-block w-100" alt="...">
                     </div>
                     <div class="carousel-item">
-                        <img src="/assets/image/carousel/slide3.webp" class="d-block w-100" alt="...">
+                        <img src="/assets/images/carousel/slide3.webp" class="d-block w-100" alt="...">
                     </div>
                 </div>
                 <button class="carousel-control-prev" type="button" data-bs-target="#carousel" data-bs-slide="prev">
@@ -81,19 +87,19 @@
     <div class="container">
         <div class="feature-mosaic__grid">
             <div class="feature-mosaic__item feature-mosaic__item--big">
-                <img class="feature-mosaic__img" src="/assets/image/banner/home_banner.jpg" alt="Banner 1">
+                <img class="feature-mosaic__img" src="/assets/images/banner/home_banner.jpg" alt="Banner 1">
             </div>
 
             <div class="feature-mosaic__item feature-mosaic__item--top">
-                <img class="feature-mosaic__img" src="/assets/image/banner/home_banner1.jpg" alt="Banner 2">
+                <img class="feature-mosaic__img" src="/assets/images/banner/home_banner1.jpg" alt="Banner 2">
             </div>
 
             <div class="feature-mosaic__item feature-mosaic__item--bottom-left">
-                <img class="feature-mosaic__img" src="/assets/image/banner/home_banner2-1.png" alt="Banner 3">
+                <img class="feature-mosaic__img" src="/assets/images/banner/home_banner2-1.png" alt="Banner 3">
             </div>
 
             <div class="feature-mosaic__item feature-mosaic__item--bottom-right">
-                <img class="feature-mosaic__img" src="/assets/image/banner/home_banner2-2.png" alt="Banner 4">
+                <img class="feature-mosaic__img" src="/assets/images/banner/home_banner2-2.png" alt="Banner 4">
             </div>
         </div>
     </div>
@@ -128,179 +134,15 @@
             <!-- Featured -->
             <div class="tab-pane fade show active" id="panel-featured" role="tabpanel" aria-labelledby="tab-featured">
                 <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5">
-                    <div class="col mb-4">
-                        <article class="product">
-                            <div class="product__card card h-100">
-                                <div class="product__ribbon">
-                                    <span>-15%</span>
-                                </div>
-
-                                <a class="product__thumb" href="product-detail.html">
-                                    <img class="product__img img-fluid" src="/assets/image/flowers/6034_garden-style-06.jpg" alt="Garden Style 06" />
-                                </a>
-
-                                <div class="product__body card-body d-flex flex-column">
-                                    <h3 class="product__name">
-                                        <a class="product__link" href="product-detail.html">Garden Style 06</a>
-                                    </h3>
-
-                                    <div class="product__price">
-                                        <span class="product__old"><del>600.000đ</del></span>
-                                        <span class="product__new">550.000đ</span>
-                                    </div>
-
-                                    <div class="product__actions ">
-                                        <a class="btn btn-danger product__btn product__btn--add" href="#">
-                                            <i class="fa-solid fa-cart-shopping me-1"></i> Thêm vào giỏ
-                                        </a>
-                                        <a class="btn btn-outline-secondary product__btn product__btn--view" href="product-detail.html">
-                                            Xem chi tiết
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </article>
-                    </div>
-
-                    <div class="col mb-4">
-                        <article class="product">
-                            <div class="product__card card h-100">
-                                <div class="product__ribbon">
-                                    <span>-15%</span>
-                                </div>
-
-                                <a class="product__thumb" href="#">
-                                    <img class="product__img img-fluid" src="/assets/image/flowers/6034_garden-style-06.jpg" alt="Garden Style 06" />
-                                </a>
-
-                                <div class="product__body card-body d-flex flex-column">
-                                    <h3 class="product__name">
-                                        <a class="product__link" href="#">Garden Style 06</a>
-                                    </h3>
-
-                                    <div class="product__price">
-                                        <span class="product__old"><del>600.000đ</del></span>
-                                        <span class="product__new">550.000đ</span>
-                                    </div>
-
-                                    <div class="product__actions ">
-                                        <a class="btn btn-danger product__btn product__btn--add" href="#">
-                                            <i class="fa-solid fa-cart-shopping me-1"></i> Thêm vào giỏ
-                                        </a>
-                                        <a class="btn btn-outline-secondary product__btn product__btn--view" href="#">
-                                            Xem chi tiết
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </article>
-                    </div>
-
-                    <div class="col mb-4">
-                        <article class="product">
-                            <div class="product__card card h-100">
-                                <div class="product__ribbon">
-                                    <span>-15%</span>
-                                </div>
-
-                                <a class="product__thumb" href="#">
-                                    <img class="product__img img-fluid" src="/assets/image/flowers/6034_garden-style-06.jpg" alt="Garden Style 06" />
-                                </a>
-
-                                <div class="product__body card-body d-flex flex-column">
-                                    <h3 class="product__name">
-                                        <a class="product__link" href="#">Garden Style 06</a>
-                                    </h3>
-
-                                    <div class="product__price">
-                                        <span class="product__old"><del>600.000đ</del></span>
-                                        <span class="product__new">550.000đ</span>
-                                    </div>
-
-                                    <div class="product__actions ">
-                                        <a class="btn btn-danger product__btn product__btn--add" href="#">
-                                            <i class="fa-solid fa-cart-shopping me-1"></i> Thêm vào giỏ
-                                        </a>
-                                        <a class="btn btn-outline-secondary product__btn product__btn--view" href="#">
-                                            Xem chi tiết
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </article>
-                    </div>
-
-                    <div class="col mb-4">
-                        <article class="product">
-                            <div class="product__card card h-100">
-                                <div class="product__ribbon">
-                                    <span>-15%</span>
-                                </div>
-
-                                <a class="product__thumb" href="#">
-                                    <img class="product__img img-fluid" src="/assets/image/flowers/6034_garden-style-06.jpg" alt="Garden Style 06" />
-                                </a>
-
-                                <div class="product__body card-body d-flex flex-column">
-                                    <h3 class="product__name">
-                                        <a class="product__link" href="#">Garden Style 06</a>
-                                    </h3>
-
-                                    <div class="product__price">
-                                        <span class="product__old"><del>600.000đ</del></span>
-                                        <span class="product__new">550.000đ</span>
-                                    </div>
-
-                                    <div class="product__actions ">
-                                        <a class="btn btn-danger product__btn product__btn--add" href="#">
-                                            <i class="fa-solid fa-cart-shopping me-1"></i> Thêm vào giỏ
-                                        </a>
-                                        <a class="btn btn-outline-secondary product__btn product__btn--view" href="#">
-                                            Xem chi tiết
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </article>
-                    </div>
-
-                    <div class="col mb-4">
-                        <article class="product">
-                            <div class="product__card card h-100">
-                                <div class="product__ribbon">
-                                    <span>-15%</span>
-                                </div>
-
-                                <a class="product__thumb" href="#">
-                                    <img class="product__img img-fluid" src="/assets/image/flowers/6034_garden-style-06.jpg" alt="Garden Style 06" />
-                                </a>
-
-                                <div class="product__body card-body d-flex flex-column">
-                                    <h3 class="product__name">
-                                        <a class="product__link" href="#">Garden Style 06</a>
-                                    </h3>
-
-                                    <div class="product__price">
-                                        <span class="product__old"><del>600.000đ</del></span>
-                                        <span class="product__new">550.000đ</span>
-                                    </div>
-
-                                    <div class="product__actions ">
-                                        <a class="btn btn-danger product__btn product__btn--add" href="#">
-                                            <i class="fa-solid fa-cart-shopping me-1"></i> Thêm vào giỏ
-                                        </a>
-                                        <a class="btn btn-outline-secondary product__btn product__btn--view" href="#">
-                                            Xem chi tiết
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </article>
-                    </div>
+                    <?php foreach ($featuredProducts as $product): ?>
+                        <div class="col mb-4">
+                            <?php View::partial('partials.user.product-card', [] , $product) ?>
+                        </div>
+                    <?php endforeach; ?>
                 </div>
 
                 <div class="products__more">
-                    <a href="products.html" class="btn btn-outline-secondary products__more-btn">
+                    <a href="/products" class="btn btn-outline-secondary products__more-btn">
                         Xem tất cả sản phẩm <i class="bi bi-arrow-right ms-1"></i>
                     </a>
                 </div>
@@ -309,213 +151,15 @@
             <!-- Sale -->
             <div class="tab-pane fade" id="panel-sale" role="tabpanel" aria-labelledby="tab-sale">
                 <div class="row row-cols-2 row-cols-md-4 row-cols-lg-5">
-                    <div class="col mb-4">
-                        <article class="product">
-                            <div class="product__card card h-100">
-                                <div class="product__ribbon">
-                                    <span>-15%</span>
-                                </div>
-
-                                <a class="product__thumb" href="#">
-                                    <img class="product__img img-fluid" src="/assets/image/flowers/6034_garden-style-06.jpg" alt="Garden Style 06" />
-                                </a>
-
-                                <div class="product__body card-body d-flex flex-column">
-                                    <h3 class="product__name">
-                                        <a class="product__link" href="#">Garden Style 06</a>
-                                    </h3>
-
-                                    <div class="product__price">
-                                        <span class="product__old"><del>600.000đ</del></span>
-                                        <span class="product__new">550.000đ</span>
-                                    </div>
-
-                                    <div class="product__actions ">
-                                        <a class="btn btn-danger product__btn product__btn--add" href="#">
-                                            <i class="fa-solid fa-cart-shopping me-1"></i> Thêm vào giỏ
-                                        </a>
-                                        <a class="btn btn-outline-secondary product__btn product__btn--view" href="#">
-                                            Xem chi tiết
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </article>
-                    </div>
-
-                    <div class="col mb-4">
-                        <article class="product">
-                            <div class="product__card card h-100">
-                                <div class="product__ribbon">
-                                    <span>-15%</span>
-                                </div>
-
-                                <a class="product__thumb" href="#">
-                                    <img class="product__img img-fluid" src="/assets/image/flowers/6034_garden-style-06.jpg" alt="Garden Style 06" />
-                                </a>
-
-                                <div class="product__body card-body d-flex flex-column">
-                                    <h3 class="product__name">
-                                        <a class="product__link" href="#">Garden Style 06</a>
-                                    </h3>
-
-                                    <div class="product__price">
-                                        <span class="product__old"><del>600.000đ</del></span>
-                                        <span class="product__new">550.000đ</span>
-                                    </div>
-
-                                    <div class="product__actions ">
-                                        <a class="btn btn-danger product__btn product__btn--add" href="#">
-                                            <i class="fa-solid fa-cart-shopping me-1"></i> Thêm vào giỏ
-                                        </a>
-                                        <a class="btn btn-outline-secondary product__btn product__btn--view" href="#">
-                                            Xem chi tiết
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </article>
-                    </div>
-
-                    <div class="col mb-4">
-                        <article class="product">
-                            <div class="product__card card h-100">
-                                <div class="product__ribbon">
-                                    <span>-15%</span>
-                                </div>
-
-                                <a class="product__thumb" href="#">
-                                    <img class="product__img img-fluid" src="/assets/image/flowers/6034_garden-style-06.jpg" alt="Garden Style 06" />
-                                </a>
-
-                                <div class="product__body card-body d-flex flex-column">
-                                    <h3 class="product__name">
-                                        <a class="product__link" href="#">Garden Style 06</a>
-                                    </h3>
-
-                                    <div class="product__price">
-                                        <span class="product__old"><del>600.000đ</del></span>
-                                        <span class="product__new">550.000đ</span>
-                                    </div>
-
-                                    <div class="product__actions ">
-                                        <a class="btn btn-danger product__btn product__btn--add" href="#">
-                                            <i class="fa-solid fa-cart-shopping me-1"></i> Thêm vào giỏ
-                                        </a>
-                                        <a class="btn btn-outline-secondary product__btn product__btn--view" href="#">
-                                            Xem chi tiết
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </article>
-                    </div>
-
-                    <div class="col mb-4">
-                        <article class="product">
-                            <div class="product__card card h-100">
-                                <div class="product__ribbon">
-                                    <span>-15%</span>
-                                </div>
-
-                                <a class="product__thumb" href="#">
-                                    <img class="product__img img-fluid" src="/assets/image/flowers/6034_garden-style-06.jpg" alt="Garden Style 06" />
-                                </a>
-
-                                <div class="product__body card-body d-flex flex-column">
-                                    <h3 class="product__name">
-                                        <a class="product__link" href="#">Garden Style 06</a>
-                                    </h3>
-
-                                    <div class="product__price">
-                                        <span class="product__old"><del>600.000đ</del></span>
-                                        <span class="product__new">550.000đ</span>
-                                    </div>
-
-                                    <div class="product__actions ">
-                                        <a class="btn btn-danger product__btn product__btn--add" href="#">
-                                            <i class="fa-solid fa-cart-shopping me-1"></i> Thêm vào giỏ
-                                        </a>
-                                        <a class="btn btn-outline-secondary product__btn product__btn--view" href="#">
-                                            Xem chi tiết
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </article>
-                    </div>
-
-                    <div class="col mb-4">
-                        <article class="product">
-                            <div class="product__card card h-100">
-                                <div class="product__ribbon">
-                                    <span>-15%</span>
-                                </div>
-
-                                <a class="product__thumb" href="#">
-                                    <img class="product__img img-fluid" src="/assets/image/flowers/6034_garden-style-06.jpg" alt="Garden Style 06" />
-                                </a>
-
-                                <div class="product__body card-body d-flex flex-column">
-                                    <h3 class="product__name">
-                                        <a class="product__link" href="#">Garden Style 06</a>
-                                    </h3>
-
-                                    <div class="product__price">
-                                        <span class="product__old"><del>600.000đ</del></span>
-                                        <span class="product__new">550.000đ</span>
-                                    </div>
-
-                                    <div class="product__actions ">
-                                        <a class="btn btn-danger product__btn product__btn--add" href="#">
-                                            <i class="fa-solid fa-cart-shopping me-1"></i> Thêm vào giỏ
-                                        </a>
-                                        <a class="btn btn-outline-secondary product__btn product__btn--view" href="#">
-                                            Xem chi tiết
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </article>
-                    </div>
-
-                    <div class="col mb-4">
-                        <article class="product">
-                            <div class="product__card card h-100">
-                                <div class="product__ribbon">
-                                    <span>-15%</span>
-                                </div>
-
-                                <a class="product__thumb" href="#">
-                                    <img class="product__img img-fluid" src="/assets/image/flowers/6034_garden-style-06.jpg" alt="Garden Style 06" />
-                                </a>
-
-                                <div class="product__body card-body d-flex flex-column">
-                                    <h3 class="product__name">
-                                        <a class="product__link" href="#">Garden Style 06</a>
-                                    </h3>
-
-                                    <div class="product__price">
-                                        <span class="product__old"><del>600.000đ</del></span>
-                                        <span class="product__new">550.000đ</span>
-                                    </div>
-
-                                    <div class="product__actions ">
-                                        <a class="btn btn-danger product__btn product__btn--add" href="#">
-                                            <i class="fa-solid fa-cart-shopping me-1"></i> Thêm vào giỏ
-                                        </a>
-                                        <a class="btn btn-outline-secondary product__btn product__btn--view" href="#">
-                                            Xem chi tiết
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </article>
-                    </div>
+                    <?php foreach ($saleProducts as $product): ?>
+                        <div class="col mb-4">
+                            <?php View::partial('partials.user.product-card', [] , $product) ?>
+                        </div>
+                    <?php endforeach; ?>
                 </div>
 
                 <div class="products__more">
-                    <a href="#" class="btn btn-outline-secondary products__more-btn">
+                    <a href="/products" class="btn btn-outline-secondary products__more-btn">
                         Xem toàn bộ khuyến mãi <i class="bi bi-arrow-right ms-1"></i>
                     </a>
                 </div>
