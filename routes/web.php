@@ -1,5 +1,6 @@
 <?php
 use App\Controllers\HomeController;
+use App\Controllers\ProductsController;
 use App\Controllers\AuthController;
 use App\Controllers\ProfileController;
 
@@ -7,9 +8,12 @@ use App\Controllers\AdDashboardController;
 use App\Controllers\AdProductController;
 use App\Controllers\AdCategoryController;
 use App\Controllers\AdUserController;
+use App\Controllers\ProductController;
 
 // User
 $router->get('/', [HomeController::class, 'index']);
+$router->get('/products', [ProductController::class, 'showProducts']);
+
 $router->get('/register', [AuthController::class, 'showRegister']);
 $router->post('/register', [AuthController::class, 'register']);
 $router->get('/login', [AuthController::class, 'showLogin']);

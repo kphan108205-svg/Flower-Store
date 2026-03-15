@@ -163,7 +163,6 @@
     font-weight: 500;
     color: var(--dark-main-color);
     padding: 0 15px;
-    background-color: var(--light-main-color);
 }
 
 .page-header__select {
@@ -173,7 +172,7 @@
 
 .page-header__select:focus {
     border: 1px solid var(--dark-main-color);
-    box-shadow: 0 0 0 4px var(--light-main-color);
+    box-shadow: 0 0 0 2px var(--light-main-color);
 }
 
 .filter {
@@ -195,23 +194,29 @@
 }
 
 .filter__item {
-    padding: 10px;
     margin: 10px 0;
     border-radius: 10px;
     background-color: var(--background-color-soft);
-}
-.filter__item:hover {
-    font-weight: bold;
-    border: 1px solid var(--main-color);
-    background-color: var(--light-main-color);
-}
-.filter__item:hover .filter__link {
-    color: var(--main-color);
+    cursor: pointer;
 }
 
 .filter__link {
+    display: block;
     font-size: 1.5rem;
     color: var(--text-color);
+    padding: 8px;
+    border-radius: 10px;
+}
+
+.filter__link:hover {
+    font-weight: bold;
+    color: var(--main-color);
+}
+
+.filter__link.is-active  {
+    font-weight: bold;
+    color: var(--main-color);
+    border: 1px solid var(--main-color);
 }
 
 .filter__chip {
@@ -221,10 +226,17 @@
     border: 1px solid var(--border-color);
     border-radius: 20px;
 }
+
+.filter__chip.is-active {
+    color: var(--text-color-white);
+    background-color: var(--main-color);
+}
+
 .filter__chip:hover {
     color: var(--text-color-white);
     background-color: var(--main-color);
 }
+
 
 .filter__apply {
     background-color: var(--main-color);
@@ -239,6 +251,7 @@
 .filter__apply,
 .filter__reset {
     font-size: 1.32rem;
+    font-weight: bold;
     border-radius: 20px;
 }
 

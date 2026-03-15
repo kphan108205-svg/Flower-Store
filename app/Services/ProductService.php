@@ -245,4 +245,19 @@ final class ProductService extends BaseService {
             'itemsPerPage' => $limit
         ];
     }
+
+    public function getVisibleProductsForShop(string $categorySlug = '', string $priceRange = ''): array {
+        $products = $this->productModel->getVisibleProductsForShop($categorySlug, $priceRange);
+
+        foreach ($products as &$product) {
+            $product['images'] = !empty($product['album_images']) ? explode('||', $product['album_images']) : [];
+            unset($product['album_images']);
+        }
+
+        return $products;
+    }
+
+    public function getShopCategories(): array {
+        return $this->productModel->getShopCategories();
+    }
 }

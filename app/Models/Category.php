@@ -23,10 +23,6 @@ final class Category {
         return $stmt->fetch() ?: null;
     }
 
-
-    /**================================================ */
-
-
     public function getActiveParentCategories(): array {
         $stmt = $this->pdo->prepare('
             SELECT id, name, slug
@@ -92,10 +88,6 @@ final class Category {
 
         return $stmt->fetchAll();
     }
-
-
-    /**================================================ */
-
 
     public function create(array $data): bool {
         $stmt = $this->pdo->prepare('

@@ -23,10 +23,6 @@ final class Product {
         return $stmt->fetch() ?: null;
     }
 
-
-    /**================================================ */
-
-
     public function getProductsPaginated(array $filters = [], int $limit = 10, int $offset = 0): array {
         $sql = "
             SELECT 
@@ -81,22 +77,22 @@ final class Product {
 
     public function getFeaturedProductsForHome(int $limit = 10): array {
         $stmt = $this->pdo->prepare("
-        SELECT
-            p.*,
-            c.name AS category_name,
-            GROUP_CONCAT(pi.image_path ORDER BY pi.sort_order ASC, pi.id ASC SEPARATOR '||') AS album_images
-        FROM products p
-        INNER JOIN categories c
-            ON p.category_id = c.id
-        LEFT JOIN product_images pi
-            ON p.id = pi.product_id
-        WHERE p.is_featured = 1
-          AND p.status != 'hidden'
-          AND c.is_active = 1
-        GROUP BY p.id
-        ORDER BY p.created_at DESC
-        LIMIT :limit
-    ");
+            SELECT
+                p.*,
+                c.name AS category_name,
+                GROUP_CONCAT(pi.image_path ORDER BY pi.sort_order ASC, pi.id ASC SEPARATOR '||') AS album_images
+            FROM products p
+            INNER JOIN categories c
+                ON p.category_id = c.id
+            LEFT JOIN product_images pi
+                ON p.id = pi.product_id
+            WHERE p.is_featured = 1
+            AND p.status != 'hidden'
+            AND c.is_active = 1
+            GROUP BY p.id
+            ORDER BY p.created_at DESC
+            LIMIT :limit
+        ");
 
         $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
         $stmt->execute();
@@ -129,9 +125,82 @@ final class Product {
         return $stmt->fetchAll();
     }
 
+    public function getVisibleProductsForShop(string $categorySlug = '', string $priceRange = ''): array {
+        $sql = "
+            SELECT
+                p.*,
+                c.name AS category_name,
+                c.slug AS category_slug,
+                c.parent_id,
+            GROUP_CONCAT(pi.image_path ORDER BY pi.sort_order ASC, pi.id ASC SEPARATOR '||') AS album_images
+            FROM products p
+            INNER JOIN categories c
+                ON p.category_id = c.id
+            LEFT JOIN product_images pi
+                ON p.id = pi.product_id
+            WHERE p.status != 'hidden'
+            AND c.is_active = 1
+        ";
 
-    /**================================================ */
+        $params = [];
 
+        if ($categorySlug !== '') {
+            $sql .= " AND c.slug = :category_slug";
+            $params['category_slug'] = $categorySlug;
+        }
+
+        if ($priceRange === 'under_300') {
+            $sql .= " AND p.price_sale < :price_under_300";
+            $params['price_under_300'] = 300000;
+        }
+
+        if ($priceRange === '300_500') {
+            $sql .= " AND p.price_sale >= :price_min_300 AND p.price_sale <= :price_max_500";
+            $params['price_min_300'] = 300000;
+            $params['price_max_500'] = 500000;
+        }
+
+        if ($priceRange === '500_800') {
+            $sql .= " AND p.price_sale > :price_min_500 AND p.price_sale <= :price_max_800";
+            $params['price_min_500'] = 500000;
+            $params['price_max_800'] = 800000;
+        }
+
+        if ($priceRange === 'over_800') {
+            $sql .= " AND p.price_sale > :price_over_800";
+            $params['price_over_800'] = 800000;
+        }
+
+        $sql .= "
+            GROUP BY p.id
+            ORDER BY p.created_at DESC
+        ";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+
+        return $stmt->fetchAll();
+    }
+
+    public function getShopCategories(): array {
+        $stmt = $this->pdo->prepare("
+            SELECT DISTINCT
+                c.id,
+                c.name,
+                c.slug,
+                c.parent_id
+            FROM categories c
+            INNER JOIN products p
+                ON p.category_id = c.id
+            WHERE c.is_active = 1
+            AND p.status != 'hidden'
+            ORDER BY c.name ASC
+        ");
+
+        $stmt->execute();
+
+        return $stmt->fetchAll();
+    }
 
     public function create(array $data): int {
         $stmt = $this->pdo->prepare('

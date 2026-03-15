@@ -19,7 +19,7 @@ if (!empty($_SESSION['flash_notification'])) {
         <?= htmlspecialchars($meta['title']) ?>
     </title>
 
-    <link rel="shortcut icon" href="/assets/image/logo/logo-icon.png"/>
+    <link rel="shortcut icon" href="/assets/images/logo/logo-icon.png"/>
     <link rel="stylesheet" href="/assets/font/font-awesome/css/all.css"/>
 
     <!-- Bootstrap -->
