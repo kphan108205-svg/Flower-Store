@@ -81,7 +81,7 @@ if (!function_exists('buildProductFilterUrl')) {
                                 <?php foreach ($categories as $category): ?>
                                     <li class="filter__item">
                                         <a href="<?= htmlspecialchars(buildProductFilterUrl($category['slug'] ?? '', $activePriceRange)) ?>"
-                                            class="filter__link <?= $activeCategorySlug === $category['slug'] ? 'is-active' : '' ?>">
+                                            class="filter__link <?= $activeCategorySlug === ($category['slug'] ?? '') ? 'is-active' : '' ?>">
                                             <?= htmlspecialchars($category['name'] ?? '')  ?>
                                         </a>
                                     </li>
@@ -144,7 +144,7 @@ if (!function_exists('buildProductFilterUrl')) {
 
                     <!-- Pagination -->
                     <?php if (!empty($products) && !empty($paginator)): ?>
-                        <div class=" pagination-wrap mt-4">
+                        <div class="pagination-wrap mt-4">
                             <?= $paginator ?>
                         </div>
                     <?php endif; ?>

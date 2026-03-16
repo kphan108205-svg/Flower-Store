@@ -7,8 +7,39 @@ $productImages = $product['images'] ?? [];
 $priceOriginal = (float)($product['price_original'] ?? 0);
 $priceSale = (float)($product['price_sale'] ?? 0);
 $description = $product['description'] ?? '';
-
 $hasDiscount = $priceOriginal > $priceSale && $priceSale > 0;
+
+function renderProductDescription(string $description): string {
+    $lines = preg_split('/\r\n|\r|\n/', trim($description));
+    $html = '';
+    $listItems = [];
+
+    foreach ($lines as $line) {
+        $line = trim($line);
+
+        if ($line === '')
+            continue;
+
+        $escapedLine = htmlspecialchars($line);
+
+        if (preg_match('/^.+:\s*.+$/u', $line)) {
+            $listItems[] = '<li class="product-desc__item">' . $escapedLine . '</li>';
+            continue;
+        }
+
+        if (!empty($listItems)) {
+            $html .= '<ul class="product-desc__list">' . implode('', $listItems) . '</ul>';
+            $listItems = [];
+        }
+
+        $html .= '<p class="product-desc__text">' . $escapedLine . '</p>';
+    }
+
+    if (!empty($listItems))
+        $html .= '<ul class="product-desc__list">' . implode('', $listItems) . '</ul>';
+
+    return $html;
+}
 ?>
 <div class="container">
     <nav class="main__breadcrumb" aria-label="breadcrumb">
@@ -30,7 +61,7 @@ $hasDiscount = $priceOriginal > $priceSale && $priceSale > 0;
     <div class="product-detail">
         <div class="row gx-4 gy-4">
             <!-- Gallery -->
-            <div class="col-12 col-lg-6">
+            <div class="col-12 col-lg-5">
                 <div class="product-gallery">
                     <div class="product-gallery__main swiper main-slider">
                         <div class="swiper-wrapper">
@@ -55,7 +86,7 @@ $hasDiscount = $priceOriginal > $priceSale && $priceSale > 0;
             </div>
 
             <!-- Summary -->
-            <div class="col-12 col-lg-6">
+            <div class="col-12 col-lg-7">
                 <div class="product-summary">
                     <div class="product-summary__header">
                         <h1 class="product-summary__title"><?= htmlspecialchars($productName) ?></h1>
@@ -81,9 +112,7 @@ $hasDiscount = $priceOriginal > $priceSale && $priceSale > 0;
                     <div class="product-desc">
                         <h2 class="product-desc__title">Mô tả sản phẩm</h2>
 
-                        <p class="product-desc__text">
-                            <?= nl2br(htmlspecialchars($description)) ?>
-                        </p>
+                        <?= renderProductDescription($description) ?>
 
                         <p class="product-summary__note product-summary__note--disclaimer">
                             <i>Sản phẩm thực nhận có thể khác hình đại diện (tính thủ công & tính chất tự nhiên của hàng nông nghiệp).</i>
