@@ -89,6 +89,26 @@ final class Category {
         return $stmt->fetchAll();
     }
 
+    public function getShopCategories(): array {
+        $stmt = $this->pdo->prepare("
+            SELECT DISTINCT
+                c.id,
+                c.name,
+                c.slug,
+                c.parent_id
+            FROM categories c
+            INNER JOIN products p
+                ON p.category_id = c.id
+            WHERE c.is_active = 1
+            AND p.status != 'hidden'
+            ORDER BY c.name ASC
+        ");
+
+        $stmt->execute();
+
+        return $stmt->fetchAll();
+    }
+
     public function create(array $data): bool {
         $stmt = $this->pdo->prepare('
             INSERT INTO categories ( parent_id, name, slug, is_active, created_at, updated_at) 

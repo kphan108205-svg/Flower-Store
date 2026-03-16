@@ -75,54 +75,34 @@ final class Product {
         return $stmt->fetchAll();
     }
 
-    public function getFeaturedProductsForHome(int $limit = 10): array {
-        $stmt = $this->pdo->prepare("
-            SELECT
-                p.*,
-                c.name AS category_name,
-                GROUP_CONCAT(pi.image_path ORDER BY pi.sort_order ASC, pi.id ASC SEPARATOR '||') AS album_images
+    public function countProducts(array $filters = []): int {
+        $sql = "
+            SELECT COUNT(*)
             FROM products p
-            INNER JOIN categories c
-                ON p.category_id = c.id
-            LEFT JOIN product_images pi
-                ON p.id = pi.product_id
-            WHERE p.is_featured = 1
-            AND p.status != 'hidden'
-            AND c.is_active = 1
-            GROUP BY p.id
-            ORDER BY p.created_at DESC
-            LIMIT :limit
-        ");
+            WHERE 1=1
+        ";
 
-        $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
-        $stmt->execute();
+        $params = [];
 
-        return $stmt->fetchAll();
-    }
+        if (($filters['keyword'] ?? '') !== '') {
+            $sql .= " AND p.name LIKE :keyword";
+            $params['keyword'] = '%' . $filters['keyword'] . '%';
+        }
 
-    public function getSaleProductsForHome(int $limit = 10): array {
-        $stmt = $this->pdo->prepare("
-            SELECT
-                p.*,
-                c.name AS category_name,
-                GROUP_CONCAT(pi.image_path ORDER BY pi.sort_order ASC, pi.id ASC SEPARATOR '||') AS album_images
-            FROM products p
-            INNER JOIN categories c
-                ON p.category_id = c.id
-            LEFT JOIN product_images pi
-                ON p.id = pi.product_id
-            WHERE p.price_sale < p.price_original
-            AND p.status != 'hidden'
-            AND c.is_active = 1
-            GROUP BY p.id
-            ORDER BY p.created_at DESC
-            LIMIT :limit
-        ");
+        if (($filters['category_id'] ?? '') !== '') {
+            $sql .= " AND p.category_id = :category_id";
+            $params['category_id'] = (int)$filters['category_id'];
+        }
 
-        $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
-        $stmt->execute();
+        if (($filters['status'] ?? '') !== '') {
+            $sql .= " AND p.status = :status";
+            $params['status'] = $filters['status'];
+        }
 
-        return $stmt->fetchAll();
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+
+        return (int)$stmt->fetchColumn();
     }
 
     public function getVisibleProductsForShop(string $categorySlug = '', string $priceRange = '', int $limit = 12, int $offset = 0): array {
@@ -149,27 +129,7 @@ final class Product {
             $params['category_slug'] = $categorySlug;
         }
 
-        if ($priceRange === 'under_300') {
-            $sql .= " AND p.price_sale < :price_under_300";
-            $params['price_under_300'] = 300000;
-        }
-
-        if ($priceRange === '300_500') {
-            $sql .= " AND p.price_sale >= :price_min_300 AND p.price_sale <= :price_max_500";
-            $params['price_min_300'] = 300000;
-            $params['price_max_500'] = 500000;
-        }
-
-        if ($priceRange === '500_800') {
-            $sql .= " AND p.price_sale > :price_min_500 AND p.price_sale <= :price_max_800";
-            $params['price_min_500'] = 500000;
-            $params['price_max_800'] = 800000;
-        }
-
-        if ($priceRange === 'over_800') {
-            $sql .= " AND p.price_sale > :price_over_800";
-            $params['price_over_800'] = 800000;
-        }
+        $this->applyPriceRangeFilter($sql, $params, $priceRange);
 
         $sql .= "
             GROUP BY p.id
@@ -190,21 +150,62 @@ final class Product {
         return $stmt->fetchAll();
     }
 
-    public function getShopCategories(): array {
-        $stmt = $this->pdo->prepare("
-            SELECT DISTINCT
-                c.id,
-                c.name,
-                c.slug,
-                c.parent_id
-            FROM categories c
-            INNER JOIN products p
+    public function countVisibleProductsForShop(string $categorySlug = '', string $priceRange = ''): int {
+        $sql = "
+            SELECT COUNT(*)
+            FROM products p
+            INNER JOIN categories c
                 ON p.category_id = c.id
-            WHERE c.is_active = 1
-            AND p.status != 'hidden'
-            ORDER BY c.name ASC
-        ");
+            WHERE p.status != 'hidden'
+            AND c.is_active = 1
+        ";
 
+        $params = [];
+
+        if ($categorySlug !== '') {
+            $sql .= " AND c.slug = :category_slug";
+            $params['category_slug'] = $categorySlug;
+        }
+
+        $this->applyPriceRangeFilter($sql, $params, $priceRange);
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+
+        return (int)$stmt->fetchColumn();
+    }
+    
+    public function getHomeProducts(string $type = 'featured', int $limit = 10): array {
+        $sql = "
+            SELECT
+                p.*,
+                c.name AS category_name,
+                GROUP_CONCAT(pi.image_path ORDER BY pi.sort_order ASC, pi.id ASC SEPARATOR '||') AS album_images
+            FROM products p
+            INNER JOIN categories c
+                ON p.category_id = c.id
+            LEFT JOIN product_images pi
+                ON p.id = pi.product_id
+            WHERE p.status != 'hidden'
+            AND c.is_active = 1
+        ";
+
+        if ($type === 'featured') {
+            $sql .= " AND p.is_featured = 1";
+        }
+
+        if ($type === 'sale') {
+            $sql .= " AND p.price_sale < p.price_original";
+        }
+
+        $sql .= "
+            GROUP BY p.id
+            ORDER BY p.created_at DESC
+            LIMIT :limit
+        ";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
         $stmt->execute();
 
         return $stmt->fetchAll();
@@ -301,81 +302,37 @@ final class Product {
         return $stmt->execute(['product_id' => $id]);
     }
 
-
-    public function countVisibleProductsForShop(string $categorySlug = '', string $priceRange = ''): int {
-        $sql = "
-            SELECT COUNT(*)
-            FROM products p
-            INNER JOIN categories c
-                ON p.category_id = c.id
-            WHERE p.status != 'hidden'
-            AND c.is_active = 1
+    private function applyPriceRangeFilter(string &$sql, array &$params  , string $priceRange): void {
+        $effectivePriceExpr = "
+            CASE
+                WHEN p.price_sale IS NOT NULL AND p.price_sale > 0 AND p.price_sale < p.price_original
+                THEN p.price_sale
+                ELSE p.price_original
+            END
         ";
 
-        $params = [];
-
-        if ($categorySlug !== '') {
-            $sql .= " AND c.slug = :category_slug";
-            $params['category_slug'] = $categorySlug;
-        }
-
         if ($priceRange === 'under_300') {
-            $sql .= " AND p.price_sale < :price_under_300";
+            $sql .= " AND {$effectivePriceExpr} < :price_under_300";
             $params['price_under_300'] = 300000;
         }
 
         if ($priceRange === '300_500') {
-            $sql .= " AND p.price_sale >= :price_min_300
-                    AND p.price_sale <= :price_max_500";
+            $sql .= " AND {$effectivePriceExpr} >= :price_min_300
+                      AND {$effectivePriceExpr} <= :price_max_500";
             $params['price_min_300'] = 300000;
             $params['price_max_500'] = 500000;
         }
 
         if ($priceRange === '500_800') {
-            $sql .= " AND p.price_sale > :price_min_500
-                    AND p.price_sale <= :price_max_800";
+            $sql .= " AND {$effectivePriceExpr} > :price_min_500
+                      AND {$effectivePriceExpr} <= :price_max_800";
             $params['price_min_500'] = 500000;
             $params['price_max_800'] = 800000;
         }
 
         if ($priceRange === 'over_800') {
-            $sql .= " AND p.price_sale > :price_over_800";
+            $sql .= " AND {$effectivePriceExpr} > :price_over_800";
             $params['price_over_800'] = 800000;
         }
-
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->execute($params);
-
-        return (int)$stmt->fetchColumn();
-    }
-
-    public function countProducts(array $filters = []): int {
-        $sql = "
-            SELECT COUNT(*)
-            FROM products p
-            WHERE 1=1
-        ";
-
-        $params = [];
-
-        if (($filters['keyword'] ?? '') !== '') {
-            $sql .= " AND p.name LIKE :keyword";
-            $params['keyword'] = '%' . $filters['keyword'] . '%';
-        }
-
-        if (($filters['category_id'] ?? '') !== '') {
-            $sql .= " AND p.category_id = :category_id";
-            $params['category_id'] = (int)$filters['category_id'];
-        }
-
-        if (($filters['status'] ?? '') !== '') {
-            $sql .= " AND p.status = :status";
-            $params['status'] = $filters['status'];
-        }
-
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->execute($params);
-
-        return (int)$stmt->fetchColumn();
     }
 }

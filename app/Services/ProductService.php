@@ -5,13 +5,16 @@ use App\Core\BaseService;
 use App\Core\FileUploader;
 use App\Core\Slug;
 use App\Models\Product;
+use App\Models\Category;
 
 final class ProductService extends BaseService {
     private Product $productModel;
+    private Category $categoryModel;
 
     public function __construct() {
         parent::__construct();
         $this->productModel = new Product($this->pdo);
+        $this->categoryModel = new Category($this->pdo);
     }
 
     public function create(array $input, array $files): array {
@@ -267,6 +270,6 @@ final class ProductService extends BaseService {
     }
 
     public function getShopCategories(): array {
-        return $this->productModel->getShopCategories();
+        return $this->categoryModel->getShopCategories();
     }
 }

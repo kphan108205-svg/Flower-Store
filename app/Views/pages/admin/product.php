@@ -414,7 +414,7 @@ unset($_SESSION['open_modal']);
 
                 <hr class="admin-divider" />
 
-                <div class="admin-category-list mt-4">
+                <div class="admin-category-list mt-4" style="max-height: 450px; overflow: scroll;">
                     <?php foreach ($parentCategories as $parent): ?>
                         <div class="border rounded p-3 mb-3">
                             <div class="d-flex justify-content-between align-items-center mb-2">

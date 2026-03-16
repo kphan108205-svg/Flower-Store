@@ -20,11 +20,11 @@ final class HomeService extends BaseService {
     }
 
     public function getFeaturedProducts(int $limit = 10): array {
-        return $this->normalizeProducts($this->productModel->getFeaturedProductsForHome($limit));
+        return $this->normalizeProducts($this->productModel->getHomeProducts('featured', $limit));
     }
 
     public function getSaleProducts(int $limit = 10): array {
-        return $this->normalizeProducts($this->productModel->getSaleProductsForHome($limit));
+        return $this->normalizeProducts($this->productModel->getHomeProducts('sale', $limit));
     }
 
     private function normalizeProducts(array $products): array {
