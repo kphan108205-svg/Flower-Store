@@ -10,7 +10,7 @@
                         </a>
 
                         <div class="footer-brand__apps d-flex align-items-center gap-3">
-                            <img class="footer-brand__qr img-fluid" src="./assets/images/stores/qr.png.webp" alt="QR" />
+                            <img class="footer-brand__qr img-fluid" src="/assets/images/stores/qr.png.webp" alt="QR" />
                             <div class="footer-brand__stores d-flex flex-column gap-2">
                                 <a href="#" class="footer-brand__store-link">
                                     <img src="/assets/images/stores/appstore.png.webp" alt="App Store" class="img-fluid" />

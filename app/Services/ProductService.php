@@ -269,6 +269,21 @@ final class ProductService extends BaseService {
         ];
     }
 
+    public function getVisibleProductDetailBySlug(string $slug): ?array {
+        if ($slug === '')
+            return null;
+
+        $product =  $this->productModel->getVisibleProductDetailBySlug($slug);
+
+        if (!$product)
+            return null;
+
+        $product['images'] = !empty($product['album_images']) ? explode('||', $product['album_images']) : [];
+
+        unset($product['album_images']);
+        return $product;
+    }
+
     public function getShopCategories(): array {
         return $this->categoryModel->getShopCategories();
     }

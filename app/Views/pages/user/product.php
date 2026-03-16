@@ -1,7 +1,5 @@
 <?php
-
 use App\Core\View;
-use App\Models\Category;
 
 $products = $data['products'] ?? [];
 $categories = $data['categories'] ?? [];
@@ -9,19 +7,23 @@ $paginator = $data['paginator'] ?? null;
 $activePriceRange = $data['activePriceRange'] ?? '';
 $activeCategorySlug = $data['activeCategorySlug'] ?? '';
 
-function buildProductFilterUrl(string $categorySlug = '', string $priceRange = ''): string
-{
-    $params = [];
+if (!function_exists('buildProductFilterUrl')) {
+    function buildProductFilterUrl(string $categorySlug = '', string $priceRange = ''): string
+    {
+        $params = [];
 
-    if ($categorySlug !== '')
-        $params['category'] = $categorySlug;
+        if ($categorySlug !== '') {
+            $params['category'] = $categorySlug;
+        }
 
-    if ($priceRange !== '')
-        $params['price'] = $priceRange;
+        if ($priceRange !== '') {
+            $params['price'] = $priceRange;
+        }
 
-    $queryString = http_build_query($params);
+        $queryString = http_build_query($params);
 
-    return '/products' . ($queryString !== '' ? '?' . $queryString : '');
+        return '/products' . ($queryString !== '' ? '?' . $queryString : '');
+    }
 }
 
 ?>
@@ -42,14 +44,16 @@ function buildProductFilterUrl(string $categorySlug = '', string $priceRange = '
             <div class="col-12">
                 <div class="page-header__heading">
                     <?php if ($activeCategorySlug !== ''): ?>
-                        <?php foreach ($products as $product): ?>
-                            <?php if ($activeCategorySlug === $product['category_slug']): ?>
-                                <h1 class="page-header__title">
-                                    <?= htmlspecialchars($product['category_name']);
-                                    break; ?>
-                                </h1>
-                            <?php endif; ?>
-                        <?php endforeach; ?>
+                        <?php
+                            $activeCategoryName = 'Sản phẩm';
+                            foreach ($categories as $category) {
+                                if (($category['slug'] ?? '') === $activeCategorySlug) {
+                                    $activeCategoryName = $category['name'] ?? 'Sản phẩm';
+                                    break;
+                                }
+                            }
+                        ?>
+                        <h1 class="page-header__title"><?= htmlspecialchars($activeCategoryName) ?></h1>
                     <?php else: ?>
                         <h1 class="page-header__title">Sản phẩm</h1>
                     <?php endif; ?>
@@ -89,34 +93,23 @@ function buildProductFilterUrl(string $categorySlug = '', string $priceRange = '
                         <div class="filter__group">
                             <h3 class="filter__title">Khoảng giá</h3>
                             <div class="filter__chips d-flex flex-wrap gap-2">
-                                <a
-                                    href="<?= htmlspecialchars(buildProductFilterUrl($activeCategorySlug, 'under_300')) ?>"
-                                    class="filter__chip <?= $activePriceRange === 'under_300' ? 'is-active' : '' ?>"
-                                    role="button">
+                                <a href="<?= htmlspecialchars(buildProductFilterUrl($activeCategorySlug, 'under_300')) ?>" class="filter__chip <?= $activePriceRange === 'under_300' ? 'is-active' : '' ?>">
                                     Dưới 300K
                                 </a>
 
-                                <a
-                                    href="<?= htmlspecialchars(buildProductFilterUrl($activeCategorySlug, '300_500')) ?>"
-                                    class="filter__chip <?= $activePriceRange === '300_500' ? 'is-active' : '' ?>">
+                                <a href="<?= htmlspecialchars(buildProductFilterUrl($activeCategorySlug, '300_500')) ?>" class="filter__chip <?= $activePriceRange === '300_500' ? 'is-active' : '' ?>">
                                     300K – 500K
                                 </a>
 
-                                <a
-                                    href="<?= htmlspecialchars(buildProductFilterUrl($activeCategorySlug, '500_800')) ?>"
-                                    class="filter__chip <?= $activePriceRange === '500_800' ? 'is-active' : '' ?>">
+                                <a href="<?= htmlspecialchars(buildProductFilterUrl($activeCategorySlug, '500_800')) ?>" class="filter__chip <?= $activePriceRange === '500_800' ? 'is-active' : '' ?>">
                                     500K – 800K
                                 </a>
 
-                                <a
-                                    href="<?= htmlspecialchars(buildProductFilterUrl($activeCategorySlug, 'over_800')) ?>"
-                                    class="filter__chip <?= $activePriceRange === 'over_800' ? 'is-active' : '' ?>">
+                                <a href="<?= htmlspecialchars(buildProductFilterUrl($activeCategorySlug, 'over_800')) ?>" class="filter__chip <?= $activePriceRange === 'over_800' ? 'is-active' : '' ?>">
                                     Trên 800K
                                 </a>
 
-                                <a
-                                    href="<?= htmlspecialchars(buildProductFilterUrl($activeCategorySlug, '')) ?>"
-                                    class="filter__chip <?= $activePriceRange === '' ? 'is-active' : '' ?>">
+                                <a href="<?= htmlspecialchars(buildProductFilterUrl($activeCategorySlug, '')) ?>" class="filter__chip <?= $activePriceRange === '' ? 'is-active' : '' ?>">
                                     Tất cả
                                 </a>
                             </div>
@@ -150,7 +143,7 @@ function buildProductFilterUrl(string $categorySlug = '', string $priceRange = '
                     <?php endif; ?>
 
                     <!-- Pagination -->
-                     <?php if (!empty($products) && !empty($paginator)): ?>
+                    <?php if (!empty($products) && !empty($paginator)): ?>
                         <div class=" pagination-wrap mt-4">
                             <?= $paginator ?>
                         </div>

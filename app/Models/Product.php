@@ -174,6 +174,31 @@ final class Product {
 
         return (int)$stmt->fetchColumn();
     }
+
+    public function getVisibleProductDetailBySlug(string $slug): ?array {
+        $stmt = $this->pdo->prepare("
+            SELECT
+                p.*,
+                c.name AS category_name,
+                c.slug AS category_slug,
+                c.parent_id,
+                GROUP_CONCAT(pi.image_path ORDER BY pi.sort_order ASC, pi.id ASC SEPARATOR '||') AS album_images
+            FROM products p
+            INNER JOIN categories c
+                ON p.category_id = c.id
+            LEFT JOIN product_images pi
+                ON p.id = pi.product_id
+            WHERE p.slug = :slug
+            AND p.status != 'hidden'
+            AND c.is_active = 1
+            GROUP BY p.id
+            LIMIT 1
+        ");
+
+        $stmt->execute(['slug' => $slug]);
+
+        return $stmt->fetch() ?: null;
+    }
     
     public function getHomeProducts(string $type = 'featured', int $limit = 10): array {
         $sql = "

@@ -13,6 +13,7 @@ use App\Controllers\ProductController;
 // User
 $router->get('/', [HomeController::class, 'index']);
 $router->get('/products', [ProductController::class, 'showProducts']);
+$router->get('/products/product-detail', [ProductController::class, 'showDetail']);
 
 $router->get('/register', [AuthController::class, 'showRegister']);
 $router->post('/register', [AuthController::class, 'register']);

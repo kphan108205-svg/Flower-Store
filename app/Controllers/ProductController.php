@@ -34,7 +34,24 @@ final class ProductController extends BaseController {
             'layouts.user.main',
             [
                 'title'    => 'Sản phẩm',
-                'showChat' => true,
+            ],
+        );
+    }
+
+    public function showDetail(): void {
+        $slug = trim($_GET['slug'] ?? '');
+
+        $product = $this->productService->getVisibleProductDetailBySlug($slug);
+
+        View::renderLayout(
+            'pages.user.product-detail',
+            [
+                'product' => $product,
+            ],
+            'layouts.user.main',
+            [
+                'title'   => $product['name'] ?? 'Chi tiết sản phẩm',
+                'scripts' => ['/assets/js/swiper.js'],
             ],
         );
     }

@@ -16,13 +16,13 @@ $discountPercent = $hasDiscount ? (int)round((($priceOriginal - $priceSale) / $p
             <?php endif; ?>
         </div>
 
-        <a class="product__thumb" href="/product/<?= urlencode($productSlug) ?>">
+        <a class="product__thumb" href="/products/product-detail?slug=<?= urlencode($productSlug) ?>">
             <img class="product__img img-fluid" src="<?= htmlspecialchars($productThumbnail) ?>" alt="<?= htmlspecialchars($productName) ?>" />
         </a>
 
         <div class="product__body card-body d-flex flex-column">
             <h3 class="product__name">
-                <a class="product__link" href="/product/<?= urlencode($productSlug) ?>">
+                <a class="product__link" href="/products/product-detail?slug=<?= urlencode($productSlug) ?>">
                     <?= htmlspecialchars($productName) ?>
                 </a>
             </h3>
@@ -46,7 +46,7 @@ $discountPercent = $hasDiscount ? (int)round((($priceOriginal - $priceSale) / $p
                 <a class="btn btn-danger product__btn product__btn--add" href="#">
                     <i class="fa-solid fa-cart-shopping me-1"></i> Thêm vào giỏ
                 </a>
-                <a class="btn btn-outline-secondary product__btn product__btn--view" href="/product/<?= urlencode($productSlug) ?>">
+                <a class="btn btn-outline-secondary product__btn product__btn--view" href="/products/product-detail?slug=<?= urlencode($productSlug) ?>">
                     Xem chi tiết
                 </a>
             </div>
