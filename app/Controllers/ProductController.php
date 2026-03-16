@@ -16,11 +16,18 @@ final class ProductController extends BaseController {
         $categorySlug = trim($_GET['category'] ?? '');
         $priceRange = trim($_GET['price'] ?? '');
 
+        $currentPage = $this->getCurrentPage();
+        $itemsPerPage = 12;
+
+        $resutl = $this->productService->getVisibleProductsForShop($categorySlug, $priceRange, $currentPage, $itemsPerPage);
+        $paginator = $this->makePaginator($resutl['totalItems'], $resutl['itemsPerPage'], $resutl['currentPage'], '/products');
+
         View::renderLayout(
             'pages.user.product',
             [
-                'products'           => $this->productService->getVisibleProductsForShop($categorySlug, $priceRange),
+                'products'           => $resutl['products'],
                 'categories'         => $this->productService->getShopCategories(),
+                'paginator'          => $paginator,
                 'activePriceRange'   => $priceRange,
                 'activeCategorySlug' => $categorySlug,
             ],

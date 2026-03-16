@@ -5,6 +5,7 @@ use App\Models\Category;
 
 $products = $data['products'] ?? [];
 $categories = $data['categories'] ?? [];
+$paginator = $data['paginator'] ?? null;
 $activePriceRange = $data['activePriceRange'] ?? '';
 $activeCategorySlug = $data['activeCategorySlug'] ?? '';
 
@@ -147,7 +148,13 @@ function buildProductFilterUrl(string $categorySlug = '', string $priceRange = '
                             <?php endforeach; ?>
                         </div>
                     <?php endif; ?>
+
                     <!-- Pagination -->
+                     <?php if (!empty($products) && !empty($paginator)): ?>
+                        <div class=" pagination-wrap mt-4">
+                            <?= $paginator ?>
+                        </div>
+                    <?php endif; ?>
                 </div>
             </section>
         </div>

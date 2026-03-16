@@ -4,6 +4,17 @@ $defaultAvatar = "https://ui-avatars.com/api/?name=" . urlencode($profileData['f
 $displayAvatar = !empty($profileData['avatar']) ? $profileData['avatar'] : $defaultAvatar;
 ?>
 <div class="container">
+    <nav class="main__breadcrumb" aria-label="breadcrumb">
+        <ol class="breadcrumb mb-3">
+            <li class="breadcrumb-item">
+                <a class="breadcrumb__link" href="/">Trang chủ</a>
+            </li>
+            <li class="breadcrumb-item">
+                <a class="breadcrumb__link" href="/profile">Hồ sơ</a>
+            </li>
+        </ol>
+    </nav>
+
     <div class="profile">
         <div class="row justify-content-center">
             <div class="col-12 col-md-10">
