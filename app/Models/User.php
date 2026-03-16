@@ -52,18 +52,18 @@ final class User {
     public function getUsersPaginated(array $filters = [], int $limit = 10, int $offset = 0): array {
         $sql =
             'SELECT
-            id,
-            full_name,
-            email,
-            phone,
-            address,
-            avatar,
-            role,
-            is_active,
-            created_at,
-            updated_at
-        FROM users
-        WHERE 1=1';
+                id,
+                full_name,
+                email,
+                phone,
+                address,
+                avatar,
+                role,
+                is_active,
+                created_at,
+                updated_at
+            FROM users
+            WHERE 1=1';
 
         $params = [];
 

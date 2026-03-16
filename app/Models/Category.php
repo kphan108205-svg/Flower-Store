@@ -159,7 +159,7 @@ final class Category {
         $stmt = $this->pdo->prepare('
             UPDATE categories
             SET is_active = :is_active
-            WHERE parent_id = :parent_id;
+            WHERE parent_id = :parent_id
         ');
 
         return $stmt->execute([
