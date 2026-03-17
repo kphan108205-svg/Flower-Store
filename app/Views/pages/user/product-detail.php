@@ -9,7 +9,11 @@ $priceSale = (float)($product['price_sale'] ?? 0);
 $description = $product['description'] ?? '';
 $hasDiscount = $priceOriginal > $priceSale && $priceSale > 0;
 
-function renderProductDescription(string $description): string {
+$comments = $data['comments'] ?? [];
+$isLoggedIn = $data['isLoggedIn'] ?? false;
+
+function renderProductDescription(string $description): string
+{
     $lines = preg_split('/\r\n|\r|\n/', trim($description));
     $html = '';
     $listItems = [];
@@ -67,7 +71,7 @@ function renderProductDescription(string $description): string {
                         <div class="swiper-wrapper">
                             <?php foreach ($productImages as $index => $image): ?>
                                 <div class="swiper-slide">
-                                    <img class="product-gallery__img" src="<?= htmlspecialchars($image ?? '') ?>" alt="<?= htmlspecialchars($productName . '-' . ($index + 1)) ?>"/>
+                                    <img class="product-gallery__img" src="<?= htmlspecialchars($image ?? '') ?>" alt="<?= htmlspecialchars($productName . '-' . ($index + 1)) ?>" />
                                 </div>
                             <?php endforeach; ?>
                         </div>
@@ -77,7 +81,7 @@ function renderProductDescription(string $description): string {
                         <div class="swiper-wrapper">
                             <?php foreach ($productImages as $index => $image): ?>
                                 <div class="product-gallery__thumb-slide swiper-slide">
-                                    <img class="product-gallery__thumb-img" src="<?= htmlspecialchars($image ?? '') ?>" alt="<?= htmlspecialchars($productName . '-' . ($index + 1)) ?>"/>
+                                    <img class="product-gallery__thumb-img" src="<?= htmlspecialchars($image ?? '') ?>" alt="<?= htmlspecialchars($productName . '-' . ($index + 1)) ?>" />
                                 </div>
                             <?php endforeach; ?>
                         </div>
@@ -92,7 +96,7 @@ function renderProductDescription(string $description): string {
                         <h1 class="product-summary__title"><?= htmlspecialchars($productName) ?></h1>
 
                         <div class="product-summary__price">
-                             <?php if ($hasDiscount): ?>
+                            <?php if ($hasDiscount): ?>
                                 <span class="product-summary__old-price">
                                     <del><?= number_format($priceOriginal, 0, ',', '.') ?>đ</del>
                                 </span>
@@ -141,53 +145,54 @@ function renderProductDescription(string $description): string {
             <h2 class="product-comments__title">Bình luận</h2>
         </div>
 
-        <!-- Đã đăng nhập -->
-        <div class="product-comments__form">
-            <form class="comment-form">
-                <textarea class="form-control comment-form__textarea" rows="3" placeholder="Viết bình luận của bạn..."></textarea>
-
-                <div class="comment-form__actions">
-                    <button type="submit" class="btn btn-danger comment-form__btn">
-                        Gửi bình luận
-                    </button>
-                </div>
-            </form>
-        </div>
-
-        <!-- Chưa đăng nhập -->
-        <!-- <div class="product-comments__login-required">
+        <?php if ($isLoggedIn): ?>
+            <div class="product-comments__form">
+                <form class="comment-form" method="POST" action="/products/product-comment">
+                    <input type="hidden" name="_csrf" value="<?= \App\Core\Csrf::token('comments') ?>">
+                    <input type="hidden" name="product_id" value="<?= htmlspecialchars((string)($product['id'] ?? '')) ?>">
+                    <input type="hidden" name="slug" value="<?= htmlspecialchars($productSlug) ?>">
+                    <textarea name="content" class="form-control comment-form__textarea" rows="2" placeholder="Nhập bình luận của bạn..." required></textarea>
+                    <div class="comment-form__actions">
+                        <button type="submit" class="btn btn-danger comment-form__btn">
+                            Gửi
+                        </button>
+                    </div>
+                </form>
+            </div>
+        <?php else: ?>
+            <div class="product-comments__login-required">
                 <p class="product-comments__login-text mb-2">
                     Bạn cần <span style="color: var(--text-color-danger)">đăng nhập</span> để bình luận.
                 </p>
-                <a href="login.html" class="btn btn-outline-dark btn-sm product-comments__login-btn">
+                <a href="/login" class="btn btn-outline-dark btn-sm product-comments__login-btn">
                     Đăng nhập
                 </a>
-            </div> -->
+            </div>
+        <?php endif; ?>
 
-        <!-- Comment list -->
         <div class="product-comments__list">
-            <article class="comment">
-                <div class="comment__info">
-                    <img src="./assets/image/avatar/avatar.jpg" alt="">
-                    <div class="comment__author">Gigachad</div>
+            <?php if (empty($comments)): ?>
+                <div class="alert text-center mb-0">
+                    Chưa có bình luận nào cho sản phẩm này.
                 </div>
-                <div class="comment__body">
-                    <div class="comment__content">
-                        Hoa rất tươi, bó đẹp, giao đúng giờ.
-                    </div>
-                </div>
-            </article>
-            <article class="comment">
-                <div class="comment__info">
-                    <img src="./assets/image/avatar/avatar.jpg" alt="">
-                    <div class="comment__author">Gigachad</div>
-                </div>
-                <div class="comment__body">
-                    <div class="comment__content">
-                        Hoa rất tươi, bó đẹp, giao đúng giờ.
-                    </div>
-                </div>
-            </article>
+            <?php else: ?>
+                <?php foreach ($comments as $comment): ?>
+                    <article class="comment">
+                        <div class="comment__info">
+                            <img src="<?= htmlspecialchars($comment['avatar'] ?? '') ?>" alt="<?= htmlspecialchars($comment['full_name'] ?? 'User') ?>">
+                            <div class="comment__author">
+                                <?= htmlspecialchars($comment['full_name'] ?? 'Người dùng') ?>
+                            </div>
+                            <span style="font-size: 1.2rem; font-style: italic; color: var(--text-color-muted); margin-left: 12px"><?= htmlspecialchars($comment['created_at']) ?></span>
+                        </div>
+                        <div class="comment__body">
+                            <div class="comment__content">
+                                <?= nl2br(htmlspecialchars($comment['content'] ?? '')) ?>
+                            </div>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            <?php endif; ?>
         </div>
     </div>
 </div>

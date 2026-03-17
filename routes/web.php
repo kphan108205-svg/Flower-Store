@@ -1,6 +1,6 @@
 <?php
 use App\Controllers\HomeController;
-use App\Controllers\ProductsController;
+use App\Controllers\ProductController;
 use App\Controllers\AuthController;
 use App\Controllers\ProfileController;
 
@@ -8,12 +8,13 @@ use App\Controllers\AdDashboardController;
 use App\Controllers\AdProductController;
 use App\Controllers\AdCategoryController;
 use App\Controllers\AdUserController;
-use App\Controllers\ProductController;
+use App\Controllers\AdCommentController;
 
 // User
 $router->get('/', [HomeController::class, 'index']);
 $router->get('/products', [ProductController::class, 'showProducts']);
 $router->get('/products/product-detail', [ProductController::class, 'showDetail']);
+$router->post('/products/product-comment', [ProductController::class, 'postComment']);
 
 $router->get('/register', [AuthController::class, 'showRegister']);
 $router->post('/register', [AuthController::class, 'register']);
@@ -46,3 +47,7 @@ $router->post('/admin/categories/unhide', [AdCategoryController::class, 'unhide'
 $router->get('/admin/users', [AdUserController::class, 'showUsers']);
 $router->post('/admin/users/lock', [AdUserController::class, 'lock']);
 $router->post('/admin/users/unlock', [AdUserController::class, 'unlock']);
+
+$router->get('/admin/comments', [AdCommentController::class, 'showComments']);
+$router->post('/admin/comments/show', [AdCommentController::class, 'show']);
+$router->post('/admin/comments/hide', [AdCommentController::class, 'hide']);

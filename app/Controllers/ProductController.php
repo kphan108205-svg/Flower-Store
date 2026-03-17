@@ -3,13 +3,17 @@ namespace App\Controllers;
 
 use App\Core\BaseController;
 use App\Core\View;
+use App\Core\Auth;
 use App\Services\ProductService;
+use App\Services\CommentService;
 
 final class ProductController extends BaseController {
     private ProductService $productService;
+    private CommentService $commentService;
 
     public function __construct() {
         $this->productService = new ProductService();
+        $this->commentService = new CommentService();
     }
 
     public function showProducts(): void {
@@ -43,10 +47,16 @@ final class ProductController extends BaseController {
 
         $product = $this->productService->getVisibleProductDetailBySlug($slug);
 
+        $comments = [];
+        if ($product && !empty($product['id']))
+            $comments = $this->commentService->getVisibleCommentsByProductId($product['id']);
+
         View::renderLayout(
             'pages.user.product-detail',
             [
-                'product' => $product,
+                'product'    => $product,
+                'comments'   => $comments,
+                'isLoggedIn' => Auth::check(),
             ],
             'layouts.user.main',
             [
@@ -54,5 +64,17 @@ final class ProductController extends BaseController {
                 'scripts' => ['/assets/js/swiper.js'],
             ],
         );
+    }
+
+    public function postComment(): void {
+        $this->requireAuth();
+
+        $url = isset($_POST['slug']) ? '/products/product-detail?slug=' . urlencode(trim($_POST['slug'])) : '/products';
+
+        if (!$this->verifyCsrf('comments', $_POST['_csrf'] ?? ''))
+            $this->redirect($url);
+
+        $result = $this->commentService->createComment($_POST, Auth::id());
+        $this->flashAndRedirect($result['notification'], $url, 'product');
     }
 }

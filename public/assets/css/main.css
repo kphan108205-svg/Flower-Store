@@ -378,15 +378,21 @@
     border-radius: 10px;
 }
 
+.product-summary__btn--buy {
+    background-color: var(--main-color);
+}
+
 .product-comments__header {
     margin-bottom: 14px;
 }
 
 .product-comments__form {
     padding: 14px;
-    border: 1px solid var(--border-color);
     border-radius: 12px;
-    box-shadow: var(--shadow-sm);
+}
+
+.comment-form__textarea {
+    font-size: 1.4rem;
 }
 
 .comment-form__actions {
@@ -398,7 +404,8 @@
 .comment-form__btn {
     font-size: 1.32rem;
     font-weight: 500;
-    padding: 8px 12px
+    padding: 8px 12px;
+    background-color: var(--main-color);
 }
 
 .product-comments__login-required {
@@ -412,8 +419,17 @@
 .product-comments__login-btn {
     font-size: 1.32rem;
     font-weight: 500;
-    padding: 8px 12px
+    color: var(--text-color-white);
+    border: none;
+    padding: 8px 12px;
+    background-color: var(--main-color);
 }
+
+.product-comments__login-btn:hover,
+:not(.product-comments__login-btn) + .btn:active {
+    background-color: var(--dark-main-color);
+}
+
 
 .product-comments__list {
     margin-top: 16px;
@@ -424,7 +440,6 @@
 
 .comment {
     padding: 12px 14px;
-    border-bottom: 1px solid var(--border-color);
 }
 
 .comment__info {

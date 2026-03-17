@@ -41,7 +41,7 @@
                     </span>
                     <span class="admin-sidebar__item-text">Tài khoản</span>
                 </a>
-                <a class="admin-sidebar__item" href="admin-comments.html">
+                <a class="admin-sidebar__item" href="/admin/comments">
                     <span class="admin-sidebar__item-icon">
                         <i class="fa-solid fa-comment"></i>
                     </span>
