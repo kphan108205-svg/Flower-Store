@@ -20,12 +20,71 @@ final class CartService extends BaseService {
         $this->cartItemModel = new CartItem($this->pdo);
     }
 
+    // public function getCartDetail(int $userId): array {
+    //     if ($userId <= 0) {
+    //         return [
+    //             'cart' => null,
+    //             'items' => [],
+    //             'summary' => ['total' => 0]
+    //         ];
+    //     }
+
+    //     $cart = $this->cartModel->findActiveCartByUserId($userId);
+
+    //     if (!$cart) {
+    //         return [
+    //             'cart' => null,
+    //             'items' => [],
+    //             'summary' => [
+    //                 'total' => 0,
+    //             ],
+    //         ];
+    //     }
+
+    //     $rawItems = $this->cartItemModel->getItemsByCartId((int)$cart['id']);
+    //     $items = [];
+    //     $total = 0;
+
+    //     foreach ($rawItems as $item) {
+    //         $priceOriginal = (int)($item['price_original'] ?? 0);
+    //         $priceSale = (int)($item['price_sale'] ?? 0);
+    //         $unitPrice = $priceSale > 0 ? $priceSale : $priceOriginal;
+
+    //         $quantity = (int)($item['quantity'] ?? 0);
+    //         $lineTotal = $unitPrice * $quantity;
+
+    //         $items[] = [
+    //             'id' => (int)($item['id'] ?? 0),
+    //             'cart_id' => (int)($item['cart_id'] ?? 0),
+    //             'product_id' => (int)($item['product_id'] ?? 0),
+    //             'name' => $item['name'] ?? '',
+    //             'slug' => $item['slug'] ?? '',
+    //             'thumbnail' => $item['thumbnail'] ?? '',
+    //             'quantity' => $quantity,
+    //             'unit_price' => $unitPrice,
+    //             'line_total' => $lineTotal,
+    //         ];
+
+    //         $total += $lineTotal;
+    //     }
+
+    //     return [
+    //         'cart' => $cart,
+    //         'items' => $items,
+    //         'summary' => [
+    //             'total' => $total,
+    //         ],
+    //     ];
+    // }
+
     public function getCartDetail(int $userId): array {
         if ($userId <= 0) {
             return [
                 'cart' => null,
                 'items' => [],
-                'summary' => ['total' => 0]
+                'summary' => [
+                    'total' => 0,
+                ],
             ];
         }
 
@@ -51,7 +110,25 @@ final class CartService extends BaseService {
             $unitPrice = $priceSale > 0 ? $priceSale : $priceOriginal;
 
             $quantity = (int)($item['quantity'] ?? 0);
+            $stockQty = (int)($item['stock_qty'] ?? 0);
+            $status = (string)($item['status'] ?? '');
+
             $lineTotal = $unitPrice * $quantity;
+
+            $isValid = true;
+            $warningText = '';
+            $maxQuantity = $stockQty;
+
+            if ($status === 'hidden') {
+                $isValid = false;
+                $warningText = 'Sản phẩm hiện không còn kinh doanh!';
+            } elseif ($stockQty <= 0 || $status === 'out_of_stock') {
+                $isValid = false;
+                $warningText = 'Sản phẩm đã hết hàng!';
+            } elseif ($quantity > $stockQty) {
+                $isValid = false;
+                $warningText = 'Chỉ còn ' . number_format($stockQty, 0, ',', '.') . ' sản phẩm trong kho!';
+            }
 
             $items[] = [
                 'id' => (int)($item['id'] ?? 0),
@@ -63,6 +140,10 @@ final class CartService extends BaseService {
                 'quantity' => $quantity,
                 'unit_price' => $unitPrice,
                 'line_total' => $lineTotal,
+
+                'is_valid' => $isValid,
+                'warning_text' => $warningText,
+                'max_quantity' => $maxQuantity,
             ];
 
             $total += $lineTotal;
@@ -76,6 +157,7 @@ final class CartService extends BaseService {
             ],
         ];
     }
+
 
     public function addItem(array $input): array {
         $validationError = $this->validate($input, [

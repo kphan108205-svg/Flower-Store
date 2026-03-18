@@ -30,10 +30,6 @@ $summary = $data['summary'] ?? [];
                             <button type="button" class="btn btn-outline-secondary cart-toolbar__btn" id="cartRemoveSelected" disabled>
                                 Xóa mục đã chọn
                             </button>
-
-                            <button type="button" class="btn btn-danger cart-toolbar__btn" id="cartCheckoutSelected" disabled>
-                                Đặt hàng mục đã chọn
-                            </button>
                         </div>
                     </div>
 
@@ -43,10 +39,14 @@ $summary = $data['summary'] ?? [];
                                 <p class="cart-empty__text mb-0">Giỏ hàng của bạn đang trống.</p>
                             </div>
                         <?php else: ?>
-                            <?php foreach ($cartItems as $item): ?>
-                                <div class="cart-item" data-cart-item-id="<?= (int)($item['id']) ?>">
+                            <?php foreach ($cartItems as $item):
+                                $isValid = (bool)($item['is_valid'] ?? true);
+                                $warning = $item['warning_text'] ?? '';
+                                $maxQty  = (int)($item['max_quantity'] ?? 0)
+                            ?>
+                                <div class="cart-item <?= !$isValid ? 'cart-item--invalid' : '' ?>" data-cart-item-id="<?= (int)($item['id']) ?>">
                                     <div class="cart-item__check">
-                                        <input type="checkbox" class="cart-item__checkbox" value="<?= (int)($item['id'] ?? 0) ?>" data-line-total="<?= (int)($item['line_total'] ?? 0) ?>">
+                                        <input type="checkbox" class="cart-item__checkbox" value="<?= (int)($item['id'] ?? 0) ?>" data-line-total="<?= (int)($item['line_total'] ?? 0) ?>" <?= !$isValid ? 'disabled' : '' ?>>
                                     </div>
 
                                     <div class="cart-item__thumb">
@@ -60,37 +60,35 @@ $summary = $data['summary'] ?? [];
                                                     <?= htmlspecialchars($item['name'] ?? '') ?>
                                                 </a>
                                             </h2>
-
-                                            <button class="cart-item__remove" type="button">
-                                                <i class="bi bi-x-lg"></i>
-                                            </button>
                                         </div>
 
                                         <div class="cart-item__meta">
                                             <div class="cart-item__price">
                                                 Đơn giá <?= number_format((int)($item['unit_price'] ?? 0), 0, ',', '.') . 'đ' ?>
                                             </div>
-                                            <div class="cart-item__line-total" data-line-total>
+                                            <div class="cart-item__line-total" data-line-total-text>
                                                 Thành tiền: <?= number_format((int)($item['line_total'] ?? 0), 0, ',', '.') . 'đ' ?>
                                             </div>
                                         </div>
 
                                         <div class="cart-item__controls">
                                             <div class="qty">
-                                                <button class="qty__btn qty__btn--minus" type="button">−</button>
+                                                <button class="qty__btn qty__btn--minus" type="button" <?= !$isValid ? 'disabled' : '' ?>>−</button>
                                                 <input class="qty__input" type="text" value="<?= (int)($item['quantity'] ?? 1) ?>">
-                                                <button class="qty__btn qty__btn--plus" type="button">+</button>
+                                                <button class="qty__btn qty__btn--plus" type="button" <?= (!$isValid || $item['quantity'] >= $maxQty) ? 'disabled' : '' ?>>+</button>
                                             </div>
                                         </div>
+                                        <?php if (!$isValid && !empty($warning)): ?>
+                                            <div class="cart-item__warning text-danger mt-2">
+                                                <?= htmlspecialchars($warning) ?>
+                                            </div>
+                                        <?php endif; ?>
                                     </div>
                                 </div>
                             <?php endforeach; ?>
                         <?php endif; ?>
                     </div>
 
-                    <div class="cart__notice">
-                        Chỉ các sản phẩm được chọn và còn khả dụng mới có thể đưa vào đơn hàng.
-                    </div>
                     <form method="POST" action="/cart/remove-selected" id="cartRemoveSelectedForm" class="d-none">
                         <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('cart')) ?>">
                         <div id="cartRemoveSelectedInputs"></div>
@@ -127,10 +125,6 @@ $summary = $data['summary'] ?? [];
                             Đặt hàng mục đã chọn
                         </button>
                     </div>
-
-                    <p class="cart-summary__note mb-0">
-                        Chỉ các sản phẩm được chọn mới được đưa vào đơn hàng.
-                    </p>
                 </div>
             </div>
         </div>

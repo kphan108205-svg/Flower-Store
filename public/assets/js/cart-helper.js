@@ -2,7 +2,6 @@
     const checkAll = document.getElementById('cartCheckAll');
     const itemChecks = Array.from(document.querySelectorAll('.cart-item__checkbox'));
     const removeSelectedBtn = document.getElementById('cartRemoveSelected');
-    const checkoutSelectedBtn = document.getElementById('cartCheckoutSelected');
     const checkoutSummaryBtn = document.getElementById('cartCheckoutSummary');
     const selectedCountEl = document.getElementById('cartSelectedCount');
     const selectedSubtotalEl = document.getElementById('cartSelectedSubtotal');
@@ -15,11 +14,16 @@
         return Number(value || 0).toLocaleString('vi-VN') + 'đ';
     };
 
+    const getEnabledItems = () => {
+        return itemChecks.filter((checkbox) => !checkbox.disabled);
+    };
+
     const getCheckedItems = () => {
-        return itemChecks.filter((checkbox) => checkbox.checked);
+        return itemChecks.filter((checkbox) => !checkbox.disabled && checkbox.checked);
     };
 
     const updateSummary = () => {
+        const enabledItems = getEnabledItems();
         const checkedItems = getCheckedItems();
         const selectedCount = checkedItems.length;
 
@@ -34,18 +38,18 @@
         selectedTotalEl.textContent = formatPrice(subtotal);
 
         const hasSelection = selectedCount > 0;
-        removeSelectedBtn.disabled = !hasSelection;
-        checkoutSelectedBtn.disabled = !hasSelection;
-        checkoutSummaryBtn.disabled = !hasSelection;
+        if (removeSelectedBtn) removeSelectedBtn.disabled = !hasSelection;
+        if (checkoutSummaryBtn) checkoutSummaryBtn.disabled = !hasSelection;
 
         if (checkAll) {
-            checkAll.checked = itemChecks.length > 0 && selectedCount === itemChecks.length;
-            checkAll.indeterminate = selectedCount > 0 && selectedCount < itemChecks.length;
+            checkAll.checked = enabledItems.length > 0 && selectedCount === enabledItems.length;
+            checkAll.indeterminate = selectedCount > 0 && selectedCount < enabledItems.length;
+            checkAll.disabled = enabledItems.length === 0;
         }
     };
 
     checkAll?.addEventListener('change', () => {
-        itemChecks.forEach((checkbox) => {
+        getEnabledItems().forEach((checkbox) => {
             checkbox.checked = checkAll.checked;
         });
 
@@ -74,6 +78,12 @@
         });
 
         removeSelectedForm.submit();
+    });
+
+    itemChecks.forEach((checkbox) => {
+        if (checkbox.disabled) {
+            checkbox.checked = false;
+        }
     });
 
     updateSummary();
@@ -146,7 +156,7 @@
 
             input.value = data.quantity;
 
-            const lineTotalEl = item.querySelector('[data-line-total]');
+            const lineTotalEl = item.querySelector('[data-line-total-text]');
             if (lineTotalEl) {
                 lineTotalEl.textContent = 'Thành tiền: ' + formatPrice(data.line_total);
             }
