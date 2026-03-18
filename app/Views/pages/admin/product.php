@@ -286,7 +286,7 @@ unset($_SESSION['open_modal']);
                                         <div class="col-12 col-md-6">
                                             <div class="admin-form__field">
                                                 <label class="admin-form__label" for="mQtyAdd">Thêm số lượng</label>
-                                                <input name="stock_qty" id="mQtyAdd" class="form-control admin-form__control" type="number" inputmode="numeric" placeholder="VD: 10" min="1" required />
+                                                <input name="stock_qty" id="mQtyAdd" class="form-control admin-form__control" type="number" inputmode="numeric" placeholder="VD: 10" min="0" required/>
                                             </div>
                                         </div>
 

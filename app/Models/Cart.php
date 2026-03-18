@@ -19,13 +19,35 @@ final class Cart {
             LIMIT 1
         ");
 
-        $stmt->execute([
-            'user_id' => $userId,
-        ]);
+        $stmt->execute(['user_id' => $userId]);
 
         $cart = $stmt->fetch();
 
         return $cart ?: null;
+    }
+
+    public function getItemsByCartId(int $cartId): array {
+        $stmt = $this->pdo->prepare("
+            SELECT
+                ci.id,
+                ci.cart_id,
+                ci.product_id,
+                ci.quantity,
+                p.name,
+                p.slug,
+                p.thumbnail,
+                p.price_original,
+                p.price_sale
+            FROM cart_items ci
+            INNER JOIN products p
+                ON p.id = ci.product_id
+            WHERE ci.cart_id = :cart_id
+            ORDER BY ci.id DESC
+        ");
+
+        $stmt->execute(['cart_id' => $cartId]);
+
+        return $stmt->fetchAll();
     }
 
     public function createForUser(int $userId): int {
@@ -34,9 +56,7 @@ final class Cart {
             VALUES (:user_id, 'active', now(), now())
         ");
 
-        $stmt->execute([
-            'user_id' => $userId,
-        ]);
+        $stmt->execute(['user_id' => $userId]);
 
         return (int)$this->pdo->lastInsertId();
     }

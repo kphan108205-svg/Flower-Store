@@ -19,12 +19,15 @@ $router->post('/products/product-comment', [ProductController::class, 'postComme
 
 $router->get('/cart', [CartController::class, 'showCart']);
 $router->post('/cart/add', [CartController::class, 'addToCart']);
+$router->post('/cart/update-quantity', [CartController::class, 'updateQuantity']);
+$router->post('/cart/remove-selected', [CartController::class, 'removeSelected']);
 
 $router->get('/register', [AuthController::class, 'showRegister']);
 $router->post('/register', [AuthController::class, 'register']);
 $router->get('/login', [AuthController::class, 'showLogin']);
 $router->post('/login', [AuthController::class, 'login']);
 $router->post('/logout', [AuthController::class, 'logout']);
+
 $router->get('/register/google', [AuthController::class, 'googleRegisterRedirect']);
 $router->get('/register/google/callback', [AuthController::class, 'googleRegisterCallback']);
 $router->get('/login/google', [AuthController::class, 'googleLoginRedirect']);

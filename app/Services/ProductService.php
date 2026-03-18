@@ -91,7 +91,7 @@ final class ProductService extends BaseService {
             'price_original'  => 'required|numeric|larger:0',
             'price_sale'      => 'required|numeric|compare:price_original',
             'status'          => 'required',
-            'stock_qty'       => 'required|numeric|larger:0',
+            'stock_qty'       => 'required|numeric',
             'description'     => 'required'
         ]);
         
@@ -99,7 +99,7 @@ final class ProductService extends BaseService {
 
         $data = $this->validatedData();
         $data['slug'] = Slug::createSlug($data['name']);
-        $data['status'] = in_array($data['status'], ['selling', 'out_of_stock', 'hidden'], true) ? $data['status'] : 'selling';
+        $data['status'] = ((int)$data['stock_qty'] === 0) ? 'out_of_stock' : 'selling'; 
         $data['is_featured'] = isset($input['is_featured']) ? 1 : 0;
 
         $oldData = $this->productModel->findById($data['id']);

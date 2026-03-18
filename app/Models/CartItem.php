@@ -28,6 +28,20 @@ final class CartItem {
         return $item ?: null;
     }
 
+    public function findById(int $id): ?array {
+        $stmt = $this->pdo->prepare('
+            SELECT * 
+            FROM cart_items 
+            WHERE id = :id 
+            LIMIT 1
+        ');
+
+        $stmt->execute(['id' => $id]);
+
+        return $stmt->fetch() ?: null;
+    }
+
+
     public function getItemsByCartId(int $cartId): array {
          $stmt = $this->pdo->prepare("
             SELECT
@@ -80,5 +94,13 @@ final class CartItem {
             'id'       => $itemId,
             'quantity' => $quantity,
         ]);
+    }
+
+    public function deleteById(int $id): bool {
+        $stmt = $this->pdo->prepare('
+            DELETE FROM cart_items WHERE id = :id
+        ');
+
+        return $stmt->execute(['id' => $id]);
     }
 }
