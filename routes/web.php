@@ -1,6 +1,7 @@
 <?php
 use App\Controllers\HomeController;
 use App\Controllers\ProductController;
+use App\Controllers\CartController;
 use App\Controllers\AuthController;
 use App\Controllers\ProfileController;
 
@@ -15,6 +16,9 @@ $router->get('/', [HomeController::class, 'index']);
 $router->get('/products', [ProductController::class, 'showProducts']);
 $router->get('/products/product-detail', [ProductController::class, 'showDetail']);
 $router->post('/products/product-comment', [ProductController::class, 'postComment']);
+
+$router->get('/cart', [CartController::class, 'showCart']);
+$router->post('/cart/add', [CartController::class, 'addToCart']);
 
 $router->get('/register', [AuthController::class, 'showRegister']);
 $router->post('/register', [AuthController::class, 'register']);

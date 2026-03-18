@@ -1,4 +1,5 @@
 <?php
+$productId = (int)($data['id'] ?? 0);
 $productName = $data['name'] ?? '';
 $productSlug = $data['slug'] ?? '';
 $productThumbnail = $data['thumbnail'] ?? '';
@@ -43,9 +44,16 @@ $discountPercent = $hasDiscount ? (int)round((($priceOriginal - $priceSale) / $p
             </div>
 
             <div class="product__actions ">
-                <a class="btn btn-danger product__btn product__btn--add" href="#">
-                    <i class="fa-solid fa-cart-shopping me-1"></i> Thêm vào giỏ
-                </a>
+                <form method="POST" action="/cart/add" class="m-0">
+                    <input type="hidden" name="_csrf" value="<?= \App\Core\Csrf::token('cart') ?>">
+                    <input type="hidden" name="product_signature" value="<?= \App\Core\Signer::signProductId($productId) ?>">
+                    <input type="hidden" name="product_id" value="<?= $productId ?>">
+                    <input type="hidden" name="quantity" value="1">
+
+                    <button type="submit" class="btn btn-danger product__btn product__btn--add">
+                        <i class="fa-solid fa-cart-shopping me-1"></i> Thêm vào giỏ
+                    </button>
+                </form>
                 <a class="btn btn-outline-secondary product__btn product__btn--view" href="/products/product-detail?slug=<?= urlencode($productSlug) ?>">
                     Xem chi tiết
                 </a>

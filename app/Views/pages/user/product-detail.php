@@ -1,5 +1,6 @@
 <?php
 $product = $data['product'] ?? null;
+$productId = (int)($product['id'] ?? 0);
 $productName = $product['name'] ?? '';
 $productSlug = $product['slug'] ?? '';
 $productThumbnail = $product['thumbnail'] ?? '';
@@ -126,10 +127,16 @@ function renderProductDescription(string $description): string
                     <div class="divider"></div>
 
                     <div class="product-summary__actions">
-                        <button type="button"
-                            class="btn btn-outline-warning product-summary__btn product-summary__btn--cart">
-                            Thêm vào giỏ hàng
-                        </button>
+                        <form method="POST" action="/cart/add" class="m-0">
+                            <input type="hidden" name="_csrf" value="<?= \App\Core\Csrf::token('cart') ?>">
+                            <input type="hidden" name="product_signature" value="<?= \App\Core\Signer::signProductId($productId) ?>">
+                            <input type="hidden" name="product_id" value="<?= $productId ?>">
+                            <input type="hidden" name="quantity" value="1">
+
+                            <button type="submit" class="btn btn-outline-warning product-summary__btn product-summary__btn--cart">
+                                Thêm vào giỏ hàng
+                            </button>
+                        </form>
                         <button type="button" class="btn btn-danger product-summary__btn product-summary__btn--buy">
                             Mua ngay
                         </button>
@@ -149,8 +156,8 @@ function renderProductDescription(string $description): string
             <div class="product-comments__form">
                 <form class="comment-form" method="POST" action="/products/product-comment">
                     <input type="hidden" name="_csrf" value="<?= \App\Core\Csrf::token('comments') ?>">
-                    <input type="hidden" name="product_id" value="<?= htmlspecialchars((string)($product['id'] ?? '')) ?>">
-                    <input type="hidden" name="slug" value="<?= htmlspecialchars($productSlug) ?>">
+                    <input type="hidden" name="product_id" value="<?= $productId ?>">
+                    <input type="hidden" name="slug" value="<?= $productSlug ?>">
                     <textarea name="content" class="form-control comment-form__textarea" rows="2" placeholder="Nhập bình luận của bạn..." required></textarea>
                     <div class="comment-form__actions">
                         <button type="submit" class="btn btn-danger comment-form__btn">

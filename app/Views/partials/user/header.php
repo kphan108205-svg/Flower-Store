@@ -37,9 +37,9 @@ $homeCategories = $data['homeCategories'] ?? [];
                         <i class="fa-brands fa-x-twitter"></i>
                     </a>
 
-                    <a href="cart.html" class="quick-actions__cart">
+                    <a href="/cart" class="quick-actions__cart">
                         <i class="fa-solid fa-bag-shopping"></i>
-                        <span class="quick-actions__badge badge rounded-pill text-bg-danger ms-1">2</span>
+                        <!-- <span class="quick-actions__badge badge rounded-pill text-bg-danger ms-1">2</span> -->
                     </a>
                 </div>
             </div>

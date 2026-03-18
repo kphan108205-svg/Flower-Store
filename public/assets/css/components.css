@@ -127,6 +127,7 @@
 
 .product__btn {
     display: block;
+    width: 100%;
     font-size: 1.2rem;
     font-weight: 600;
     margin: 5px 0;

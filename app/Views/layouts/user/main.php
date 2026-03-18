@@ -64,7 +64,7 @@ if (!empty($_SESSION['flash_notification'])) {
     <!-- Header -->
     <?php View::partial('partials.user.header', [], $data); ?>
 
-    <main>
+    <main class="main">
         <?= $content; ?>
     </main>
 

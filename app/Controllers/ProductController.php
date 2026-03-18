@@ -60,8 +60,9 @@ final class ProductController extends BaseController {
             ],
             'layouts.user.main',
             [
-                'title'   => $product['name'] ?? 'Chi tiết sản phẩm',
-                'scripts' => ['/assets/js/swiper.js'],
+                'title'    => $product['name'] ?? 'Chi tiết sản phẩm',
+                'showChat' => false,
+                'scripts'  => ['/assets/js/swiper.js'],
             ],
         );
     }

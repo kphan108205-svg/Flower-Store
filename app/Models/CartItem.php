@@ -1,0 +1,84 @@
+<?php
+namespace App\Models;
+
+use PDO;
+
+final class CartItem {
+    private PDO $pdo;
+
+    public function __construct(PDO $pdo) {
+        $this->pdo = $pdo;
+    }
+
+    public function findByCartAndProduct(int $cartId, int $productId): ?array {
+        $stmt = $this->pdo->prepare("
+            SELECT *
+            FROM cart_items
+            WHERE cart_id = :cart_id AND product_id = :product_id
+            LIMIT 1
+        ");
+
+        $stmt->execute([
+            'cart_id'    => $cartId,
+            'product_id' => $productId,
+        ]);
+
+        $item = $stmt->fetch();
+
+        return $item ?: null;
+    }
+
+    public function getItemsByCartId(int $cartId): array {
+         $stmt = $this->pdo->prepare("
+            SELECT
+                ci.id,
+                ci.cart_id,
+                ci.product_id,
+                ci.quantity,
+                p.name,
+                p.slug,
+                p.thumbnail,
+                p.price_original,
+                p.price_sale,
+                p.stock_qty,
+                p.status
+            FROM cart_items ci
+            INNER JOIN products p
+                ON p.id = ci.product_id
+            WHERE ci.cart_id = :cart_id
+            ORDER BY ci.id DESC
+        ");
+
+        $stmt->execute(['cart_id' => $cartId]);
+
+        return $stmt->fetchAll();
+    }
+
+    public function create(int $cartId, int $productId, int $quantity): int {
+        $stmt = $this->pdo->prepare("
+            INSERT INTO cart_items ( cart_id, product_id, quantity, created_at, updated_at) 
+            VALUES ( :cart_id, :product_id, :quantity, now(), now())
+        ");
+
+        $stmt->execute([
+            'cart_id'    => $cartId,
+            'product_id' => $productId,
+            'quantity'   => $quantity,
+        ]);
+
+        return (int)$this->pdo->lastInsertId();
+    }
+
+    public function updateQuantity(int $itemId, int $quantity): bool {
+        $stmt = $this->pdo->prepare("
+            UPDATE cart_items
+            SET quantity = :quantity, updated_at = now()
+            WHERE id = :id
+        ");
+
+        return $stmt->execute([
+            'id'       => $itemId,
+            'quantity' => $quantity,
+        ]);
+    }
+}
