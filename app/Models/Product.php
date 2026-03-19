@@ -293,6 +293,30 @@ final class Product {
         return $stmt->execute($params);
     }
 
+    public function decreaseStock(int $productId, int $quantity): bool {
+        $stmt = $this->pdo->prepare("
+            UPDATE products
+            SET
+                stock_qty = stock_qty - :decrease_qty,
+                status = CASE
+                    WHEN stock_qty - :check_qty <= 0 THEN 'out_of_stock'
+                    ELSE status
+                END,
+                updated_at = NOW()
+            WHERE id = :id
+            AND stock_qty >= :where_qty
+        ");
+
+        $stmt->execute([
+            'id' => $productId,
+            'decrease_qty' => $quantity,
+            'check_qty'    => $quantity,
+            'where_qty'    => $quantity,
+        ]);
+
+        return $stmt->rowCount() > 0;
+    }
+
     public function getImagesByProductId(int $id): array {
         $stmt = $this->pdo->prepare('
             SELECT image_path

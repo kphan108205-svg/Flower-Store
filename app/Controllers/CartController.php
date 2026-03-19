@@ -71,7 +71,7 @@ final class CartController extends BaseController {
 
         $notification = $result['notification'] ?? [
             'type'    => 'danger',
-            'message' => 'Có lỗi xảy ra.',
+            'message' => 'Có lỗi xảy ra!',
         ];
 
         if (!($result['check'] ?? false)) {

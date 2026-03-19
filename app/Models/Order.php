@@ -1,0 +1,35 @@
+<?php
+namespace App\Models;
+
+use PDO;
+
+final class Order {
+    private PDO $pdo;
+
+    public function __construct(PDO $pdo) {
+        $this->pdo = $pdo;
+    }
+
+    public function create(array $data): int {
+        $stmt = $this->pdo->prepare("
+            INSERT INTO orders (order_code, user_id, buyer_name, buyer_phone, buyer_email, buyer_address, note, status, payment_method, payment_status, total_amount, created_at, updated_at) 
+            VALUES (:order_code, :user_id, :buyer_name, :buyer_phone, :buyer_email, :buyer_address, :note, :status, :payment_method, :payment_status, :total_amount, now(), now())
+        ");
+
+        $stmt->execute([
+            'order_code'     => $data['order_code'],
+            'user_id'        => $data['user_id'],
+            'buyer_name'     => $data['buyer_name'],
+            'buyer_phone'    => $data['buyer_phone'],
+            'buyer_email'    => $data['buyer_email'],
+            'buyer_address'  => $data['buyer_address'],
+            'note'           => $data['note'],
+            'status'         => $data['status'],
+            'payment_method' => $data['payment_method'],
+            'payment_status' => $data['payment_status'],
+            'total_amount'   => $data['total_amount'],
+        ]);
+
+        return (int)$this->pdo->lastInsertId();
+    }
+}

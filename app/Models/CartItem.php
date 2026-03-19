@@ -68,6 +68,43 @@ final class CartItem {
         return $stmt->fetchAll();
     }
 
+    public function getSelectedItemsByCartId(int $cartId, array $cartItemIds): array {
+        $ids = array_values(array_unique(array_map('intval', $cartItemIds)));
+        $ids = array_filter($ids, fn($id) => $id > 0);
+
+        if (empty($ids)) {
+            return [];
+        }
+
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+
+        $sql = "
+            SELECT
+                ci.id,
+                ci.cart_id,
+                ci.product_id,
+                ci.quantity,
+                p.name,
+                p.slug,
+                p.thumbnail,
+                p.price_original,
+                p.price_sale,
+                p.stock_qty,
+                p.status
+            FROM cart_items ci
+            INNER JOIN products p
+                ON p.id = ci.product_id
+            WHERE ci.cart_id = ?
+            AND ci.id IN ($placeholders)
+            ORDER BY ci.id DESC
+        ";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(array_merge([$cartId], $ids));
+
+        return $stmt->fetchAll();
+    }
+
     public function create(int $cartId, int $productId, int $quantity): int {
         $stmt = $this->pdo->prepare("
             INSERT INTO cart_items ( cart_id, product_id, quantity, created_at, updated_at) 

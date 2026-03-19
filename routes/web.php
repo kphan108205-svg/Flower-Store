@@ -2,6 +2,7 @@
 use App\Controllers\HomeController;
 use App\Controllers\ProductController;
 use App\Controllers\CartController;
+use App\Controllers\OrderController;
 use App\Controllers\AuthController;
 use App\Controllers\ProfileController;
 
@@ -21,6 +22,10 @@ $router->get('/cart', [CartController::class, 'showCart']);
 $router->post('/cart/add', [CartController::class, 'addToCart']);
 $router->post('/cart/update-quantity', [CartController::class, 'updateQuantity']);
 $router->post('/cart/remove-selected', [CartController::class, 'removeSelected']);
+
+$router->get('/order', [OrderController::class, 'showOrder']);
+$router->post('/order/place', [OrderController::class, 'placeOrder']);
+$router->post('/order/prepare', [OrderController::class, 'prepareOrder']);
 
 $router->get('/register', [AuthController::class, 'showRegister']);
 $router->post('/register', [AuthController::class, 'register']);

@@ -124,6 +124,10 @@ $summary = $data['summary'] ?? [];
                         <button type="button" class="cart-summary__checkout btn btn-danger" id="cartCheckoutSummary" disabled>
                             Đặt hàng mục đã chọn
                         </button>
+                        <form action="/order/prepare" method="POST" id="cartCheckoutForm" class="d-none">
+                            <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('cart')) ?>">
+                            <div id="cartCheckoutInputs"></div>
+                        </form>
                     </div>
                 </div>
             </div>

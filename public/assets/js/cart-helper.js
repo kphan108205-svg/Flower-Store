@@ -2,6 +2,8 @@
     const checkAll = document.getElementById('cartCheckAll');
     const itemChecks = Array.from(document.querySelectorAll('.cart-item__checkbox'));
     const removeSelectedBtn = document.getElementById('cartRemoveSelected');
+    const checkoutForm = document.getElementById('cartCheckoutForm');
+    const checkoutInputs = document.getElementById('cartCheckoutInputs');
     const checkoutSummaryBtn = document.getElementById('cartCheckoutSummary');
     const selectedCountEl = document.getElementById('cartSelectedCount');
     const selectedSubtotalEl = document.getElementById('cartSelectedSubtotal');
@@ -86,6 +88,24 @@
         }
     });
 
+    checkoutSummaryBtn?.addEventListener('click', () => {
+        const checkedItems = getCheckedItems();
+
+        if (checkedItems.length === 0) return;
+
+        checkoutInputs.innerHTML = '';
+
+        checkedItems.forEach((checkbox) => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'cart_item_ids[]';
+            input.value = checkbox.value;
+            checkoutInputs.appendChild(input);
+        });
+
+        checkoutForm.submit();
+    });
+    
     updateSummary();
 })();
 
