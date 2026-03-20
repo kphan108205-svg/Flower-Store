@@ -110,8 +110,6 @@
 })();
 
 (() => {
-    let csrfToken = window.CART_CONFIG?.csrfToken || '';
-
     const formatPrice = (value) => {
         return Number(value || 0).toLocaleString('vi-VN') + 'đ';
     };
@@ -148,7 +146,6 @@
                     'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
                 },
                 body: new URLSearchParams({
-                    _csrf: csrfToken,
                     cart_item_id: cartItemId,
                     quantity: newQty
                 })
@@ -163,10 +160,6 @@
             } catch (e) {
                 alert('Đã có lỗi xảy ra, vui lòng thử lại sau!');
                 return false;
-            }
-
-            if (data.csrf_token) {
-                csrfToken = data.csrf_token;
             }
 
             if (!data.check) {

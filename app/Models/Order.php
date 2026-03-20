@@ -32,4 +32,46 @@ final class Order {
 
         return (int)$this->pdo->lastInsertId();
     }
+
+    public function findByIdAndUserId(int $orderId, int $userId): ?array {
+        $stmt = $this->pdo->prepare("
+            SELECT *
+            FROM orders
+            WHERE id = :id AND user_id = :user_id
+            LIMIT 1
+        ");
+
+        $stmt->execute([
+            'id' => $orderId,
+            'user_id' => $userId,
+        ]);
+
+        return $order = $stmt->fetch() ?: null;
+    }
+
+    public function getOrdersByUserId(int $userId): array {
+        $stmt = $this->pdo->prepare("
+            SELECT *
+            FROM orders
+            WHERE user_id = :user_id
+            ORDER BY id DESC
+        ");
+
+        $stmt->execute(['user_id' => $userId]);
+
+        return $stmt->fetchAll();
+    }
+
+    public function updateStatus(int $orderId, string $status): bool {
+        $stmt = $this->pdo->prepare("
+            UPDATE orders
+            SET status = :status, updated_at = now()
+            WHERE id = :id
+        ");
+
+        return $stmt->execute([
+            'id' => $orderId,
+            'status' => $status,
+        ]);
+    }
 }

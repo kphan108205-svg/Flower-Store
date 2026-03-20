@@ -26,6 +26,8 @@ $router->post('/cart/remove-selected', [CartController::class, 'removeSelected']
 $router->get('/order', [OrderController::class, 'showOrder']);
 $router->post('/order/place', [OrderController::class, 'placeOrder']);
 $router->post('/order/prepare', [OrderController::class, 'prepareOrder']);
+$router->get('/order/my-orders', [OrderController::class, 'showMyOrders']);
+$router->post('/order/confirm-received', [OrderController::class, 'confirmReceived']);
 
 $router->get('/register', [AuthController::class, 'showRegister']);
 $router->post('/register', [AuthController::class, 'register']);

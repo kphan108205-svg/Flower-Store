@@ -206,6 +206,79 @@ final class OrderService extends BaseService {
         }
     }
 
+    public function getMyOrders(int $userId): array {
+        if ($userId <= 0) return [];
+
+        $orders = $this->orderModel->getOrdersByUserId($userId);
+
+        foreach ($orders as &$order) {
+            $orderId = (int)($order['id'] ?? 0);
+            $order['items'] = $this->orderItemModel->getItemsByOrderId($orderId);
+            $order['status_label'] = $this->mapOrderStatusLabel((string)($order['status'] ?? ''));
+            $order['payment_method_label'] = $this->mapPaymentMethodLabel((string)($order['payment_method'] ?? ''));
+            $order['payment_status_label'] = $this->mapPaymentStatusLabel((string)($order['payment_status'] ?? ''));
+            $order['can_confirm_received'] = ((string)($order['status'] ?? '') === 'shipping');
+        }
+        unset($order);
+
+        return $orders;
+    }
+
+    public function confirmReceived(array $input): array {
+        $validationError = $this->validate($input, [
+            'user_id'  => 'required|numeric|larger:0',
+            'order_id' => 'required|numeric|larger:0',
+        ]);
+
+        if ($validationError) return $validationError;
+
+        $data = $this->validatedData();
+
+        $userId = (int)$data['user_id'];
+        $orderId = (int)$data['order_id'];
+
+        $order = $this->orderModel->findByIdAndUserId($orderId, $userId);
+
+        if (!$order)
+            return $this->fail('warning', 'Đơn hàng không tồn tại!');
+
+        if ((string)$order['status'] !== 'shipping')
+            return $this->fail('warning', 'Chỉ có thể xác nhận khi đơn đang giao!');
+
+        $updated = $this->orderModel->updateStatus($orderId, 'completed');
+
+        if (!$updated)
+            return $this->fail('danger', 'Không thể cập nhật trạng thái đơn hàng!');
+
+        return $this->success('Xác nhận đã nhận hàng thành công!');
+    }
+
+    private function mapOrderStatusLabel(string $status): string {
+        return match ($status) {
+            'pending'   => 'Chờ xử lý',
+            'shipping'  => 'Đang giao',
+            'completed' => 'Hoàn thành',
+            'cancelled' => 'Đã hủy',
+            default     => 'Không xác định',
+        };
+    }
+
+    private function mapPaymentMethodLabel(string $paymentMethod): string {
+        return match ($paymentMethod) {
+            'cod'     => 'Thanh toán khi nhận hàng',
+            'banking' => 'Chuyển khoản ngân hàng',
+            default   => 'Không xác định',
+        };
+    }
+
+    private function mapPaymentStatusLabel(string $paymentStatus): string {
+        return match ($paymentStatus) {
+            'unpaid' => 'Chưa thanh toán',
+            'paid'   => 'Đã thanh toán',
+            default  => 'Không xác định',
+        };
+    }
+
     private function generateOrderCode(): string {
         return 'OD' . date('YmdHis') . random_int(10, 99);
     }

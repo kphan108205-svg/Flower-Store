@@ -24,4 +24,17 @@ final class OrderItem {
             'quantity'     => $data['quantity'],
         ]);
     }
+
+    public function getItemsByOrderId(int $orderId): array {
+        $stmt = $this->pdo->prepare("
+            SELECT *
+            FROM order_items
+            WHERE order_id = :order_id
+            ORDER BY id ASC
+        ");
+
+        $stmt->execute(['order_id' => $orderId]);
+
+        return $stmt->fetchAll();
+    }
 }

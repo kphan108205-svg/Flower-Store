@@ -53,15 +53,6 @@ final class CartController extends BaseController {
     public function updateQuantity(): void {
         header('Content-Type: application/json; charset=utf-8');
 
-        if (!$this->verifyCsrf('cart', $_POST['_csrf'] ?? '')) {
-            echo json_encode([
-                'check'      => false,
-                'message'    => 'Phiên làm việc không hợp lệ, vui lòng thử lại!',
-                'csrf_token' => \App\Core\Csrf::token('cart'), 
-            ], JSON_UNESCAPED_UNICODE);
-            exit;
-        }
-
         $userId = Auth::id();
         $result = $this->cartService->updateQuantity([
             'user_id'      => $userId,
@@ -78,7 +69,6 @@ final class CartController extends BaseController {
             echo json_encode([
                 'check'      => false,
                 'message' => $notification['message'] ?? 'Có lỗi xảy ra!',
-                'csrf_token' => \App\Core\Csrf::token('cart'),
             ], JSON_UNESCAPED_UNICODE);
             exit;
         }
@@ -90,7 +80,6 @@ final class CartController extends BaseController {
             'quantity'     => (int)($result['quantity'] ?? 0),
             'unit_price'   => (int)($result['unit_price'] ?? 0),
             'line_total'   => (int)($result['line_total'] ?? 0),
-            'csrf_token'   => \App\Core\Csrf::token('cart'),
         ], JSON_UNESCAPED_UNICODE);
         exit;
     }

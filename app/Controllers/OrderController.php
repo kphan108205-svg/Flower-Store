@@ -32,7 +32,7 @@ final class OrderController extends BaseController {
 
         unset($_SESSION['checkout_cart_item_ids']);
 
-        $this->flashAndRedirect($result['notification'], '/cart');
+        $this->flashAndRedirect($result['notification'], '/order/my-orders');
     }
 
     public function prepareOrder(): void {
@@ -68,5 +68,33 @@ final class OrderController extends BaseController {
                 'title' => 'Đặt hàng',
             ],
         );
+    }
+
+    public function showMyOrders(): void {
+        $userId = Auth::id();
+        $orders = $this->orderService->getMyOrders((int)$userId);
+
+        View::renderLayout(
+            'pages.user.orders',
+            [
+                'orders' => $orders,
+            ],
+            'layouts.user.main',
+            [
+                'title' => 'Đơn hàng của tôi',
+            ]
+        );
+    }
+
+    public function confirmReceived(): void {
+        if (!$this->verifyCsrf('orders', $_POST['_csrf'] ?? ''))
+            $this->redirect('/order/my-orders');
+
+        $result = $this->orderService->confirmReceived([
+            'user_id'  => Auth::id(),
+            'order_id' => (int)($_POST['order_id'] ?? 0),
+        ]);
+
+        $this->flashAndRedirect( $result['notification'], '/order/my-orders');
     }
 }
