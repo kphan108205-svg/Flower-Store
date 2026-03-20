@@ -10,6 +10,23 @@ final class OrderItem {
         $this->pdo = $pdo;
     }
 
+    public function getItemsByOrderId(int $orderId): array {
+        $stmt = $this->pdo->prepare("
+            SELECT
+                oi.*,
+                p.thumbnail
+            FROM order_items oi
+            LEFT JOIN products p
+                ON p.id = oi.product_id
+            WHERE oi.order_id = :order_id
+            ORDER BY oi.id ASC
+        ");
+
+        $stmt->execute(['order_id' => $orderId]);
+
+        return $stmt->fetchAll();
+    }
+
     public function create(array $data): bool {
         $stmt = $this->pdo->prepare("
             INSERT INTO order_items (order_id, product_id, product_name, unit_price, quantity, created_at) 
@@ -23,18 +40,5 @@ final class OrderItem {
             'unit_price'   => $data['unit_price'],
             'quantity'     => $data['quantity'],
         ]);
-    }
-
-    public function getItemsByOrderId(int $orderId): array {
-        $stmt = $this->pdo->prepare("
-            SELECT *
-            FROM order_items
-            WHERE order_id = :order_id
-            ORDER BY id ASC
-        ");
-
-        $stmt->execute(['order_id' => $orderId]);
-
-        return $stmt->fetchAll();
     }
 }

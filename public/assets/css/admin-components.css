@@ -120,6 +120,17 @@
     vertical-align: middle;
 }
 
+.admin-table__primary {
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.admin-table__sub {
+    font-size: 13px;
+    color: #6b7280;
+    margin-top: 2px;
+}
+
 /* Forms */
 .admin-form {
     display: flex;

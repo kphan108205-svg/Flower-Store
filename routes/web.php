@@ -9,8 +9,11 @@ use App\Controllers\ProfileController;
 use App\Controllers\AdDashboardController;
 use App\Controllers\AdProductController;
 use App\Controllers\AdCategoryController;
+use App\Controllers\AdOrderController;
 use App\Controllers\AdUserController;
 use App\Controllers\AdCommentController;
+
+use App\Controllers\PaymentController;
 
 // User
 $router->get('/', [HomeController::class, 'index']);
@@ -28,6 +31,8 @@ $router->post('/order/place', [OrderController::class, 'placeOrder']);
 $router->post('/order/prepare', [OrderController::class, 'prepareOrder']);
 $router->get('/order/my-orders', [OrderController::class, 'showMyOrders']);
 $router->post('/order/confirm-received', [OrderController::class, 'confirmReceived']);
+$router->post('/order/cancel', [OrderController::class, 'cancelOrder']);
+$router->get('/order/pay', [OrderController::class, 'pay']);
 
 $router->get('/register', [AuthController::class, 'showRegister']);
 $router->post('/register', [AuthController::class, 'register']);
@@ -58,6 +63,10 @@ $router->post('/admin/categories/update', [AdCategoryController::class, 'update'
 $router->post('/admin/categories/hide', [AdCategoryController::class, 'hide']);
 $router->post('/admin/categories/unhide', [AdCategoryController::class, 'unhide']);
 
+$router->get('/admin/orders', [AdOrderController::class, 'showOrders']);
+$router->get('/admin/orders/detail', [AdOrderController::class, 'showDetail']);
+$router->post('/admin/orders/update-status', [AdOrderController::class, 'updateStatus']);
+
 $router->get('/admin/users', [AdUserController::class, 'showUsers']);
 $router->post('/admin/users/lock', [AdUserController::class, 'lock']);
 $router->post('/admin/users/unlock', [AdUserController::class, 'unlock']);
@@ -65,3 +74,6 @@ $router->post('/admin/users/unlock', [AdUserController::class, 'unlock']);
 $router->get('/admin/comments', [AdCommentController::class, 'showComments']);
 $router->post('/admin/comments/show', [AdCommentController::class, 'show']);
 $router->post('/admin/comments/hide', [AdCommentController::class, 'hide']);
+
+$router->get('/payment/webhook', [PaymentController::class, 'webhookPing']);
+$router->post('/payment/webhook', [PaymentController::class, 'webhook']);

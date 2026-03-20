@@ -317,6 +317,24 @@ final class Product {
         return $stmt->rowCount() > 0;
     }
 
+    public function increaseStock(int $productId, int $quantity): bool {
+        $stmt = $this->pdo->prepare("
+            UPDATE products
+            SET
+                stock_qty = stock_qty + :increase_qty,
+                status = 'selling',
+                updated_at = NOW()
+            WHERE id = :id
+        ");
+
+        $stmt->execute([
+            'id'           => $productId,
+            'increase_qty' => $quantity,
+        ]);
+
+        return $stmt->rowCount() > 0;
+    }
+
     public function getImagesByProductId(int $id): array {
         $stmt = $this->pdo->prepare('
             SELECT image_path

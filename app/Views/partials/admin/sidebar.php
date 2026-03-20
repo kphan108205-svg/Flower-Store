@@ -29,7 +29,7 @@
                     </span>
                     <span class="admin-sidebar__item-text">Sản phẩm</span>
                 </a>
-                <a class="admin-sidebar__item" href="admin-orders.html">
+                <a class="admin-sidebar__item" href="/admin/orders">
                     <span class="admin-sidebar__item-icon">
                         <i class="fa-solid fa-clipboard"></i>
                     </span>

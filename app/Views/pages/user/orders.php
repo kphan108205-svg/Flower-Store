@@ -2,12 +2,12 @@
 $orders = $data['orders'] ?? [];
 
 if (!function_exists('formatPriceOrders')) {
-    function formatPriceOrders(int|float $amount): string {
+    function formatPriceOrders(int|float $amount): string
+    {
         return number_format((float)$amount, 0, ',', '.') . 'đ';
     }
 }
 ?>
-
 <div class="container">
     <nav class="main__breadcrumb" aria-label="breadcrumb">
         <ol class="breadcrumb mb-3">
@@ -22,7 +22,10 @@ if (!function_exists('formatPriceOrders')) {
 
     <div class="orders">
         <div class="orders__header mb-4">
-            <h1 class="orders__title">Đơn hàng của tôi</h1>
+            <div>
+                <h1 class="orders__title">Đơn hàng của tôi</h1>
+                <p class="orders__subtitle mb-0">Theo dõi trạng thái đơn hàng và thông tin thanh toán.</p>
+            </div>
         </div>
 
         <?php if (empty($orders)): ?>
@@ -32,79 +35,161 @@ if (!function_exists('formatPriceOrders')) {
         <?php else: ?>
             <div class="orders__list">
                 <?php foreach ($orders as $order): ?>
+                    <?php
+                    $status = (string)($order['status'] ?? '');
+                    $statusClass = match ($status) {
+                        'pending'   => 'order-card__status--pending',
+                        'shipping'  => 'order-card__status--shipping',
+                        'completed' => 'order-card__status--completed',
+                        'cancelled' => 'order-card__status--cancelled',
+                        default => '',
+                    };
+
+                    $paymentStatus = (string)($order['payment_status'] ?? '');
+                    $paymentStatusClass = match ($paymentStatus) {
+                        'paid'   => 'order-card__payment-status--paid',
+                        'unpaid' => 'order-card__payment-status--unpaid',
+                        default  => '',
+                    };
+
+                    $isBanking = (($order['payment_method'] ?? '') === 'banking');
+                    $isUnpaid = (($order['payment_status'] ?? '') === 'unpaid');
+                    ?>
+
                     <div class="order-card">
                         <div class="order-card__top">
                             <div class="order-card__meta">
                                 <div class="order-card__code">
-                                    <strong>Mã đơn:</strong>
-                                    <?= htmlspecialchars($order['order_code'] ?? '') ?>
+                                    <span class="order-card__meta-label">Mã đơn</span>
+                                    <strong>#<?= htmlspecialchars($order['order_code'] ?? '') ?></strong>
                                 </div>
 
                                 <div class="order-card__date">
-                                    <strong>Ngày đặt:</strong>
-                                    <?= htmlspecialchars($order['created_at'] ?? '') ?>
+                                    <span class="order-card__meta-label">Ngày đặt</span>
+                                    <strong><?= htmlspecialchars($order['created_at'] ?? '') ?></strong>
                                 </div>
                             </div>
 
-                            <div class="order-card__status-group">
-                                <span class="order-card__status">
+                            <div class="order-card__badges">
+                                <span class="order-card__status <?= $statusClass ?>">
                                     <?= htmlspecialchars($order['status_label'] ?? '') ?>
+                                </span>
+
+                                <span class="order-card__payment-status <?= $paymentStatusClass ?>">
+                                    <?= htmlspecialchars($order['payment_status_label'] ?? '') ?>
                                 </span>
                             </div>
                         </div>
 
-                        <div class="order-card__info">
-                            <div class="row g-3">
-                                <div class="col-12 col-md-6">
-                                    <div><strong>Người mua:</strong> <?= htmlspecialchars($order['buyer_name'] ?? '') ?></div>
-                                    <div><strong>Điện thoại:</strong> <?= htmlspecialchars($order['buyer_phone'] ?? '') ?></div>
-                                    <div><strong>Email:</strong> <?= htmlspecialchars($order['buyer_email'] ?? '') ?></div>
+                        <div class="order-card__body">
+                            <div class="row g-4">
+                                <div class="col-12 col-lg-7">
+                                    <div class="order-card__section">
+                                        <h3 class="order-card__section-title">Thông tin người mua</h3>
+
+                                        <div class="order-card__info-grid">
+                                            <div class="order-card__info-item">
+                                                <span class="order-card__info-label">Người mua</span>
+                                                <span class="order-card__info-value"><?= htmlspecialchars($order['buyer_name'] ?? '') ?></span>
+                                            </div>
+
+                                            <div class="order-card__info-item">
+                                                <span class="order-card__info-label">Điện thoại</span>
+                                                <span class="order-card__info-value"><?= htmlspecialchars($order['buyer_phone'] ?? '') ?></span>
+                                            </div>
+
+                                            <div class="order-card__info-item">
+                                                <span class="order-card__info-label">Email</span>
+                                                <span class="order-card__info-value"><?= htmlspecialchars($order['buyer_email'] ?? '') ?></span>
+                                            </div>
+
+                                            <div class="order-card__info-item">
+                                                <span class="order-card__info-label">Thanh toán</span>
+                                                <span class="order-card__info-value"><?= htmlspecialchars($order['payment_method_label'] ?? '') ?></span>
+                                            </div>
+
+                                            <div class="order-card__info-item order-card__info-item--full">
+                                                <span class="order-card__info-label">Địa chỉ</span>
+                                                <span class="order-card__info-value"><?= htmlspecialchars($order['buyer_address'] ?? '') ?></span>
+                                            </div>
+                                        </div>
+
+                                        <?php if (!empty($order['note'])): ?>
+                                            <div class="order-card__note">
+                                                <div class="order-card__info-label">Ghi chú</div>
+                                                <div class="order-card__note-text"><?= nl2br(htmlspecialchars($order['note'])) ?></div>
+                                            </div>
+                                        <?php endif; ?>
+                                    </div>
                                 </div>
 
-                                <div class="col-12 col-md-6">
-                                    <div><strong>Địa chỉ:</strong> <?= htmlspecialchars($order['buyer_address'] ?? '') ?></div>
-                                    <div><strong>Thanh toán:</strong> <?= htmlspecialchars($order['payment_method_label'] ?? '') ?></div>
-                                    <div><strong>Trạng thái thanh toán:</strong> <?= htmlspecialchars($order['payment_status_label'] ?? '') ?></div>
+                                <div class="col-12 col-lg-5">
+                                    <div class="order-card__section">
+                                        <h3 class="order-card__section-title">Sản phẩm trong đơn</h3>
+
+                                        <div class="order-card__items">
+                                            <?php foreach (($order['items'] ?? []) as $item): ?>
+                                                <div class="order-card__item">
+                                                    <div class="order-card__item-thumbnail">
+                                                        <img
+                                                            src="<?= htmlspecialchars($item['thumbnail'] ?? '') ?>"
+                                                            alt="<?= htmlspecialchars($item['product_name'] ?? '') ?>">
+                                                    </div>
+
+                                                    <div class="order-card__item-content">
+                                                        <div class="order-card__item-name">
+                                                            <?= htmlspecialchars($item['product_name'] ?? '') ?>
+                                                        </div>
+
+                                                        <div class="order-card__item-meta">
+                                                            <?= (int)($item['quantity'] ?? 0) ?> x <?= formatPriceOrders((int)($item['unit_price'] ?? 0)) ?>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            <?php endforeach; ?>
+                                        </div>
+
+                                        <div class="order-card__summary">
+                                            <div class="order-card__summary-row order-card__summary-row--total">
+                                                <span>Tổng cộng</span>
+                                                <strong><?= formatPriceOrders((int)($order['total_amount'] ?? 0)) ?></strong>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-
-                            <?php if (!empty($order['note'])): ?>
-                                <div class="order-card__note mt-3">
-                                    <strong>Ghi chú:</strong> <?= nl2br(htmlspecialchars($order['note'])) ?>
-                                </div>
-                            <?php endif; ?>
-                        </div>
-
-                        <div class="order-card__items">
-                            <?php foreach (($order['items'] ?? []) as $item): ?>
-                                <div class="order-card__item">
-                                    <div class="order-card__item-name">
-                                        <?= htmlspecialchars($item['product_name'] ?? '') ?>
-                                    </div>
-                                    <div class="order-card__item-meta">
-                                        <?= (int)($item['quantity'] ?? 0) ?> x <?= formatPriceOrders((int)($item['unit_price'] ?? 0)) ?>
-                                    </div>
-                                </div>
-                            <?php endforeach; ?>
                         </div>
 
                         <div class="order-card__bottom">
-                            <div class="order-card__total">
-                                <strong>Tổng cộng:</strong>
-                                <span><?= formatPriceOrders((int)($order['total_amount'] ?? 0)) ?></span>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <?php if ($isBanking && $isUnpaid): ?>
+                                    <a href="/order/pay?id=<?= (int)($order['id'] ?? 0) ?>" class="btn btn-primary order-card__confirm-btn">
+                                        Thanh toán ngay
+                                    </a>
+                                <?php endif; ?>
+
+                                <?php if (!empty($order['can_confirm_received'])): ?>
+                                    <form method="POST" action="/order/confirm-received" class="order-card__confirm-form">
+                                        <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('orders')) ?>">
+                                        <input type="hidden" name="order_id" value="<?= (int)($order['id'] ?? 0) ?>">
+
+                                        <button type="submit" class="btn btn-success order-card__confirm-btn" onclick="return confirm('Xác nhận bạn đã nhận được đơn hàng này?')">
+                                            Đã nhận hàng
+                                        </button>
+                                    </form>
+                                <?php endif; ?>
+
+                                <?php if (!empty($order['can_cancel'])): ?>
+                                    <form method="POST" action="/order/cancel" class="order-card__confirm-form">
+                                        <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('orders')) ?>">
+                                        <input type="hidden" name="order_id" value="<?= (int)($order['id'] ?? 0) ?>">
+
+                                        <button type="submit" class="btn btn-outline-danger order-card__confirm-btn" onclick="return confirm('Bạn có chắc muốn hủy đơn hàng này?')">
+                                            Hủy đơn hàng
+                                        </button>
+                                    </form>
+                                <?php endif; ?>
                             </div>
-
-                            <?php if (!empty($order['can_confirm_received'])): ?>
-                                <form method="POST" action="/order/confirm-received" class="order-card__confirm-form">
-                                    <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('orders')) ?>">
-                                    <input type="hidden" name="order_id" value="<?= (int)($order['id'] ?? 0) ?>">
-
-                                    <button type="submit" class="btn btn-success order-card__confirm-btn"
-                                        onclick="return confirm('Xác nhận bạn đã nhận được đơn hàng này?')">
-                                        Đã nhận hàng
-                                    </button>
-                                </form>
-                            <?php endif; ?>
                         </div>
                     </div>
                 <?php endforeach; ?>

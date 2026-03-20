@@ -24,6 +24,102 @@ final class OrderService extends BaseService {
         $this->productModel = new Product($this->pdo);
     }
 
+     public function getAdminOrders(): array {
+        $orders = $this->orderModel->getAllOrders();
+
+        foreach ($orders as &$order) {
+            $orderId = (int)($order['id'] ?? 0);
+
+            $order['items'] = $this->orderItemModel->getItemsByOrderId($orderId);
+            $order['status_label'] = $this->mapOrderStatusLabel((string)($order['status'] ?? ''));
+            $order['payment_method_label'] = $this->mapPaymentMethodLabel((string)($order['payment_method'] ?? ''));
+            $order['payment_status_label'] = $this->mapPaymentStatusLabel((string)($order['payment_status'] ?? ''));
+            $order['can_update_status'] = ((string)($order['status'] ?? '') === 'pending');
+        }
+        unset($order);
+
+        return $orders;
+    }
+
+    public function getAdminOrderDetail(int $orderId): ?array {
+        if ($orderId <= 0) return null;
+
+        $order = $this->orderModel->findById($orderId);
+
+        if (!$order) return null;
+
+        $order['items'] = $this->orderItemModel->getItemsByOrderId($orderId);
+        $order['status_label'] = $this->mapOrderStatusLabel((string)($order['status'] ?? ''));
+        $order['payment_method_label'] = $this->mapPaymentMethodLabel((string)($order['payment_method'] ?? ''));
+        $order['payment_status_label'] = $this->mapPaymentStatusLabel((string)($order['payment_status'] ?? ''));
+
+        return $order;
+    }
+
+    public function updateStatus(array $input): array {
+        $validationError = $this->validate($input, [
+            'order_id' => 'required|numeric|larger:0',
+            'status'   => 'required',
+        ]);
+
+        if ($validationError) return $validationError;
+
+        $data = $this->validatedData();
+
+        $orderId = (int)$data['order_id'];
+        $newStatus = (string)$data['status'];
+
+        $order = $this->orderModel->findById($orderId);
+
+        if (!$order)
+            return $this->fail('warning', 'Đơn hàng không tồn tại!');
+
+        $currentStatus = (string)($order['status'] ?? '');
+
+        if ($currentStatus !== 'pending')
+            return $this->fail('warning', 'Chỉ đơn hàng đang chờ xử lý mới được cập nhật!');
+
+        try {
+            $this->begin();
+
+            if ($newStatus === 'cancelled') {
+                $orderItems = $this->orderItemModel->getItemsByOrderId($orderId);
+
+                foreach ($orderItems as $item) {
+                    $restored = $this->productModel->increaseStock(
+                        (int)($item['product_id'] ?? 0),
+                        (int)($item['quantity'] ?? 0)
+                    );
+
+                    if (!$restored) {
+                        $this->rollback();
+                        return $this->fail('danger', 'Đã có lỗi xảy ra, vui lòng thực hiện lại sau!');
+                    }
+                }
+            }
+
+            $updated = $this->orderModel->updateStatus($orderId, $newStatus);
+
+            if (!$updated) {
+                $this->rollback();
+                return $this->fail('danger', 'Không thể cập nhật trạng thái đơn hàng!');
+            }
+
+            $this->commit();
+
+            $message = $newStatus === 'shipping'
+                ? 'Đã chuyển đơn hàng sang trạng thái đang giao!'
+                : 'Đã hủy đơn hàng!';
+
+            return $this->success($message);
+        } catch (\Throwable $e) {
+            $this->rollback();
+
+            $this->logException($e);
+            return $this->fail('danger', 'Không thể cập nhật trạng thái đơn hàng!');
+        }
+    }
+
     public function getCheckoutDetail(int $userId, array $cartItemIds): array {
         if ($userId <= 0 || empty($cartItemIds)) {
             return [
@@ -212,12 +308,30 @@ final class OrderService extends BaseService {
         $orders = $this->orderModel->getOrdersByUserId($userId);
 
         foreach ($orders as &$order) {
-            $orderId = (int)($order['id'] ?? 0);
-            $order['items'] = $this->orderItemModel->getItemsByOrderId($orderId);
+            $order['items'] = $this->orderItemModel->getItemsByOrderId((int)($order['id'] ?? 0));
             $order['status_label'] = $this->mapOrderStatusLabel((string)($order['status'] ?? ''));
             $order['payment_method_label'] = $this->mapPaymentMethodLabel((string)($order['payment_method'] ?? ''));
             $order['payment_status_label'] = $this->mapPaymentStatusLabel((string)($order['payment_status'] ?? ''));
-            $order['can_confirm_received'] = ((string)($order['status'] ?? '') === 'shipping');
+
+            $status = (string)($order['status'] ?? '');
+            // $paymentMethod = (string)($order['payment_method'] ?? '');
+            // $paymentStatus = (string)($order['payment_status'] ?? '');
+
+            $order['can_confirm_received'] = ($status === 'shipping');
+            $order['can_cancel'] = ($status === 'pending');
+
+            // $order['bank_qr_url'] = '';
+
+            // if ($paymentMethod === 'banking' && $paymentStatus === 'unpaid') {
+            //     $bankId = 'mbbank';
+            //     $accountNo = '100820059';
+            //     $accountName = 'FLOWER CORNER';
+            //     $amount = (int)($order['total_amount'] ?? 0);
+            //     $addInfo = rawurlencode((string)($order['order_code'] ?? ''));
+            //     $accountNameEncoded = rawurlencode($accountName);
+
+            //     $order['bank_qr_url'] = "https://img.vietqr.io/image/{$bankId}-{$accountNo}-compact2.jpg" . "?amount={$amount}&addInfo={$addInfo}&accountName={$accountNameEncoded}";
+            // }
         }
         unset($order);
 
@@ -244,13 +358,84 @@ final class OrderService extends BaseService {
 
         if ((string)$order['status'] !== 'shipping')
             return $this->fail('warning', 'Chỉ có thể xác nhận khi đơn đang giao!');
+        
+        if ((string)($order['payment_status'] ?? '') !== 'paid')
+            return $this->fail('warning', 'Vui lòng thanh toán trước khi xác nhận đơn hàng!');
 
-        $updated = $this->orderModel->updateStatus($orderId, 'completed');
+        try {
+            $this->begin();
 
-        if (!$updated)
-            return $this->fail('danger', 'Không thể cập nhật trạng thái đơn hàng!');
+            $updated = $this->orderModel->updateStatus($orderId, 'completed');
 
-        return $this->success('Xác nhận đã nhận hàng thành công!');
+            if (!$updated) {
+                $this->rollback();
+                return $this->fail('danger', 'Không thể cập nhật trạng thái đơn hàng!');
+            }
+            $this->commit();
+
+            return $this->success('Xác nhận đã nhận hàng thành công!');
+        } catch (\Throwable $e) {
+            $this->rollback();
+
+            $this->logException($e);
+            return $this->fail('danger', 'Đã có lỗi xảy ra, vui lòng thử lại sau!');
+        }
+    }
+
+    public function cancelOrder(array $input): array {
+        $validationError = $this->validate($input, [
+            'user_id' => 'required|numeric|larger:0',
+            'order_id' => 'required|numeric|larger:0',
+        ]);
+
+        if ($validationError) return $validationError;
+
+        $data = $this->validatedData();
+
+        $userId = (int)$data['user_id'];
+        $orderId = (int)$data['order_id'];
+
+        $order = $this->orderModel->findByIdAndUserId($orderId, $userId);
+
+        if (!$order)
+            return $this->fail('warning', 'Đơn hàng không tồn tại!');
+
+        if ((string)$order['status'] !== 'pending')
+            return $this->fail('warning', 'Chỉ có thể hủy đơn khi đơn đang chờ xử lý!');
+
+        $orderItems = $this->orderItemModel->getItemsByOrderId($orderId);
+
+        try {
+            $this->begin();
+
+            foreach ($orderItems as $item) {
+                $restored = $this->productModel->increaseStock(
+                    (int)($item['product_id'] ?? 0),
+                    (int)($item['quantity'] ?? 0)
+                );
+
+                if (!$restored) {
+                    $this->rollback();
+                    return $this->fail('danger', 'Đã có lỗi xảy ra, vui lòng thực hiện lại sau!');
+                }
+            }
+
+            $updated = $this->orderModel->updateStatus($orderId, 'cancelled');
+
+            if (!$updated) {
+                $this->rollback();
+                return $this->fail('danger', 'Không thể cập nhật trạng thái đơn hàng!');
+            }
+
+            $this->commit();
+
+            return $this->success('Hủy đơn hàng thành công!');
+        } catch (\Throwable $e) {
+            $this->rollback();
+
+            $this->logException($e);
+            return $this->fail('danger', 'Không thể hủy đơn hàng!');
+        }
     }
 
     private function mapOrderStatusLabel(string $status): string {

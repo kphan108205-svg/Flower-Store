@@ -4,7 +4,6 @@ namespace App\Controllers;
 use App\Core\BaseController;
 use App\Core\View;
 use App\Services\UserService;
-use JasonGrimes\Paginator;
 
 final class AdUserController extends BaseController {
     private UserService $userService;
