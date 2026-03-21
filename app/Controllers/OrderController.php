@@ -74,12 +74,18 @@ final class OrderController extends BaseController {
 
     public function showMyOrders(): void {
         $userId = Auth::id();
-        $orders = $this->orderService->getMyOrders((int)$userId);
+
+        $currentPage = $this->getCurrentPage();
+        $itemsPerPage = 3;  
+
+        $result = $this->orderService->getMyOrdersPaginated($userId, $currentPage, $itemsPerPage);
+        $paginator = $this->makePaginator($result['totalItems'], $result['itemsPerPage'], $result['currentPage'], '/order/my-orders');
 
         View::renderLayout(
             'pages.user.orders',
             [
-                'orders' => $orders,
+                'orders'    => $result['orders'],
+                'paginator' => $paginator,
             ],
             'layouts.user.main',
             [

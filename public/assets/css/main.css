@@ -1132,10 +1132,12 @@
 }
 
 .order-card__section {
+    height: 240px;
     padding: 20px;
     border: 1px solid #eef2f7;
     border-radius: 20px;
     background: #fff;
+    /* overflow: scroll; */
 }
 
 .order-card__section--banking {

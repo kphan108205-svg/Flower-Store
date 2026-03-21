@@ -52,29 +52,59 @@ final class Order {
         return $order = $stmt->fetch() ?: null;
     }
 
-    public function getAllOrders(): array {
+    public function getAllOrdersPaginated(int $limit = 10, int $offset = 0): array {
         $stmt = $this->pdo->prepare("
             SELECT *
             FROM orders
             ORDER BY id DESC
+            LIMIT :limit OFFSET :offset
         ");
+
+        $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, \PDO::PARAM_INT);
 
         $stmt->execute();
 
         return $stmt->fetchAll();
     }
 
-    public function getOrdersByUserId(int $userId): array {
+    public function countAllOrders(): int {
+        $stmt = $this->pdo->query("
+            SELECT COUNT(*)
+            FROM orders
+        ");
+
+        return (int)$stmt->fetchColumn();
+    }
+
+    public function getOrdersByUserIdPaginated(int $userId, int $limit = 5, int $offset = 0): array {
         $stmt = $this->pdo->prepare("
             SELECT *
             FROM orders
             WHERE user_id = :user_id
             ORDER BY id DESC
+            LIMIT :limit OFFSET :offset
+        ");
+
+        $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+
+        $stmt->execute();
+
+        return $stmt->fetchAll();
+    }
+
+    public function countOrdersByUserId(int $userId): int {
+        $stmt = $this->pdo->prepare("
+            SELECT COUNT(*)
+            FROM orders
+            WHERE user_id = :user_id
         ");
 
         $stmt->execute(['user_id' => $userId]);
 
-        return $stmt->fetchAll();
+        return (int)$stmt->fetchColumn();
     }
 
     public function create(array $data): int {

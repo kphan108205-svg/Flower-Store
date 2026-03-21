@@ -14,11 +14,17 @@ final class AdOrderController extends BaseController {
     }
 
     public function showOrders(): void {
-        $orders = $this->orderService->getAdminOrders();
+        $currentPage = $this->getCurrentPage();
+        $itemsPerPage = 3;
+
+        $result = $this->orderService->getAdminOrdersPaginated($currentPage, $itemsPerPage);
+        $paginator = $this->makePaginator($result['totalItems'], $result['itemsPerPage'], $result['currentPage'], '/admin/orders');
+
         View::renderLayout(
             'pages.admin.order',
             [
-                'orders' => $orders,
+                'orders'    => $result['orders'],
+                'paginator' => $paginator,
             ],
             'layouts.admin.main',
             [

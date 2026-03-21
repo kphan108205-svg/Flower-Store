@@ -1,5 +1,6 @@
 <?php
 $orders = $data['orders'] ?? [];
+$paginator = $data['paginator'] ?? null;
 
 if (!function_exists('formatPriceAdminOrders')) {
     function formatPriceAdminOrders(int|float $amount): string
@@ -52,7 +53,7 @@ if (!function_exists('formatPriceAdminOrders')) {
                                     $paymentStatus = (string)($order['payment_status'] ?? '');
                                     $paymentStatusClass = match ($paymentStatus) {
                                         'paid'   => 'admin-badge--success',
-                                        'unpaid' => 'admin-badge--secondary',
+                                        'unpaid' => 'admin-badge--danger',
                                         default  => 'admin-badge--secondary',
                                     };
                                     ?>
@@ -172,6 +173,12 @@ if (!function_exists('formatPriceAdminOrders')) {
                             </tbody>
                         </table>
                     </div>
+
+                    <?php if (!empty($orders) && $paginator): ?>
+                        <div class="admin-pagination-wrap">
+                            <?= $paginator ?>
+                        </div>
+                    <?php endif; ?>
                 <?php endif; ?>
             </div>
         </div>

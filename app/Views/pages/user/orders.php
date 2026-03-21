@@ -1,5 +1,6 @@
 <?php
 $orders = $data['orders'] ?? [];
+$paginator = $data['paginator'] ?? null;
 
 if (!function_exists('formatPriceOrders')) {
     function formatPriceOrders(int|float $amount): string
@@ -121,7 +122,7 @@ if (!function_exists('formatPriceOrders')) {
                                 </div>
 
                                 <div class="col-12 col-lg-5">
-                                    <div class="order-card__section">
+                                    <div class="order-card__section overflow-scroll">
                                         <h3 class="order-card__section-title">Sản phẩm trong đơn</h3>
 
                                         <div class="order-card__items">
@@ -197,6 +198,11 @@ if (!function_exists('formatPriceOrders')) {
                     </div>
                 <?php endforeach; ?>
             </div>
+            <?php if (!empty($order) && $paginator): ?>
+                <div class="pagination-wrap">
+                    <?= $paginator ?>
+                </div>
+            <?php endif; ?>
         <?php endif; ?>
     </div>
 </div>

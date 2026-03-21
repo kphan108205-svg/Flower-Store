@@ -24,8 +24,12 @@ final class OrderService extends BaseService {
         $this->productModel = new Product($this->pdo);
     }
 
-     public function getAdminOrders(): array {
-        $orders = $this->orderModel->getAllOrders();
+     public function getAdminOrdersPaginated(int $page = 1, int $limit = 10): array {
+        $page = max(1, $page);
+        $offset = ($page - 1) * $limit;
+
+        $totalItems = $this->orderModel->countAllOrders();
+        $orders = $this->orderModel->getAllOrdersPaginated($limit, $offset);
 
         foreach ($orders as &$order) {
             $orderId = (int)($order['id'] ?? 0);
@@ -38,7 +42,12 @@ final class OrderService extends BaseService {
         }
         unset($order);
 
-        return $orders;
+        return [
+            'orders'       => $orders,
+            'totalItems'   => $totalItems,
+            'currentPage'  => $page,
+            'itemsPerPage' => $limit,
+        ];
     }
 
     public function getAdminOrderDetail(int $orderId): ?array {
@@ -302,10 +311,21 @@ final class OrderService extends BaseService {
         }
     }
 
-    public function getMyOrders(int $userId): array {
-        if ($userId <= 0) return [];
+    public function getMyOrdersPaginated(int $userId, int $page = 1, int $limit = 3): array {
+        if ($userId <= 0) {
+            return [
+                'orders'       => [],
+                'totalItems'   => 0,
+                'currentPage'  => 1,
+                'itemsPerPage' => $limit,
+            ];
+        }
 
-        $orders = $this->orderModel->getOrdersByUserId($userId);
+        $page = max(1, $page);
+        $offset = ($page - 1) * $limit;
+
+        $totalItems = $this->orderModel->countOrdersByUserId($userId);
+        $orders = $this->orderModel->getOrdersByUserIdPaginated($userId, $limit, $offset);
 
         foreach ($orders as &$order) {
             $order['items'] = $this->orderItemModel->getItemsByOrderId((int)($order['id'] ?? 0));
@@ -319,11 +339,16 @@ final class OrderService extends BaseService {
 
             $order['can_cancel'] = ($status === 'pending');
             $order['can_pay_now'] = ($status === 'shipping' && $paymentMethod === 'banking' && $paymentStatus === 'unpaid');
-            $order['can_confirm_received'] = ($status === 'shipping' && ($paymentMethod === 'cod' || ($paymentMethod === 'banking' && in_array($paymentStatus, ['unpaid', 'paid']))));
+            $order['can_confirm_received'] = ($status === 'shipping' && ($paymentMethod === 'cod' || ($paymentMethod === 'banking' && in_array($paymentStatus, ['unpaid', 'paid'], true))));
         }
         unset($order);
 
-        return $orders;
+        return [
+            'orders'       => $orders,
+            'totalItems'   => $totalItems,
+            'currentPage'  => $page,
+            'itemsPerPage' => $limit,
+        ];
     }
 
     public function confirmReceived(array $input): array {
