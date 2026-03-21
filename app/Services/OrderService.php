@@ -314,24 +314,12 @@ final class OrderService extends BaseService {
             $order['payment_status_label'] = $this->mapPaymentStatusLabel((string)($order['payment_status'] ?? ''));
 
             $status = (string)($order['status'] ?? '');
-            // $paymentMethod = (string)($order['payment_method'] ?? '');
-            // $paymentStatus = (string)($order['payment_status'] ?? '');
+            $paymentMethod = (string)($order['payment_method'] ?? '');
+            $paymentStatus = (string)($order['payment_status'] ?? '');
 
-            $order['can_confirm_received'] = ($status === 'shipping');
             $order['can_cancel'] = ($status === 'pending');
-
-            // $order['bank_qr_url'] = '';
-
-            // if ($paymentMethod === 'banking' && $paymentStatus === 'unpaid') {
-            //     $bankId = 'mbbank';
-            //     $accountNo = '100820059';
-            //     $accountName = 'FLOWER CORNER';
-            //     $amount = (int)($order['total_amount'] ?? 0);
-            //     $addInfo = rawurlencode((string)($order['order_code'] ?? ''));
-            //     $accountNameEncoded = rawurlencode($accountName);
-
-            //     $order['bank_qr_url'] = "https://img.vietqr.io/image/{$bankId}-{$accountNo}-compact2.jpg" . "?amount={$amount}&addInfo={$addInfo}&accountName={$accountNameEncoded}";
-            // }
+            $order['can_pay_now'] = ($status === 'shipping' && $paymentMethod === 'banking' && $paymentStatus === 'unpaid');
+            $order['can_confirm_received'] = ($status === 'shipping' && ($paymentMethod === 'cod' || ($paymentMethod === 'banking' && in_array($paymentStatus, ['unpaid', 'paid']))));
         }
         unset($order);
 
@@ -356,14 +344,27 @@ final class OrderService extends BaseService {
         if (!$order)
             return $this->fail('warning', 'Đơn hàng không tồn tại!');
 
-        if ((string)$order['status'] !== 'shipping')
+        $status = (string)($order['status'] ?? '');
+        $paymentMethod = (string)($order['payment_method'] ?? '');
+        $paymentStatus = (string)($order['payment_status'] ?? '');
+
+        if ($status !== 'shipping')
             return $this->fail('warning', 'Chỉ có thể xác nhận khi đơn đang giao!');
-        
-        if ((string)($order['payment_status'] ?? '') !== 'paid')
+
+        if ($paymentMethod === 'banking' && $paymentStatus !== 'paid')
             return $this->fail('warning', 'Vui lòng thanh toán trước khi xác nhận đơn hàng!');
 
         try {
             $this->begin();
+
+            if ($paymentMethod === 'cod' && $paymentStatus !== 'paid') {
+                $updatedPayment = $this->orderModel->updatePaymentStatusByOrderCode( (string)($order['order_code'] ?? ''), 'paid');
+
+                if (!$updatedPayment) {
+                    $this->rollback();
+                    return $this->fail('danger', 'Không thể cập nhật trạng thái thanh toán!');
+                }
+            }
 
             $updated = $this->orderModel->updateStatus($orderId, 'completed');
 

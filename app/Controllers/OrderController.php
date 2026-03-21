@@ -128,17 +128,18 @@ final class OrderController extends BaseController {
         if ((string)($order['payment_method'] ?? '') !== 'banking')
             $this->flashAndRedirect(['type' => 'warning', 'message' => 'Đơn hàng này không dùng phương thức chuyển khoản!'], '/order/my-orders');
 
+        if ((string)($order['status'] ?? '') !== 'shipping')
+            $this->flashAndRedirect(['type' => 'warning', 'message' => 'Chỉ có thể thanh toán khi đơn hàng đang giao!'], '/order/my-orders');
+
         if ((string)($order['payment_status'] ?? '') === 'paid')
             $this->flashAndRedirect(['type' => 'info', 'message' => 'Đơn hàng này đã được thanh toán!'], '/order/my-orders');
         
-
         $paymentService = new PaymentService();
         $checkoutUrl = $paymentService->createPaymentLink($order);
 
         if ($checkoutUrl === '')
             $this->flashAndRedirect(['type' => 'danger', 'message' => 'Không thể tạo liên kết thanh toán.'], '/order/my-orders');
 
-        header('Location: ' . $checkoutUrl);
-        exit;
+        $this->redirect($checkoutUrl);
     }
 }

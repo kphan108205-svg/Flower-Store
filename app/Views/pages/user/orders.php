@@ -42,7 +42,7 @@ if (!function_exists('formatPriceOrders')) {
                         'shipping'  => 'order-card__status--shipping',
                         'completed' => 'order-card__status--completed',
                         'cancelled' => 'order-card__status--cancelled',
-                        default => '',
+                        default     => '',
                     };
 
                     $paymentStatus = (string)($order['payment_status'] ?? '');
@@ -51,9 +51,6 @@ if (!function_exists('formatPriceOrders')) {
                         'unpaid' => 'order-card__payment-status--unpaid',
                         default  => '',
                     };
-
-                    $isBanking = (($order['payment_method'] ?? '') === 'banking');
-                    $isUnpaid = (($order['payment_status'] ?? '') === 'unpaid');
                     ?>
 
                     <div class="order-card">
@@ -162,7 +159,7 @@ if (!function_exists('formatPriceOrders')) {
 
                         <div class="order-card__bottom">
                             <div class="d-flex gap-2 flex-wrap">
-                                <?php if ($isBanking && $isUnpaid): ?>
+                                <?php if (!empty($order['can_pay_now'])): ?>
                                     <a href="/order/pay?id=<?= (int)($order['id'] ?? 0) ?>" class="btn btn-primary order-card__confirm-btn">
                                         Thanh toán ngay
                                     </a>
@@ -173,7 +170,10 @@ if (!function_exists('formatPriceOrders')) {
                                         <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('orders')) ?>">
                                         <input type="hidden" name="order_id" value="<?= (int)($order['id'] ?? 0) ?>">
 
-                                        <button type="submit" class="btn btn-success order-card__confirm-btn" onclick="return confirm('Xác nhận bạn đã nhận được đơn hàng này?')">
+                                        <button
+                                            type="submit"
+                                            class="btn btn-success order-card__confirm-btn"
+                                            onclick="return confirm('Xác nhận bạn đã nhận được đơn hàng này?')">
                                             Đã nhận hàng
                                         </button>
                                     </form>
@@ -184,7 +184,10 @@ if (!function_exists('formatPriceOrders')) {
                                         <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token('orders')) ?>">
                                         <input type="hidden" name="order_id" value="<?= (int)($order['id'] ?? 0) ?>">
 
-                                        <button type="submit" class="btn btn-outline-danger order-card__confirm-btn" onclick="return confirm('Bạn có chắc muốn hủy đơn hàng này?')">
+                                        <button
+                                            type="submit"
+                                            class="btn btn-outline-danger order-card__confirm-btn"
+                                            onclick="return confirm('Bạn có chắc muốn hủy đơn hàng này?')">
                                             Hủy đơn hàng
                                         </button>
                                     </form>
