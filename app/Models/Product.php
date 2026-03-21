@@ -105,7 +105,7 @@ final class Product {
         return (int)$stmt->fetchColumn();
     }
 
-    public function getVisibleProductsForShop(string $categorySlug = '', string $priceRange = '', int $limit = 12, int $offset = 0): array {
+    public function getVisibleProductsForShop(string $keyword, string $categorySlug = '', string $priceRange = '', int $limit = 12, int $offset = 0): array {
         $sql = "
             SELECT
                 p.*,
@@ -123,6 +123,14 @@ final class Product {
         ";
 
         $params = [];
+
+        if ($keyword !== '') {
+            $sql .= " AND (p.name LIKE :keyword_name OR p.description LIKE :keyword_description)";
+
+            $keywordLike = '%' . $keyword . '%';
+            $params['keyword_name'] = $keywordLike;
+            $params['keyword_description'] = $keywordLike;
+        }
 
         if ($categorySlug !== '') {
             $sql .= " AND c.slug = :category_slug";
@@ -150,7 +158,7 @@ final class Product {
         return $stmt->fetchAll();
     }
 
-    public function countVisibleProductsForShop(string $categorySlug = '', string $priceRange = ''): int {
+    public function countVisibleProductsForShop(string $keyword, string $categorySlug = '', string $priceRange = ''): int {
         $sql = "
             SELECT COUNT(*)
             FROM products p
@@ -161,6 +169,14 @@ final class Product {
         ";
 
         $params = [];
+
+        if ($keyword !== '') {
+            $sql .= " AND (p.name LIKE :keyword_name OR p.description LIKE :keyword_description)";
+
+            $keywordLike = '%' . $keyword . '%';
+            $params['keyword_name'] = $keywordLike;
+            $params['keyword_description'] = $keywordLike;
+        }
 
         if ($categorySlug !== '') {
             $sql .= " AND c.slug = :category_slug";

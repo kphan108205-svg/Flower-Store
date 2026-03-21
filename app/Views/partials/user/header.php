@@ -13,10 +13,9 @@ $homeCategories = $data['homeCategories'] ?? [];
 
             <!-- Search -->
             <div class="col-12 col-lg-6 order-3 order-lg-2">
-                <form class="search" action="#" method="get">
+                <form class="search" action="/products" method="GET">
                     <div class="search__group input-group">
-                        <input class="search__input form-control" type="text"
-                            placeholder="Tìm bó hoa, dịp tặng, màu sắc..." />
+                        <input class="search__input form-control" name="keyword" type="text" placeholder="Tìm bó hoa..." value="<?= htmlspecialchars($_GET['keyword'] ?? '') ?>"/>
                         <button class="search__btn" type="submit">
                             <i class="fa-solid fa-magnifying-glass"></i>
                         </button>
