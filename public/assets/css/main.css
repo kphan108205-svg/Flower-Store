@@ -261,7 +261,7 @@
 
 /* Product detail */
 .product-detail {
-    margin-top: 10px;
+    margin: 24px 0 40px;
 }
 
 .product-gallery__main {
@@ -371,11 +371,12 @@
 }
 
 .product-summary__btn {
-    flex: 1;
     font-size: 1.4rem;
     font-weight: 600;
+    color: var(--text-color-white);
     padding: 12px 14px;
     border-radius: 10px;
+    background-color: var(--main-color);
 }
 
 .product-summary__btn--buy {
@@ -406,6 +407,12 @@
     font-weight: 500;
     padding: 8px 12px;
     background-color: var(--main-color);
+}
+
+.product-summary__btn.btn:hover,
+.comment-form__btn.btn:hover {
+    color: var(--text-color-white);
+    background-color: var(--dark-main-color);
 }
 
 .product-comments__login-required {

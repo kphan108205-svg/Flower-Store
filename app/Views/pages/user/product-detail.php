@@ -127,19 +127,16 @@ function renderProductDescription(string $description): string
                     <div class="divider"></div>
 
                     <div class="product-summary__actions">
-                        <form method="POST" action="/cart/add" class="m-0">
+                        <form method="POST" action="/cart/add" class="m-0 w-100">
                             <input type="hidden" name="_csrf" value="<?= \App\Core\Csrf::token('cart') ?>">
                             <input type="hidden" name="product_signature" value="<?= \App\Core\Signer::signProductId($productId) ?>">
                             <input type="hidden" name="product_id" value="<?= $productId ?>">
                             <input type="hidden" name="quantity" value="1">
 
-                            <button type="submit" class="btn btn-outline-warning product-summary__btn product-summary__btn--cart">
+                            <button type="submit" class="btn w-100 product-summary__btn product-summary__btn--cart">
                                 Thêm vào giỏ hàng
                             </button>
                         </form>
-                        <button type="button" class="btn btn-danger product-summary__btn product-summary__btn--buy">
-                            Mua ngay
-                        </button>
                     </div>
                 </div>
             </div>
