@@ -263,7 +263,7 @@ unset($_SESSION['open_modal']);
                                     <div class="admin-form__field">
                                         <label class="admin-form__label" for="mPriceSale">Giá bán</label>
                                         <div class="input-group">
-                                            <input name="price_sale" id="mPriceSale" class="form-control admin-form__control" type="number" inputmode="numeric" placeholder="50000" min="0"/>
+                                            <input name="price_sale" id="mPriceSale" class="form-control admin-form__control" type="number" inputmode="numeric" placeholder="50000" min="0" />
                                             <span class="input-group-text">đ</span>
                                         </div>
                                     </div>
@@ -272,11 +272,16 @@ unset($_SESSION['open_modal']);
                                 <div class="col-12 col-md-4" id="statusFieldWrap">
                                     <div class="admin-form__field">
                                         <label class="admin-form__label" for="mStatus">Trạng thái</label>
-                                        <select name="status" id="mStatus" class="form-select admin-form__control">
+                                        <select id="mStatus" class="form-select admin-form__control" disabled>
+                                            <option value="selling">Đang bán</option>
+                                            <option value="out_of_stock">Hết hàng</option>
+                                            <option value="hidden">Ẩn</option>
+                                        </select>
+                                        <!-- <select name="status" id="mStatus" class="form-select admin-form__control">
                                             <option value="selling">Đang bán</option>
                                             <option value="out_of_stock">Hết hàng</option>
                                             <option value="hidden" style="display: none;">Ẩn</option>
-                                        </select>
+                                        </select> -->
                                     </div>
                                 </div>
 
@@ -286,7 +291,7 @@ unset($_SESSION['open_modal']);
                                         <div class="col-12 col-md-6">
                                             <div class="admin-form__field">
                                                 <label class="admin-form__label" for="mQtyAdd">Thêm số lượng</label>
-                                                <input name="stock_qty" id="mQtyAdd" class="form-control admin-form__control" type="number" inputmode="numeric" placeholder="VD: 10" min="0" required/>
+                                                <input name="stock_qty" id="mQtyAdd" class="form-control admin-form__control" type="number" inputmode="numeric" placeholder="VD: 10" min="0" required />
                                             </div>
                                         </div>
 
@@ -330,7 +335,7 @@ unset($_SESSION['open_modal']);
                                         </div>
                                     </div>
 
-                                    <hr class="admin-divider"/>
+                                    <hr class="admin-divider" />
 
                                     <div class="admin-form__field">
                                         <label class="admin-form__label" for="mGalleryFiles">Gallery (nhiều ảnh)</label>

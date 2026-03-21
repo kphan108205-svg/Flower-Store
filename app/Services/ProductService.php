@@ -90,7 +90,6 @@ final class ProductService extends BaseService {
             'category_id'     => 'required|numeric|larger:0',
             'price_original'  => 'required|numeric|larger:0',
             'price_sale'      => 'required|numeric|compare:price_original',
-            'status'          => 'required',
             'stock_qty'       => 'required|numeric',
             'description'     => 'required'
         ]);
@@ -98,11 +97,19 @@ final class ProductService extends BaseService {
         if ($validationError) return $validationError;
 
         $data = $this->validatedData();
+        $oldData = $this->productModel->findById((int)($data['id']));
+
+        $currentStatus = (string)($oldData['status'] ?? 'selling');
+
+        if ($currentStatus === 'hidden') {
+            $data['status'] = 'hidden';
+        } else {
+            $data['status'] = ((int)$data['stock_qty'] === 0) ? 'out_of_stock' : 'selling';
+        }
+
         $data['slug'] = Slug::createSlug($data['name']);
-        $data['status'] = ((int)$data['stock_qty'] === 0) ? 'out_of_stock' : 'selling'; 
         $data['is_featured'] = isset($input['is_featured']) ? 1 : 0;
 
-        $oldData = $this->productModel->findById($data['id']);
         $oldImages = $this->productModel->getImagesByProductId($data['id']);
 
         $updateData = [];
@@ -187,10 +194,13 @@ final class ProductService extends BaseService {
         if ($validationError) return $validationError;
 
         $data = $this->validatedData();
+        $oldData = $this->productModel->findById((int)($data['id']));
+
+        $status = ((int)$oldData['stock_qty'] === 0) ? 'out_of_stock' : 'selling';
 
         try {
             $this->begin();
-            $this->productModel->update($data['id'], ['status' => 'selling']);
+            $this->productModel->update($data['id'], ['status' => $status]);
             $this->commit();
 
             return $this->success('Đã bỏ ẩn sản phẩm!');
