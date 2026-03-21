@@ -14,16 +14,19 @@ final class AdOrderController extends BaseController {
     }
 
     public function showOrders(): void {
-        $currentPage = $this->getCurrentPage();
-        $itemsPerPage = 3;
+        $filters = $this->getOrderFilters();
 
-        $result = $this->orderService->getAdminOrdersPaginated($currentPage, $itemsPerPage);
+        $currentPage = $this->getCurrentPage();
+        $itemsPerPage = 10;
+
+        $result = $this->orderService->getPaginatedAdminOrders($filters, $currentPage, $itemsPerPage);
         $paginator = $this->makePaginator($result['totalItems'], $result['itemsPerPage'], $result['currentPage'], '/admin/orders');
 
         View::renderLayout(
             'pages.admin.order',
             [
                 'orders'    => $result['orders'],
+                'filters'   => $filters,
                 'paginator' => $paginator,
             ],
             'layouts.admin.main',
@@ -70,5 +73,13 @@ final class AdOrderController extends BaseController {
         ]);
 
         $this->flashAndRedirect($result['notification'], '/admin/orders');
+    }
+
+    private function getOrderFilters(): array {
+        return [
+            'keyword'        => trim($_GET['keyword'] ?? ''),
+            'payment_status' => trim($_GET['payment_status'] ?? ''),
+            'status'         => trim($_GET['status'] ?? ''),
+        ];
     }
 }

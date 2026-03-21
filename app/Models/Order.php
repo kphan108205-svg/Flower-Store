@@ -52,13 +52,47 @@ final class Order {
         return $order = $stmt->fetch() ?: null;
     }
 
-    public function getAllOrdersPaginated(int $limit = 10, int $offset = 0): array {
-        $stmt = $this->pdo->prepare("
+    public function getAdminOrdersPaginated(array $filters = [], int $limit = 10, int $offset = 0): array {
+        $sql = "
             SELECT *
             FROM orders
-            ORDER BY id DESC
-            LIMIT :limit OFFSET :offset
-        ");
+            WHERE 1=1
+        ";
+
+        $params = [];
+
+        if (($filters['keyword'] ?? '') !== '') {
+            $sql .= " AND (
+                order_code LIKE :keyword_order_code
+                OR buyer_name LIKE :keyword_buyer_name
+                OR buyer_email LIKE :keyword_buyer_email
+                OR buyer_phone LIKE :keyword_buyer_phone
+            )";
+
+            $keyword = '%' . $filters['keyword'] . '%';
+            $params['keyword_order_code'] = $keyword;
+            $params['keyword_buyer_name'] = $keyword;
+            $params['keyword_buyer_email'] = $keyword;
+            $params['keyword_buyer_phone'] = $keyword;
+        }
+
+        if (($filters['payment_status'] ?? '') !== '') {
+            $sql .= " AND payment_status = :payment_status";
+            $params['payment_status'] = $filters['payment_status'];
+        }
+
+        if (($filters['status'] ?? '') !== '') {
+            $sql .= " AND status = :status";
+            $params['status'] = $filters['status'];
+        }
+
+        $sql .= " ORDER BY id DESC LIMIT :limit OFFSET :offset";
+
+        $stmt = $this->pdo->prepare($sql);
+
+        foreach ($params as $key => $value) {
+            $stmt->bindValue(':' . $key, $value);
+        }
 
         $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
         $stmt->bindValue(':offset', $offset, \PDO::PARAM_INT);
@@ -68,11 +102,42 @@ final class Order {
         return $stmt->fetchAll();
     }
 
-    public function countAllOrders(): int {
-        $stmt = $this->pdo->query("
+    public function countAdminOrders(array $filters = []): int {
+        $sql = "
             SELECT COUNT(*)
             FROM orders
-        ");
+            WHERE 1=1
+        ";
+
+        $params = [];
+
+        if (($filters['keyword'] ?? '') !== '') {
+            $sql .= " AND (
+                order_code LIKE :keyword_order_code
+                OR buyer_name LIKE :keyword_buyer_name
+                OR buyer_email LIKE :keyword_buyer_email
+                OR buyer_phone LIKE :keyword_buyer_phone
+            )";
+
+            $keyword = '%' . $filters['keyword'] . '%';
+            $params['keyword_order_code'] = $keyword;
+            $params['keyword_buyer_name'] = $keyword;
+            $params['keyword_buyer_email'] = $keyword;
+            $params['keyword_buyer_phone'] = $keyword;
+        }
+
+        if (($filters['payment_status'] ?? '') !== '') {
+            $sql .= " AND payment_status = :payment_status";
+            $params['payment_status'] = $filters['payment_status'];
+        }
+
+        if (($filters['status'] ?? '') !== '') {
+            $sql .= " AND status = :status";
+            $params['status'] = $filters['status'];
+        }
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
 
         return (int)$stmt->fetchColumn();
     }

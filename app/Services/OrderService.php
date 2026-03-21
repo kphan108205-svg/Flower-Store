@@ -24,12 +24,12 @@ final class OrderService extends BaseService {
         $this->productModel = new Product($this->pdo);
     }
 
-     public function getAdminOrdersPaginated(int $page = 1, int $limit = 10): array {
+     public function getPaginatedAdminOrders(array $filters = [], int $page = 1, int $limit = 10): array {
         $page = max(1, $page);
         $offset = ($page - 1) * $limit;
 
-        $totalItems = $this->orderModel->countAllOrders();
-        $orders = $this->orderModel->getAllOrdersPaginated($limit, $offset);
+        $totalItems = $this->orderModel->countAdminOrders($filters);
+        $orders = $this->orderModel->getAdminOrdersPaginated($filters, $limit, $offset);
 
         foreach ($orders as &$order) {
             $orderId = (int)($order['id'] ?? 0);

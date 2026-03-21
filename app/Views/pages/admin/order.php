@@ -1,5 +1,6 @@
 <?php
 $orders = $data['orders'] ?? [];
+$filters = $data['filters'] ?? [];
 $paginator = $data['paginator'] ?? null;
 
 if (!function_exists('formatPriceAdminOrders')) {
@@ -9,8 +10,46 @@ if (!function_exists('formatPriceAdminOrders')) {
     }
 }
 ?>
-
 <div class="container-fluid">
+    <section class="admin-section">
+        <div class="admin-card admin-toolbar">
+            <div class="admin-toolbar__row">
+                <div class="admin-toolbar__left">
+                    <form class="admin-form" action="/admin/orders" method="GET">
+                        <div class="admin-form__field">
+                            <label class="admin-form__label" for="oKeyword">Tìm kiếm</label>
+                            <input id="oKeyword" name="keyword" class="form-control admin-form__control" type="search" placeholder="Mã đơn, tên người nhận, email, số điện thoại..." value="<?= htmlspecialchars($filters['keyword'] ?? '') ?>" />
+                        </div>
+
+                        <div class="admin-form__field">
+                            <label class="admin-form__label" for="oPaymentStatus">Trạng thái thanh toán</label>
+                            <select id="oPaymentStatus" name="payment_status" class="form-select admin-form__control">
+                                <option value="">Tất cả</option>
+                                <option value="unpaid" <?= ($filters['payment_status'] ?? '') === 'unpaid' ? 'selected' : '' ?>>Chưa thanh toán</option>
+                                <option value="paid" <?= ($filters['payment_status'] ?? '') === 'paid' ? 'selected' : '' ?>>Đã thanh toán</option>
+                            </select>
+                        </div>
+
+                        <div class="admin-form__field">
+                            <label class="admin-form__label" for="oStatus">Trạng thái đơn hàng</label>
+                            <select id="oStatus" name="status" class="form-select admin-form__control">
+                                <option value="">Tất cả</option>
+                                <option value="pending" <?= ($filters['status'] ?? '') === 'pending' ? 'selected' : '' ?>>Chờ xác nhận</option>
+                                <option value="shipping" <?= ($filters['status'] ?? '') === 'shipping' ? 'selected' : '' ?>>Đang giao</option>
+                                <option value="completed" <?= ($filters['status'] ?? '') === 'completed' ? 'selected' : '' ?>>Hoàn thành</option>
+                                <option value="cancelled" <?= ($filters['status'] ?? '') === 'cancelled' ? 'selected' : '' ?>>Đã hủy</option>
+                            </select>
+                        </div>
+
+                        <div class="admin-form__actions">
+                            <button class="btn btn-primary admin-btn admin-btn--primary" type="submit">Lọc</button>
+                            <a class="btn btn-outline-secondary admin-btn admin-btn--ghost" href="/admin/orders">Reset</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
     <section class="admin-section">
         <div class="admin-card">
             <div class="admin-card__header">
