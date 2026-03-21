@@ -45,6 +45,11 @@ $router->get('/register/google/callback', [AuthController::class, 'googleRegiste
 $router->get('/login/google', [AuthController::class, 'googleLoginRedirect']);
 $router->get('/login/google/callback', [AuthController::class, 'googleLoginCallback']);
 
+$router->get('/forgot-password', [AuthController::class, 'showForgotPassword']);
+$router->post('/forgot-password', [AuthController::class, 'sendForgotPasswordOtp']);
+$router->get('/reset-password', [AuthController::class, 'showResetPassword']);
+$router->post('/reset-password', [AuthController::class, 'resetPassword']);
+
 $router->get('/profile', [ProfileController::class, 'showProfile']);
 $router->post('/profile', [ProfileController::class, 'updateProfile']);
 $router->post('/profile/update-avatar', [ProfileController::class, 'updateAvatar']);

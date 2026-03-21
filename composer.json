@@ -18,6 +18,7 @@
         "google/apiclient": "^2.19",
         "symfony/var-dumper": "^7.4",
         "jasongrimes/paginator": "^1.0",
-        "payos/payos": "^2.0"
+        "payos/payos": "^2.0",
+        "phpmailer/phpmailer": "^7.0"
     }
 }

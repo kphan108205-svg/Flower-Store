@@ -29,7 +29,7 @@
                         </div>
 
                         <div class="form__forgot-pwd mb-2">
-                            <a href="#" class="form__link">Quên mật khẩu?</a>
+                            <a href="/forgot-password" class="form__link">Quên mật khẩu?</a>
                         </div>
 
                         <div class="form__actions d-grid gap-2">
@@ -44,7 +44,7 @@
 
                     <div class="auth-card__footer">
                         <p class="auth-card__hint mb-0">
-                            Chưa có tài khoản? <a href="/register" class="auth-card__link">Đăng ký</a>
+                            chưa có tài khoản? <a href="/register" class="auth-card__link">đăng ký</a>
                         </p>
                     </div>
                 </div>

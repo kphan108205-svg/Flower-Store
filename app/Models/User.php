@@ -179,6 +179,20 @@ final class User {
         return $stmt->execute($data);
     }
 
+    public function updatePasswordByEmail(string $email, string $passwordHash): bool {
+        $stmt = $this->pdo->prepare("
+            UPDATE users
+            SET password_hash = :password,
+                updated_at = now()
+            WHERE email = :email
+        ");
+
+        return $stmt->execute([
+            'email' => $email,
+            'password' => $passwordHash,
+        ]);
+    }
+
     public function updateStatus(int $id, int $isActive): bool {
         $stmt = $this->pdo->prepare('
             UPDATE users

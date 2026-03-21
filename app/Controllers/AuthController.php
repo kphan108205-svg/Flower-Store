@@ -5,12 +5,15 @@ use App\Core\BaseController;
 use App\Core\View;
 use App\Core\Auth;
 use App\Services\AuthService;
+use App\Services\ForgotPasswordService;
 
 final class AuthController extends BaseController {
     private AuthService $authService;
+    private ForgotPasswordService $forgotPassService;
 
     public function __construct() {
         $this->authService = new AuthService();
+        $this->forgotPassService = new ForgotPasswordService();
     }
     
     public function showRegister(array $old = [], array $notification = []): void {
@@ -127,5 +130,42 @@ final class AuthController extends BaseController {
         $result = $this->authService->logout();
 
         $this->flashAndRedirect($result['notification'], '/');
+    }
+
+    public function showForgotPassword(): void {
+        View::renderLayout(
+            'pages.user.forgot-password',
+            [],
+            'layouts.user.main',
+            [
+                'title' => 'Quên mật khẩu',
+            ]
+        );
+    }
+
+    public function sendForgotPasswordOtp(): void {
+        $result = $this->forgotPassService->sendOtp($_POST);
+
+        $redirect = $result['check'] ? '/reset-password' : '/forgot-password';
+        $this->flashAndRedirect($result['notification'], $redirect);
+    }
+
+    public function showResetPassword(): void {
+        View::renderLayout(
+            'pages.user.reset-password',
+            [],
+            'layouts.user.main',
+            [
+                'title' => 'Đặt lại mật khẩu',
+            ]
+        );
+    }
+
+    public function resetPassword(): void {
+        $result = $this->forgotPassService->resetPassword($_POST);
+
+        $redirect = $result['check'] ? '/login' : '/reset-password';
+
+        $this->flashAndRedirect($result['notification'], $redirect);
     }
 }
