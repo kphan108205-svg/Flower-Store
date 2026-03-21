@@ -1,8 +1,11 @@
 <?php
+
 use App\Core\View;
 
 $featuredProducts = $data['featuredProducts'] ?? [];
 $saleProducts = $data['saleProducts'] ?? [];
+$homeReviews = $data['homeReviews'] ?? [];
+$reviewChunks = array_chunk($homeReviews, 2);
 ?>
 <!-- Hero -->
 <section class="hero">
@@ -136,7 +139,7 @@ $saleProducts = $data['saleProducts'] ?? [];
                 <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5">
                     <?php foreach ($featuredProducts as $product): ?>
                         <div class="col mb-4">
-                            <?php View::partial('partials.user.product-card', [] , $product) ?>
+                            <?php View::partial('partials.user.product-card', [], $product) ?>
                         </div>
                     <?php endforeach; ?>
                 </div>
@@ -153,7 +156,7 @@ $saleProducts = $data['saleProducts'] ?? [];
                 <div class="row row-cols-2 row-cols-md-4 row-cols-lg-5">
                     <?php foreach ($saleProducts as $product): ?>
                         <div class="col mb-4">
-                            <?php View::partial('partials.user.product-card', [] , $product) ?>
+                            <?php View::partial('partials.user.product-card', [], $product) ?>
                         </div>
                     <?php endforeach; ?>
                 </div>
@@ -169,7 +172,7 @@ $saleProducts = $data['saleProducts'] ?? [];
 </section>
 
 <!-- Reviews -->
-<section class="reviews">
+<!-- <section class="reviews">
     <div class="container">
         <div class="section-head text-center mb-4">
             <h2 class="section-head__title">KHÁCH HÀNG NÓI GÌ?</h2>
@@ -306,5 +309,75 @@ $saleProducts = $data['saleProducts'] ?? [];
                 <span class="visually-hidden">Next</span>
             </button>
         </div>
+    </div>
+</section> -->
+
+<section class="reviews">
+    <div class="container">
+        <div class="section-head text-center mb-4">
+            <h2 class="section-head__title">KHÁCH HÀNG NÓI GÌ?</h2>
+            <p class="section-head__subtitle mb-0">Đánh giá thật • Dịch vụ thật</p>
+        </div>
+
+        <?php if (!empty($reviewChunks)): ?>
+            <div id="reviewsCarousel" class="carousel slide reviews__carousel" data-bs-ride="carousel">
+                <div class="carousel-inner">
+                    <?php foreach ($reviewChunks as $chunkIndex => $reviewGroup): ?>
+                        <div class="carousel-item <?= $chunkIndex === 0 ? 'active' : '' ?>">
+                            <div class="row g-3">
+                                <?php foreach ($reviewGroup as $review): ?>
+                                    <?php
+                                        $defaultAvatar = "https://ui-avatars.com/api/?name=" . urlencode($review['user_name'] ?? 'U') . "&background=random&color=fff";
+                                        $displayAvatar = !empty($profileData['avatar']) ? $review['user_avatar'] : $defaultAvatar;
+                                    ?>
+                                    <div class="col-12 col-lg-6">
+                                        <div class="review card h-100">
+                                            <div class="card-body review__body">
+                                                <p class="review__text">
+                                                    <?= htmlspecialchars($review['content'] ?? '') ?>
+                                                </p>
+
+                                                <div class="review__user d-flex align-items-center gap-3">
+                                                    <img class="review__avatar rounded-circle" src="<?= !empty($review['user_avatar']) ? htmlspecialchars($review['user_avatar']) : $displayAvatar ?>" alt="Avatar" width="48" height="48" />
+
+                                                    <div class="review__info">
+                                                        <div class="review__name">
+                                                            <?= htmlspecialchars($review['user_name'] ?? 'Khách hàng') ?>
+                                                        </div>
+                                                        <div class="review__meta">
+                                                            Đã mua: <?= htmlspecialchars($review['product_name'] ?? 'Sản phẩm') ?>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                <?php endforeach; ?>
+
+                                <?php if (count($reviewGroup) === 1): ?>
+                                    <div class="col-12 col-lg-6"></div>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+
+                <?php if (count($reviewChunks) > 1): ?>
+                    <button class="carousel-control-prev reviews__control" type="button" data-bs-target="#reviewsCarousel" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Previous</span>
+                    </button>
+
+                    <button class="carousel-control-next reviews__control" type="button" data-bs-target="#reviewsCarousel" data-bs-slide="next">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Next</span>
+                    </button>
+                <?php endif; ?>
+            </div>
+        <?php else: ?>
+            <div class="reviews__empty text-center">
+                <p class="mb-0">Chưa có đánh giá nào hiển thị.</p>
+            </div>
+        <?php endif; ?>
     </div>
 </section>

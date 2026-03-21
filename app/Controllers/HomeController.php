@@ -16,9 +16,10 @@ final class HomeController extends BaseController {
         View::renderLayout(
             'pages.user.home',
             [
-                'homeCategories' => $this->homeService->getHomeCategories(),
+                'homeCategories'   => $this->homeService->getHomeCategories(),
                 'featuredProducts' => $this->homeService->getFeaturedProducts(),
-                'saleProducts' => $this->homeService->getSaleProducts(),
+                'saleProducts'     => $this->homeService->getSaleProducts(),
+                'homeReviews'       => $this->homeService->getHomeReviews(),
             ],
             'layouts.user.main', 
             [

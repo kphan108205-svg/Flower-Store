@@ -10,6 +10,31 @@ final class Comment {
         $this->pdo = $pdo;
     }
 
+    public function getVisibleCommentsForHome(int $limit = 6): array {
+        $stmt = $this->pdo->prepare("
+            SELECT
+                c.id,
+                c.content,
+                c.created_at,
+                u.full_name AS user_name,
+                u.avatar AS user_avatar,
+                p.name AS product_name
+            FROM comments c
+            INNER JOIN users u
+                ON c.user_id = u.id
+            INNER JOIN products p
+                ON c.product_id = p.id
+            WHERE c.status = 'visible'
+            AND p.status != 'hidden'
+            ORDER BY c.id DESC
+            LIMIT :limit
+        ");
+
+        $stmt->execute(['limit' => $limit]);
+
+        return $stmt->fetchAll();
+    }
+
     public function getVisibleCommentsByProductId(int $productId): array {
         $stmt = $this->pdo->prepare("
             SELECT
