@@ -21,7 +21,8 @@ final class Handler {
             http_response_code($status);
 
             if ($status === 404) {
-                echo View::render('errors.404');
+                // echo View::render('errors.404');
+                header('Location: /');
                 exit;
             }
 

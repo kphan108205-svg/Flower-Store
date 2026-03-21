@@ -11,7 +11,7 @@ final class CartController extends BaseController {
     
     public function __construct() {
         $this->cartService = new CartService();
-        $this->requireAuth('/login');
+        $this->requireAuth();
     }
 
     public function showCart(): void {

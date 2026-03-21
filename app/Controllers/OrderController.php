@@ -13,7 +13,7 @@ final class OrderController extends BaseController {
     
     public function __construct() {
         $this->orderService = new OrderService();
-        $this->requireAuth('/login');
+        $this->requireAuth();
     }
 
     public function showOrder(): void {
