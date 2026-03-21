@@ -70,14 +70,10 @@ if (!empty($_SESSION['flash_notification'])) {
 
     <!-- Footer -->
     <?php View::partial('partials.user.footer'); ?>
-    <?php if ($meta['showChat']): ?>
-        <?php View::partial('partials.user.chat'); ?>
-    <?php endif; ?>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/assets/js/notification-helper.js"></script>
     <script src="/assets/js/auth-logout.js"></script>
-    <script src="/assets/js/user-chat.js"></script>
     <?php View::renderScripts($meta['scripts']); ?>
 </body>
 

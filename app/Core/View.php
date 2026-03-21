@@ -44,7 +44,6 @@ final class View {
             'title' => "FlowerCorner",
             'styles' => [],
             'scripts' => [],
-            'showChat' => true,
         ], $meta);
 
         $content = self::render($view, $data);

@@ -26,7 +26,6 @@ final class AuthController extends BaseController {
             [
                 'title'    => 'Đăng ký tài khoản',
                 'scripts'  => ['/assets/js/auth-password.js'],
-                'showChat' => false,
             ]
         );
     }

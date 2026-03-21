@@ -24,7 +24,6 @@ final class ProfileController extends BaseController {
             [
                 'title'    => 'Thông tin tài khoản',
                 'scripts'  => ['/assets/js/user-profile.js'],
-                'showChat' => false,
             ]
         );
     }

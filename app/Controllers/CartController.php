@@ -27,7 +27,6 @@ final class CartController extends BaseController {
             'layouts.user.main',
             [
                 'title'    => 'Giỏ hàng',
-                'showChat' => false,
                 'scripts'  => ['/assets/js/cart-helper.js'],
             ],
         );

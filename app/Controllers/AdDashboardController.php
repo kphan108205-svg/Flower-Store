@@ -14,7 +14,7 @@ final class AdDashboardController extends BaseController {
 
     public function index(): void {
         $dashboardData = $this->dashboardService->getDashboardData();
-        dump($dashboardData);
+
         View::renderLayout(
             'pages.admin.dashboard',
             [
