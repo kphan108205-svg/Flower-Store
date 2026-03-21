@@ -175,4 +175,22 @@ final class Comment {
             'status' => $status,
         ]);
     }
+
+    public function hasUserCommentedProduct(int $userId, int $productId): bool {
+        $stmt = $this->pdo->prepare("
+            SELECT 1
+            FROM comments
+            WHERE user_id = :user_id
+            AND product_id = :product_id
+            AND status != 'hidden'
+            LIMIT 1
+        ");
+
+        $stmt->execute([
+            'user_id'   => $userId,
+            'product_id'=> $productId,
+        ]);
+
+        return (bool)$stmt->fetchColumn();
+    }
 }

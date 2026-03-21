@@ -330,7 +330,7 @@ unset($_SESSION['open_modal']);
                                         </div>
                                     </div>
 
-                                    <hr class="admin-divider" />
+                                    <hr class="admin-divider"/>
 
                                     <div class="admin-form__field">
                                         <label class="admin-form__label" for="mGalleryFiles">Gallery (nhiều ảnh)</label>

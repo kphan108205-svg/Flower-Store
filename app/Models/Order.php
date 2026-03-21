@@ -270,27 +270,6 @@ final class Order {
         return $stats;
     }
 
-    // public function getMonthlyRevenue(int $months = 6): array {
-    //     $months = max(1, $months);
-
-    //     $stmt = $this->pdo->prepare("
-    //         SELECT
-    //             DATE_FORMAT(created_at, '%Y-%m') AS month_key,
-    //             COALESCE(SUM(total_amount), 0) AS revenue
-    //         FROM orders
-    //         WHERE status = 'completed'
-    //         AND payment_status = 'paid'
-    //         AND created_at >= DATE_SUB(CURDATE(), INTERVAL :months MONTH)
-    //         GROUP BY DATE_FORMAT(created_at, '%Y-%m')
-    //         ORDER BY month_key ASC
-    //     ");
-
-    //     $stmt->bindValue(':months', $months, PDO::PARAM_INT);
-    //     $stmt->execute();
-
-    //     return $stmt->fetchAll();
-    // }
-
     public function getMonthlyRevenue(int $months = 6): array {
         $months = max(1, $months);
 
@@ -311,5 +290,26 @@ final class Order {
         $stmt->execute();
 
         return $stmt->fetchAll();
+    }
+
+    public function hasUserPurchasedProduct(int $userId, int $productId): bool {
+        $stmt = $this->pdo->prepare("
+            SELECT 1
+            FROM orders o
+            INNER JOIN order_items oi
+                ON o.id = oi.order_id
+            WHERE o.user_id = :user_id
+            AND oi.product_id = :product_id
+            AND o.status = 'completed'
+            AND o.payment_status = 'paid'
+            LIMIT 1
+        ");
+
+        $stmt->execute([
+            'user_id' => $userId,
+            'product_id' => $productId,
+        ]);
+
+        return (bool)$stmt->fetchColumn();
     }
 }

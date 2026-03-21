@@ -3,13 +3,17 @@ namespace App\Services;
 
 use App\Core\BaseService;
 use App\Models\Comment;
+use App\Models\Order;
 
 final class CommentService extends BaseService {
     private Comment $commentModel;
+    private Order $orderModel;
 
     public function __construct() {
         parent::__construct();
+
         $this->commentModel = new Comment($this->pdo);
+        $this->orderModel = new Order($this->pdo);
     }
 
     public function createComment(array $input, int $userId): array {
@@ -25,6 +29,17 @@ final class CommentService extends BaseService {
 
         try {
             $this->begin();
+
+            $hasPurchased = $this->orderModel->hasUserPurchasedProduct($userId, $data['product_id']);
+            if (!$hasPurchased){
+                $this->rollback();
+                return $this->fail('warning', 'Bạn chỉ có thể bình luận sau khi đã mua hàng!');
+            }
+
+            if ($this->commentModel->hasUserCommentedProduct($userId, $data['product_id'])) {
+                $this->rollback();
+                return $this->fail('warning', 'Bạn đã bình luận sản phẩm này rồi!');
+            }
 
             $this->commentModel->create([
                 'product_id' => $data['product_id'],
