@@ -105,6 +105,44 @@ final class User {
         return $stmt->fetchAll();
     }
 
+    public function countUsers(array $filters = []): int {
+        $sql = '
+            SELECT COUNT(*)
+            FROM users
+            WHERE 1=1
+        ';
+
+        $params = [];
+
+        if (($filters['keyword'] ?? '') !== '') {
+            $sql .= " AND (
+                        full_name LIKE :keyword_full_name
+                        OR email LIKE :keyword_email
+                        OR phone LIKE :keyword_phone
+                    )";
+
+            $keyword = '%' . $filters['keyword'] . '%';
+            $params['keyword_full_name'] = $keyword;
+            $params['keyword_email'] = $keyword;
+            $params['keyword_phone'] = $keyword;
+        }
+
+        if (($filters['role'] ?? '') !== '') {
+            $sql .= ' AND role = :role';
+            $params['role'] = $filters['role'];
+        }
+
+        if (($filters['status'] ?? '') !== '') {
+            $sql .= ' AND is_active = :is_active';
+            $params['is_active'] = (int)$filters['status'];
+        }
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+
+        return (int)$stmt->fetchColumn();
+    }
+
     public function create(array $data): int {
         $stmt = $this->pdo->prepare('
             INSERT INTO users (full_name, email, phone, address, avatar, password_hash, role, is_active, is_password_set, created_at, updated_at)
@@ -154,40 +192,11 @@ final class User {
         ]);
     }
 
-    public function countUsers(array $filters = []): int {
-        $sql = '
+    public function countAllUsers(): int {
+        $stmt = $this->pdo->query("
             SELECT COUNT(*)
             FROM users
-            WHERE 1=1
-        ';
-
-        $params = [];
-
-        if (($filters['keyword'] ?? '') !== '') {
-            $sql .= " AND (
-                        full_name LIKE :keyword_full_name
-                        OR email LIKE :keyword_email
-                        OR phone LIKE :keyword_phone
-                    )";
-
-            $keyword = '%' . $filters['keyword'] . '%';
-            $params['keyword_full_name'] = $keyword;
-            $params['keyword_email'] = $keyword;
-            $params['keyword_phone'] = $keyword;
-        }
-
-        if (($filters['role'] ?? '') !== '') {
-            $sql .= ' AND role = :role';
-            $params['role'] = $filters['role'];
-        }
-
-        if (($filters['status'] ?? '') !== '') {
-            $sql .= ' AND is_active = :is_active';
-            $params['is_active'] = (int)$filters['status'];
-        }
-
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->execute($params);
+        ");
 
         return (int)$stmt->fetchColumn();
     }

@@ -93,7 +93,7 @@ if (!function_exists('formatPriceAdminOrderDetail')) {
                 </div>
 
                 <div class="col-12 col-xl-4">
-                    <div class="admin-card admin-summary">
+                    <div class="admin-card admin-summary h-100">
                         <div class="admin-card__header">
                             <div class="admin-card__title">Tóm tắt đơn hàng</div>
                         </div>

@@ -1,3 +1,37 @@
+<?php
+$stats = $data['stats'] ?? [
+    'totalProducts' => 0,
+    'totalOrders'   => 0,
+    'totalUsers'    => 0,
+    'totalRevenue'  => 0,
+];
+
+$monthlyRevenue = $data['monthlyRevenue'] ?? [];
+
+$orderStatusStats = $data['orderStatusStats'] ?? [
+    'pending'   => 0,
+    'shipping'  => 0,
+    'completed' => 0,
+    'cancelled' => 0,
+];
+
+$topSellingProducts = $data['topSellingProducts'] ?? [];
+
+$revenueLabels = array_map(
+    fn(array $item): string => date('m/Y', strtotime(($item['month_key'] ?? date('Y-m')) . '-01')),
+    $monthlyRevenue
+);
+
+$revenueValues = array_map(
+    fn(array $item): float => (float)($item['revenue'] ?? 0),
+    $monthlyRevenue
+);
+
+$orderCounts = array_map(
+    fn(array $item): int => (int)($item['total_orders'] ?? 0),
+    $monthlyRevenue
+);
+?>
 <div class="container-fluid">
     <section class="admin-section">
         <div class="row g-3">
@@ -8,7 +42,9 @@
                     </div>
                     <div class="admin-stat__body">
                         <div class="admin-stat__label">Tổng sản phẩm</div>
-                        <div class="admin-stat__value">128</div>
+                        <div class="admin-stat__value">
+                            <?= number_format((int)($stats['totalProducts'] ?? 0)) ?>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -20,7 +56,9 @@
                     </div>
                     <div class="admin-stat__body">
                         <div class="admin-stat__label">Tổng đơn</div>
-                        <div class="admin-stat__value">1,024</div>
+                        <div class="admin-stat__value">
+                            <?= number_format((int)($stats['totalOrders'] ?? 0)) ?>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -32,7 +70,9 @@
                     </div>
                     <div class="admin-stat__body">
                         <div class="admin-stat__label">Doanh thu</div>
-                        <div class="admin-stat__value">86,500,000đ</div>
+                        <div class="admin-stat__value">
+                            <?= number_format((int)($stats['totalRevenue'] ?? 0), 0, ',', '.') ?>đ
+                        </div>
                     </div>
                 </div>
             </div>
@@ -44,7 +84,9 @@
                     </div>
                     <div class="admin-stat__body">
                         <div class="admin-stat__label">Người dùng</div>
-                        <div class="admin-stat__value">3,892</div>
+                        <div class="admin-stat__value">
+                            <?= number_format((int)($stats['totalUsers'] ?? 0)) ?>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -54,23 +96,20 @@
     <section class="admin-section">
         <div class="row g-3">
             <div class="col-12 col-xl-8">
-                <div class="admin-card">
+                <div class="admin-card h-100">
                     <div class="admin-card__header">
-                        <div class="admin-card__title">Doanh thu theo thời gian</div>
+                        <div class="admin-card__title">Doanh thu 6 tháng gần nhất</div>
                     </div>
                     <div class="admin-card__body">
-                        <div class="admin-chart">
-                            <div class="admin-chart__inner">
-                                <div class="admin-chart__title">[ Chart Placeholder ]</div>
-                                <div class="admin-chart__desc">Sẽ thay bằng chart lib sau (Chart.js / ApexCharts...)</div>
-                            </div>
+                        <div style="position: relative; height: 320px;">
+                            <canvas id="revenueChart"></canvas>
                         </div>
                     </div>
                 </div>
             </div>
 
             <div class="col-12 col-xl-4">
-                <div class="admin-card">
+                <div class="admin-card h-100">
                     <div class="admin-card__header">
                         <div class="admin-card__title">Tình trạng đơn hàng</div>
                     </div>
@@ -78,19 +117,35 @@
                         <div class="admin-kpi">
                             <div class="admin-kpi__item">
                                 <div class="admin-kpi__label">Chờ xử lý</div>
-                                <div class="admin-kpi__value"><span class="admin-badge admin-badge--warning">32</span></div>
+                                <div class="admin-kpi__value">
+                                    <span class="admin-badge admin-badge--warning">
+                                        <?= (int)($orderStatusStats['pending'] ?? 0) ?>
+                                    </span>
+                                </div>
                             </div>
                             <div class="admin-kpi__item">
                                 <div class="admin-kpi__label">Đang giao</div>
-                                <div class="admin-kpi__value"><span class="admin-badge admin-badge--info">18</span></div>
+                                <div class="admin-kpi__value">
+                                    <span class="admin-badge admin-badge--info">
+                                        <?= (int)($orderStatusStats['shipping'] ?? 0) ?>
+                                    </span>
+                                </div>
                             </div>
                             <div class="admin-kpi__item">
                                 <div class="admin-kpi__label">Hoàn tất</div>
-                                <div class="admin-kpi__value"><span class="admin-badge admin-badge--success">74</span></div>
+                                <div class="admin-kpi__value">
+                                    <span class="admin-badge admin-badge--success">
+                                        <?= (int)($orderStatusStats['completed'] ?? 0) ?>
+                                    </span>
+                                </div>
                             </div>
                             <div class="admin-kpi__item">
                                 <div class="admin-kpi__label">Hủy</div>
-                                <div class="admin-kpi__value"><span class="admin-badge admin-badge--danger">6</span></div>
+                                <div class="admin-kpi__value">
+                                    <span class="admin-badge admin-badge--danger">
+                                        <?= (int)($orderStatusStats['cancelled'] ?? 0) ?>
+                                    </span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -102,66 +157,83 @@
     <section class="admin-section">
         <div class="admin-card">
             <div class="admin-card__header">
-                <div class="admin-card__title">Đơn hàng gần đây</div>
+                <div class="admin-card__title">Sản phẩm bán chạy</div>
                 <div class="admin-card__actions">
-                    <a class="btn btn-primary admin-btn admin-btn--primary" href="admin-orders.html">Xem tất cả</a>
+                    <a class="btn btn-primary admin-btn admin-btn--primary" href="/admin/products">Xem tất cả</a>
                 </div>
             </div>
 
             <div class="admin-card__body">
                 <div class="table-responsive admin-table">
-                    <table class="table table-hover align-middle">
+                    <table class="table align-middle mb-0">
                         <thead>
                             <tr>
-                                <th>Mã đơn</th>
-                                <th>Khách</th>
-                                <th>Ngày</th>
-                                <th>Tổng tiền</th>
-                                <th>Trạng thái</th>
-                                <th class="text-end">Hành động</th>
+                                <th style="width: 70px;">#</th>
+                                <th>Sản phẩm</th>
+                                <th style="width: 180px;">Giá hiển thị</th>
+                                <th style="width: 160px;">Lượt mua</th>
+                                <th style="width: 160px;">Đã bán</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr>
-                                <td>#FC-24018</td>
-                                <td>Nguyễn Văn A</td>
-                                <td>12/02/2026</td>
-                                <td>520,000đ</td>
-                                <td><span class="admin-badge admin-badge--warning">Chờ xử lý</span></td>
-                                <td class="text-end">
-                                    <a class="btn btn-sm btn-outline-secondary admin-btn admin-btn--ghost" href="admin-order-detail.html">Xem</a>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>#FC-24017</td>
-                                <td>Trần Thị B</td>
-                                <td>12/02/2026</td>
-                                <td>1,120,000đ</td>
-                                <td><span class="admin-badge admin-badge--info">Đang giao</span></td>
-                                <td class="text-end">
-                                    <a class="btn btn-sm btn-outline-secondary admin-btn admin-btn--ghost" href="admin-order-detail.html">Xem</a>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>#FC-24016</td>
-                                <td>Lê Minh C</td>
-                                <td>11/02/2026</td>
-                                <td>760,000đ</td>
-                                <td><span class="admin-badge admin-badge--success">Hoàn tất</span></td>
-                                <td class="text-end">
-                                    <a class="btn btn-sm btn-outline-secondary admin-btn admin-btn--ghost" href="admin-order-detail.html">Xem</a>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>#FC-24015</td>
-                                <td>Phạm D</td>
-                                <td>11/02/2026</td>
-                                <td>340,000đ</td>
-                                <td><span class="admin-badge admin-badge--danger">Hủy</span></td>
-                                <td class="text-end">
-                                    <a class="btn btn-sm btn-outline-secondary admin-btn admin-btn--ghost" href="admin-order-detail.html">Xem</a>
-                                </td>
-                            </tr>
+                            <?php if (!empty($topSellingProducts)): ?>
+                                <?php foreach ($topSellingProducts as $index => $product): ?>
+                                    <?php
+                                    $displayPrice = (
+                                        !empty($product['price_sale'])
+                                        && (float)$product['price_sale'] > 0
+                                        && (float)$product['price_sale'] < (float)$product['price_original']
+                                    )
+                                        ? (float)$product['price_sale']
+                                        : (float)($product['price_original'] ?? 0);
+
+                                    $thumbnail = !empty($product['thumbnail'])
+                                        ? $product['thumbnail']
+                                        : '/assets/image/product/default.jpg';
+                                    ?>
+                                    <tr>
+                                        <td>
+                                            <strong><?= $index + 1 ?></strong>
+                                        </td>
+
+                                        <td>
+                                            <div class="d-flex align-items-center gap-3">
+                                                <img
+                                                    src="<?= htmlspecialchars($thumbnail) ?>"
+                                                    alt="<?= htmlspecialchars($product['name'] ?? '') ?>"
+                                                    style="width: 56px; height: 56px; object-fit: cover; border-radius: 12px;" />
+                                                <div>
+                                                    <div class="fw-semibold">
+                                                        <?= htmlspecialchars($product['name'] ?? '') ?>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <?= number_format($displayPrice, 0, ',', '.') ?>đ
+                                        </td>
+
+                                        <td>
+                                            <span class="badge text-bg-primary">
+                                                <?= number_format((int)($product['total_orders'] ?? 0)) ?> đơn
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="badge text-bg-success">
+                                                <?= number_format((int)($product['total_quantity_sold'] ?? 0)) ?> sản phẩm
+                                            </span>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php else: ?>
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-muted">
+                                        Chưa có dữ liệu bán hàng.
+                                    </td>
+                                </tr>
+                            <?php endif; ?>
                         </tbody>
                     </table>
                 </div>
@@ -169,3 +241,69 @@
         </div>
     </section>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const revenueLabels = <?= json_encode($revenueLabels, JSON_UNESCAPED_UNICODE) ?>;
+    const revenueValues = <?= json_encode($revenueValues) ?>;
+    const orderCounts = <?= json_encode($orderCounts) ?>;
+
+    const revenueChartEl = document.getElementById('revenueChart');
+
+    if (revenueChartEl) {
+        new Chart(revenueChartEl, {
+            data: {
+                labels: revenueLabels,
+                datasets: [{
+                        type: 'bar',
+                        label: 'Doanh thu',
+                        data: revenueValues,
+                        borderWidth: 1,
+                        borderRadius: 8,
+                        yAxisID: 'y'
+                    },
+                    {
+                        type: 'line',
+                        label: 'Số đơn',
+                        data: orderCounts,
+                        tension: 0.35,
+                        yAxisID: 'y1'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                if (context.dataset.label === 'Doanh thu') {
+                                    return 'Doanh thu: ' + Number(context.raw).toLocaleString('vi-VN') + 'đ';
+                                }
+                                return 'Số đơn: ' + Number(context.raw).toLocaleString('vi-VN');
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        position: 'left',
+                        ticks: {
+                            callback: function(value) {
+                                return Number(value).toLocaleString('vi-VN') + 'đ';
+                            }
+                        }
+                    },
+                    y1: {
+                        beginAtZero: true,
+                        position: 'right',
+                        grid: {
+                            drawOnChartArea: false
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>

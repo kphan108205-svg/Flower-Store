@@ -223,4 +223,93 @@ final class Order {
 
         return $stmt->rowCount() > 0;
     }
+
+    public function countAllOrders(): int {
+        $stmt = $this->pdo->query("
+            SELECT COUNT(*)
+            FROM orders
+        ");
+
+        return (int)$stmt->fetchColumn();
+    }
+
+    public function sumCompletedRevenue(): float {
+        $stmt = $this->pdo->query("
+            SELECT COALESCE(SUM(total_amount), 0)
+            FROM orders
+            WHERE status = 'completed'
+            AND payment_status = 'paid'
+        ");
+
+        return (float)$stmt->fetchColumn();
+    }
+
+    public function getOrderStatusStats(): array {
+        $stmt = $this->pdo->query("
+            SELECT status, COUNT(*) AS total
+            FROM orders
+            GROUP BY status
+        ");
+
+        $rows = $stmt->fetchAll();
+
+        $stats = [
+            'pending'   => 0,
+            'shipping'  => 0,
+            'completed' => 0,
+            'cancelled' => 0,
+        ];
+
+        foreach ($rows as $row) {
+            $status = (string)($row['status'] ?? '');
+            if (array_key_exists($status, $stats)) {
+                $stats[$status] = (int)($row['total'] ?? 0);
+            }
+        }
+
+        return $stats;
+    }
+
+    // public function getMonthlyRevenue(int $months = 6): array {
+    //     $months = max(1, $months);
+
+    //     $stmt = $this->pdo->prepare("
+    //         SELECT
+    //             DATE_FORMAT(created_at, '%Y-%m') AS month_key,
+    //             COALESCE(SUM(total_amount), 0) AS revenue
+    //         FROM orders
+    //         WHERE status = 'completed'
+    //         AND payment_status = 'paid'
+    //         AND created_at >= DATE_SUB(CURDATE(), INTERVAL :months MONTH)
+    //         GROUP BY DATE_FORMAT(created_at, '%Y-%m')
+    //         ORDER BY month_key ASC
+    //     ");
+
+    //     $stmt->bindValue(':months', $months, PDO::PARAM_INT);
+    //     $stmt->execute();
+
+    //     return $stmt->fetchAll();
+    // }
+
+    public function getMonthlyRevenue(int $months = 6): array {
+        $months = max(1, $months);
+
+        $stmt = $this->pdo->prepare("
+            SELECT
+                DATE_FORMAT(created_at, '%Y-%m') AS month_key,
+                COALESCE(SUM(total_amount), 0) AS revenue,
+                COUNT(*) AS total_orders
+            FROM orders
+            WHERE status = 'completed'
+            AND payment_status = 'paid'
+            AND created_at >= DATE_SUB(CURDATE(), INTERVAL :months MONTH)
+            GROUP BY DATE_FORMAT(created_at, '%Y-%m')
+            ORDER BY month_key ASC
+        ");
+
+        $stmt->bindValue(':months', $months, \PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll();
+    }
 }

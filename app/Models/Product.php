@@ -23,6 +23,47 @@ final class Product {
         return $stmt->fetch() ?: null;
     }
 
+    public function getTopSellingProducts(int $limit = 5): array {
+        $stmt = $this->pdo->prepare("
+            SELECT
+                p.id,
+                p.name,
+                p.thumbnail,
+                p.price_original,
+                p.price_sale,
+                COUNT(oi.id) AS total_orders,
+                COALESCE(SUM(oi.quantity), 0) AS total_quantity_sold
+            FROM order_items oi
+            INNER JOIN products p
+                ON oi.product_id = p.id
+            INNER JOIN orders o
+                ON oi.order_id = o.id
+            WHERE o.status = 'completed'
+            AND o.payment_status = 'paid'
+            GROUP BY
+                p.id,
+                p.name,
+                p.thumbnail,
+                p.price_original,
+                p.price_sale
+            ORDER BY total_quantity_sold DESC, total_orders DESC, p.id DESC
+            LIMIT :limit
+        ");
+
+        $stmt->execute(['limit' => $limit]);
+
+        return $stmt->fetchAll();
+    }
+
+    public function countAllProducts(): int {
+        $stmt = $this->pdo->query("
+            SELECT COUNT(*)
+            FROM products
+        ");
+
+        return (int)$stmt->fetchColumn();
+    }
+
     public function getProductsPaginated(array $filters = [], int $limit = 10, int $offset = 0): array {
         $sql = "
             SELECT 
