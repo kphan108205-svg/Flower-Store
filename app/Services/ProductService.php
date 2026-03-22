@@ -35,6 +35,8 @@ final class ProductService extends BaseService {
         $data['status'] = 'selling';
         $data['is_featured'] = isset($input['is_featured']) ? 1 : 0;
 
+        $uploadedPaths = [];
+
         try {
             $this->begin();
 
@@ -77,7 +79,7 @@ final class ProductService extends BaseService {
 
             $this->logException($e);
             if ($e instanceof \RuntimeException)
-                return $this->fail('warning', $e->getMessage());
+                return $this->fail('warning', 'Dữ liệu sản phẩm bị trùng lặp!');
 
             return $this->fail('danger', 'Thêm sản phẩm không thành công!');
         }
@@ -163,7 +165,7 @@ final class ProductService extends BaseService {
 
             $this->logException($e);
             if ($e instanceof \RuntimeException)
-                return $this->fail('warning', $e->getMessage());
+                return $this->fail('warning', 'Dữ liệu sản phẩm bị trùng lặp!');
 
             return $this->fail('danger', 'Cập nhật sản phẩm không thành công');
         };
