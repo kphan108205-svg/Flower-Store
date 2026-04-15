@@ -18,7 +18,7 @@ if (!function_exists('formatPriceAdminOrders')) {
                     <form class="admin-form" action="/admin/orders" method="GET">
                         <div class="admin-form__field">
                             <label class="admin-form__label" for="oKeyword">Tìm kiếm</label>
-                            <input id="oKeyword" name="keyword" class="form-control admin-form__control" type="search" placeholder="Mã đơn, tên người nhận, email, số điện thoại..." value="<?= htmlspecialchars($filters['keyword'] ?? '') ?>" />
+                            <input id="oKeyword" name="keyword" class="form-control admin-form__control" type="search" placeholder="Tên người nhận, email..." value="<?= htmlspecialchars($filters['keyword'] ?? '') ?>" />
                         </div>
 
                         <div class="admin-form__field">

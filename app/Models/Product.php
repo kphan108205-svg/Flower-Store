@@ -98,7 +98,7 @@ final class Product {
 
         $sql .= "
             GROUP BY p.id
-            ORDER BY p.created_at DESC
+            ORDER BY category_name DESC
             LIMIT :limit OFFSET :offset
         ";
 

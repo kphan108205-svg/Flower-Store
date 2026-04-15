@@ -144,7 +144,7 @@ final class OrderController extends BaseController {
         $checkoutUrl = $paymentService->createPaymentLink($order);
 
         if ($checkoutUrl === '')
-            $this->flashAndRedirect(['type' => 'danger', 'message' => 'Không thể tạo liên kết thanh toán.'], '/order/my-orders');
+            $this->flashAndRedirect(['type' => 'warning', 'message' => 'Liên kết thanh toán đã tồn tại, vui lòng thử lại sau!'], '/order/my-orders');
 
         $this->redirect($checkoutUrl);
     }

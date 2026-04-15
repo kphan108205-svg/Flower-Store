@@ -115,21 +115,25 @@ final class PaymentService extends BaseService {
     }
 
     public function createPaymentLink(array $order): string {
-        $gatewayOrderCode = $this->getGatewayOrderCode((string)$order['order_code']);
+        try {
+            $gatewayOrderCode = $this->getGatewayOrderCode((string)$order['order_code']);
 
-        $rawDescription = 'TT ' . (string)($order['order_code'] ?? '');
-        $description = mb_substr($rawDescription, 0, 25);
-        
-        $paymentData = [
-            'orderCode'   => $gatewayOrderCode,
-            'amount'      => (int)($order['total_amount'] ?? 0),
-            'description' => $description,
-            'returnUrl'   => 'http://flower-store.com/order/my-orders',
-            'cancelUrl'   => 'http://flower-store.com/order/my-orders',
-        ];
+            $rawDescription = 'TT ' . (string)($order['order_code'] ?? '');
+            $description = mb_substr($rawDescription, 0, 25);
+            
+            $paymentData = [
+                'orderCode'   => $gatewayOrderCode,
+                'amount'      => (int)($order['total_amount'] ?? 0),
+                'description' => $description,
+                'returnUrl'   => 'http://flower-store.com/order/my-orders',
+                'cancelUrl'   => 'http://flower-store.com/order/my-orders',
+            ];
 
-        $result = $this->payOS->paymentRequests->create($paymentData, ['asArray' => true]);
+            $result = $this->payOS->paymentRequests->create($paymentData, ['asArray' => true]);
 
-        return (string)($result['checkoutUrl'] ?? '');
+            return (string)($result['checkoutUrl'] ?? '');
+        } catch (\Throwable $e) {
+            return '';
+        }
     }
 }
